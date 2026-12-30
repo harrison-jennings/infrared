@@ -82,7 +82,7 @@ jobs:
           if [ "$(npm view "getinfrared@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
             echo "getinfrared $VERSION is already published."
           else
-            npm publish dist/package --access public --tag "$DIST_TAG"
+            npm publish ./dist/package --access public --tag "$DIST_TAG"
           fi
         env:
           VERSION: ${{ steps.release.outputs.version }}
@@ -94,7 +94,7 @@ jobs:
           if [ "$(npm view "create-infrared@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
             echo "create-infrared $VERSION is already published."
           else
-            npm publish dist/create-infrared --access public --tag "$DIST_TAG"
+            npm publish ./dist/create-infrared --access public --tag "$DIST_TAG"
           fi
         env:
           VERSION: ${{ steps.release.outputs.version }}
