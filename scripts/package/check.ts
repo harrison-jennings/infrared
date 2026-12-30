@@ -27,6 +27,7 @@ import {
   buildPackage,
   CREATE_DIR,
   PACKAGE_DIR,
+  REPOSITORY_URL,
   testedWrangler,
 } from "./build.ts";
 
@@ -72,6 +73,7 @@ for (const [dir, required] of [
     PACKAGE_DIR,
     [
       "package.json",
+      "README.md",
       "LICENSE",
       "CHANGELOG.md",
       "THIRD_PARTY_NOTICES.md",
@@ -84,7 +86,7 @@ for (const [dir, required] of [
       "schema/topology.schema.json",
     ],
   ],
-  [CREATE_DIR, ["package.json", "LICENSE", "index.js", "template/topology.yml"]],
+  [CREATE_DIR, ["package.json", "README.md", "LICENSE", "index.js", "template/topology.yml"]],
 ] as const) {
   const { files, size } = packed(dir);
   for (const file of required) {
@@ -96,6 +98,18 @@ for (const [dir, required] of [
       (/(^|\/)icons\//.test(file) && !file.endsWith("/infrared.svg")),
   );
   if (stray !== undefined) fail(`${dir} would publish ${stray}`);
+  // npm refuses a provenance statement whose repository doesn't match the manifest's.
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+    repository?: { url?: string };
+    homepage?: string;
+    bugs?: { url?: string };
+  };
+  if (manifest.repository?.url !== REPOSITORY_URL) {
+    fail(`${dir}/package.json doesn't name ${REPOSITORY_URL} as its repository`);
+  }
+  if (manifest.homepage === undefined || manifest.bugs?.url === undefined) {
+    fail(`${dir}/package.json has no homepage or bugs link`);
+  }
   console.log(
     `${dir}: ${String(files.length)} files, ${String(Math.round(size / 1024))} KiB packed`,
   );
