@@ -9,6 +9,7 @@
  *   schema/             the JSON Schemas for topology.yml and infrared.jsonc
  *   cli/index.js        the infrared command (src/cli), bundled for Node.js
  *   package.json        the published package's manifest
+ *   README.md           what npm shows on the package's page
  *   CHANGELOG.md        what changed in each release, with upgrade steps
  *
  * The install's own site icons aren't included: they belong to the install. The drill's icon is
@@ -27,6 +28,16 @@ import { DRILL_ICON_FILE } from "../../src/shared/drill.ts";
 export const PACKAGE_DIR = "dist/package";
 /** create-infrared, the package behind npm create infrared, which starts a new install. */
 export const CREATE_DIR = "dist/create-infrared";
+
+/** The repository both packages are published from: npm checks provenance against it. */
+export const REPOSITORY_URL = "git+https://github.com/harrison-jennings/infrared.git";
+
+/** The links npm shows on both packages' pages. */
+const LINKS = {
+  homepage: "https://infrared.harrisonjennings.au",
+  repository: { type: "git", url: REPOSITORY_URL },
+  bugs: { url: "https://github.com/harrison-jennings/infrared/issues" },
+};
 
 /** Bundles a Worker entry the way Wrangler would, leaving runtime and install modules external. */
 async function bundleWorker(entry: string, outfile: string): Promise<void> {
@@ -100,6 +111,16 @@ function manifest(): string {
       version: root.version ?? "0.0.0",
       description: root.description,
       license: "MIT",
+      ...LINKS,
+      keywords: [
+        "cloudflare",
+        "cloudflare-workers",
+        "monitoring",
+        "uptime",
+        "status-page",
+        "incident-management",
+        "observability",
+      ],
       type: "module",
       bin: { infrared: "cli/index.js" },
       engines: { node: ">=22.12" },
@@ -124,6 +145,8 @@ export async function buildCreatePackage(out = CREATE_DIR): Promise<void> {
         version: root.version ?? "0.0.0",
         description: "Starts a new infrared install: npm create infrared",
         license: "MIT",
+        ...LINKS,
+        keywords: ["infrared", "create", "cloudflare-workers", "monitoring"],
         type: "module",
         bin: { "create-infrared": "index.js" },
         engines: { node: ">=22.12" },
@@ -133,6 +156,7 @@ export async function buildCreatePackage(out = CREATE_DIR): Promise<void> {
     )}\n`,
   );
   cpSync("config/topology.example.yml", join(out, "template/topology.yml"));
+  cpSync("scripts/package/readme/create-infrared.md", join(out, "README.md"));
   cpSync("LICENSE", join(out, "LICENSE"));
 }
 
@@ -171,6 +195,7 @@ export async function buildPackage(out = PACKAGE_DIR): Promise<void> {
   mkdirSync(join(out, "schema"), { recursive: true });
   cpSync("config/topology.schema.json", join(out, "schema/topology.schema.json"));
   cpSync("config/infrared.schema.json", join(out, "schema/infrared.schema.json"));
+  cpSync("scripts/package/readme/getinfrared.md", join(out, "README.md"));
   cpSync("LICENSE", join(out, "LICENSE"));
   cpSync("CHANGELOG.md", join(out, "CHANGELOG.md"));
   cpSync("THIRD_PARTY_NOTICES.md", join(out, "THIRD_PARTY_NOTICES.md"));
