@@ -19,8 +19,11 @@ export function distTag(version: string): "latest" | "next" {
 /** The notes under CHANGELOG.md's `## <version>` heading, or null if it has none. */
 export function releaseNotes(changelog: string, version: string): string | null {
   const lines = changelog.split("\n");
-  const heading = new RegExp(`^## ${version.replace(/[.+]/g, "\\$&")}(?:\\s|$)`);
-  const start = lines.findIndex((line) => heading.test(line));
+  const heading = `## ${version}`;
+  // The whole version, followed by nothing or by whitespace, so 0.1 doesn't match 0.1.0.
+  const start = lines.findIndex(
+    (line) => line.startsWith(heading) && /^(\s|$)/.test(line.slice(heading.length)),
+  );
   if (start === -1) return null;
   const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
   const notes = lines
