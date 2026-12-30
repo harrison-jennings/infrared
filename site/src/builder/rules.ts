@@ -80,6 +80,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     label: "Extension ID",
     shape: "Publisher and name with a dot between, such as acme.notes.",
   },
+  "projects[].nodes[].package": {
+    label: "Package name",
+    shape: "Its npm name in lower case, with its scope if it has one, such as @acme/cli.",
+  },
   "projects[].nodes[].monitor": { label: "Monitor" },
   "projects[].nodes[].tool": { label: "Tool" },
   "projects[].nodes[].tool.name": { label: "Tool name" },

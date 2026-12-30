@@ -42,7 +42,7 @@ import type {
   ToolMark,
   TopologyNode,
 } from "../../src/shared/topology.ts";
-import { PIPELINE_NAMES } from "../../src/shared/topology.ts";
+import { listedName, PIPELINE_NAMES } from "../../src/shared/topology.ts";
 import { sha256Hex } from "./hash.ts";
 import { validateSchema as validator } from "./validate.ts";
 
@@ -552,17 +552,19 @@ function validateSchedules(topology: SourceTopology): string[] {
   return issues;
 }
 
-/** An extension is listed once per marketplace, and a listing is fed by a delivery. */
+/** An extension or package is listed once per marketplace, and a listing is fed by a delivery. */
 function validateListings(topology: SourceTopology): string[] {
   const issues: string[] = [];
   const listed = new Map<string, string>();
   for (const project of topology.projects) {
     for (const node of project.nodes) {
       if (node.kind !== "listing") continue;
-      const key = `${node.marketplace}:${node.extension.toLowerCase()}`;
+      const name = listedName(node);
+      const key = `${node.marketplace}:${name.toLowerCase()}`;
       const other = listed.get(key);
       if (other !== undefined) {
-        issues.push(`Extension "${node.extension}" is listed by both "${other}" and "${node.id}"`);
+        const what = node.marketplace === "npm" ? "Package" : "Extension";
+        issues.push(`${what} "${name}" is listed by both "${other}" and "${node.id}"`);
       }
       listed.set(key, node.id);
       if (!project.edges.some((edge) => edge.to === node.id && edge.relationship === "publishes")) {

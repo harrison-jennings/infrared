@@ -64,7 +64,7 @@ export const GROUPS: readonly RowGroup[] = [
       {
         key: "releases",
         label: "Releases",
-        infrared: "GitHub releases, and the live VS Code Marketplace and Open VSX versions",
+        infrared: "GitHub releases, and the live VS Code Marketplace, Open VSX and npm versions",
       },
       { key: "previews", label: "Pull request previews", infrared: "Read from GitHub" },
       {

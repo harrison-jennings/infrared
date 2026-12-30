@@ -11,7 +11,7 @@ rest read public data as soon as the topology names something for them.
 | [Cloudflare](cloudflare.md)     | Workers' deployments, bindings and cron schedules                     | An account API token                                |
 | [Domains](domains.md)           | The topology's domains: DNS and registration                          | None                                                |
 | [Certificates](certificates.md) | Each monitored host's certificates, from Certificate Transparency     | None, or an optional API key                        |
-| [Listings](listings.md)         | Live versions on the VS Code Marketplace and Open VSX                 | None                                                |
+| [Listings](listings.md)         | Live versions on the VS Code Marketplace, Open VSX and npm            | None                                                |
 | Provider status                 | The public status pages of the platforms you run on                   | None ([how](../guides/topology.md#provider-status)) |
 
 [Alert email](alert-email.md) sends rather than reads, through Resend: its page covers recipients

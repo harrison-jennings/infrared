@@ -95,7 +95,7 @@ Check run, Deployment status, Pull request, Status and Workflow run, which it re
 | [Google Cloud status](#google-cloud-status) | None                                                           | None                                                                   | `status.cloud.google.com`                                                                   |
 | [GitHub](#github)                           | GitHub App (`GITHUB_APP_PRIVATE_KEY`, `GITHUB_WEBHOOK_SECRET`) | Metadata; Actions; Checks; Commit statuses; Deployments; Pull requests | `api.github.com`                                                                            |
 | [Cloudflare](#cloudflare)                   | Account API token (`CLOUDFLARE_API_TOKEN`)                     | Workers Metadata Read-Only, specified Workers                          | `api.cloudflare.com`                                                                        |
-| [Public listings](#public-listings)         | None                                                           | None                                                                   | `marketplace.visualstudio.com` and `open-vsx.org`                                           |
+| [Public listings](#public-listings)         | None                                                           | None                                                                   | `marketplace.visualstudio.com`, `open-vsx.org` and `registry.npmjs.org`                     |
 | [Domains](#domains)                         | None                                                           | None                                                                   | `cloudflare-dns.com`, `data.iana.org` and the RDAP server IANA's file names for each domain |
 | [Certificates](#certificates)               | None                                                           | None                                                                   | `api.certspotter.com`                                                                       |
 
@@ -142,9 +142,9 @@ Check run, Deployment status, Pull request, Status and Workflow run, which it re
 
 ### Public listings
 
-- **Reads:** Extensions' live versions on the VS Code Marketplace and Open VSX, from their public APIs.
+- **Reads:** Live versions on the VS Code Marketplace, Open VSX and npm, from their public APIs.
 - **Credential:** None.
-- **Connects to:** `marketplace.visualstudio.com` and `open-vsx.org`.
+- **Connects to:** `marketplace.visualstudio.com`, `open-vsx.org` and `registry.npmjs.org`.
 - **Keeps:** live versions and the versions listed, for 90 days.
 
 ### Domains

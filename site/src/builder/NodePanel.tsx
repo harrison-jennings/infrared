@@ -8,6 +8,7 @@ import {
   PLATFORM_NAMES,
   TOOL_MARKS,
   type DeliveryPipeline,
+  type Marketplace,
   type RuntimePlatform,
 } from "../../../src/shared/topology.ts";
 import { DEFAULT_PROVIDER_MAPPINGS } from "../../../src/shared/providers.ts";
@@ -158,6 +159,7 @@ function fieldPaths(data: JsonObject, node: JsonObject, base: Path): Path[] {
     "platform",
     "marketplace",
     "extension",
+    "package",
     "source",
     "tool",
   ].map((key) => [...base, key]);
@@ -1289,44 +1291,59 @@ function MonitorOptions({
 
 function ListingFields({ node, base, set, track }: Part) {
   const marketplace = useField(track([...base, "marketplace"]));
-  const extension = useField(track([...base, "extension"]));
+  const npm = node.marketplace === "npm";
+  // An extension listing names its extension; an npm one, its package.
+  const key = npm ? "package" : "extension";
+  const name = useField(track([...base, key]));
   return (
     <Fields>
       <Choices
         legend="Which marketplace?"
-        columns={2}
-        value={text(node.marketplace) as "vscode-marketplace" | "open-vsx" | ""}
+        columns={3}
+        value={text(node.marketplace) as Marketplace | ""}
         options={[
           { value: "vscode-marketplace", label: "VS Code Marketplace", logo: "vscode" },
           { value: "open-vsx", label: "Open VSX", logo: "openVsx" },
+          { value: "npm", label: "npm", logo: "npm" },
         ]}
         onChange={(value) => {
+          // Moving between an extension and a package keeps neither name.
+          if ((value === "npm") !== npm) {
+            const old = text(node[key]);
+            set([key], undefined);
+            if (old !== "" && text(node.label) === old) set(["label"], undefined);
+          }
           set(["marketplace"], value);
         }}
         {...marketplace}
       />
       <TextField
-        label="Extension ID"
-        yamlKey="extension"
-        value={text(node.extension)}
-        placeholder="publisher.name"
+        key={key}
+        label={npm ? "Package name" : "Extension ID"}
+        yamlKey={key}
+        value={text(node[key])}
+        placeholder={npm ? "@scope/name" : "publisher.name"}
         mono
-        maxLength={127}
+        maxLength={npm ? 214 : 127}
         onChange={(value) => {
-          set(["extension"], value === "" ? undefined : value);
-          if (text(node.label) === "" || text(node.label) === text(node.extension))
+          set([key], value === "" ? undefined : value);
+          if (text(node.label) === "" || text(node.label) === text(node[key]))
             set(["label"], value === "" ? undefined : value);
         }}
-        help="Publisher and name, as in its marketplace address. Its live version is read with no credentials."
-        {...extension}
+        help={
+          npm
+            ? "As in its npm address, with its scope if it has one. Its live version is read with no credentials."
+            : "Publisher and name, as in its marketplace address. Its live version is read with no credentials."
+        }
+        {...name}
       />
       <NameField
         node={node}
         base={base}
         set={set}
         track={track}
-        placeholder="publisher.name"
-        help="Usually its extension ID."
+        placeholder={npm ? "@scope/name" : "publisher.name"}
+        help={npm ? "Usually its package name." : "Usually its extension ID."}
       />
     </Fields>
   );

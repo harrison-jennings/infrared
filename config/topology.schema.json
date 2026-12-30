@@ -529,7 +529,7 @@
         {
           "type": "object",
           "additionalProperties": false,
-          "required": ["id", "kind", "label", "marketplace", "extension"],
+          "required": ["id", "kind", "label", "marketplace"],
           "properties": {
             "id": {
               "description": "Unique across the whole topology, not only within its project.",
@@ -543,14 +543,32 @@
               "$ref": "#/$defs/label"
             },
             "marketplace": {
-              "description": "Where the extension is published.",
-              "enum": ["vscode-marketplace", "open-vsx"]
+              "description": "Where it's published: a VS Code extension marketplace, or the npm registry.",
+              "enum": ["vscode-marketplace", "open-vsx", "npm"]
             },
             "extension": {
-              "description": "The extension's identifier on the marketplace: publisher (or namespace) and name, as in acme.notes.",
+              "description": "On the VS Code Marketplace and Open VSX, and required there: the extension's identifier, publisher (or namespace) and name, as in acme.notes.",
               "type": "string",
               "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,62}\\.[A-Za-z0-9][A-Za-z0-9-]{0,62}$"
+            },
+            "package": {
+              "description": "On npm, and required there: the package's name, with its scope if it has one, as in acme-cli or @acme/cli.",
+              "type": "string",
+              "maxLength": 214,
+              "pattern": "^(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$"
             }
+          },
+          "if": {
+            "required": ["marketplace"],
+            "properties": { "marketplace": { "const": "npm" } }
+          },
+          "then": {
+            "required": ["package"],
+            "properties": { "package": true, "extension": false }
+          },
+          "else": {
+            "required": ["extension"],
+            "properties": { "extension": true, "package": false }
           }
         }
       ]

@@ -134,6 +134,11 @@ function lineFor(data: JsonObject, project: JsonObject, node: JsonObject): Draft
       return monitor.enabled === false ? shown("Paused") : ready("Checked every minute");
     }
     case "listing":
+      if (node.marketplace === "npm") {
+        return text(node.package) === ""
+          ? todo("Needs its package name")
+          : ready("Version read from npm");
+      }
       return text(node.extension) === ""
         ? todo("Needs its extension ID")
         : ready("Version read from the marketplace");
@@ -259,12 +264,14 @@ export function mapModel(data: JsonObject, issues: readonly Issue[]): MapModel {
         }
         case "listing":
           return [
-            {
-              ...base,
-              kind: "listing",
-              marketplace: node.marketplace === "open-vsx" ? "open-vsx" : "vscode-marketplace",
-              extension: text(node.extension),
-            },
+            node.marketplace === "npm"
+              ? { ...base, kind: "listing", marketplace: "npm", package: text(node.package) }
+              : {
+                  ...base,
+                  kind: "listing",
+                  marketplace: node.marketplace === "open-vsx" ? "open-vsx" : "vscode-marketplace",
+                  extension: text(node.extension),
+                },
           ];
         default:
           return [];

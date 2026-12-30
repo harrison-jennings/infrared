@@ -7,6 +7,10 @@ applies any new migrations.
 
 ## Unreleased
 
+- **npm listings:** a listing node can watch a package on npm, with `marketplace: npm` and its
+  `package` name. Its live version is read from the npm registry with no credentials and compared
+  with the project's GitHub release, as an extension's is.
+
 ## 0.1.0
 
 The first release: `getinfrared`, with the Workers, the web app, the D1 migrations and the

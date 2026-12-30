@@ -8,6 +8,7 @@ import { certificateHosts } from "../../src/shared/certificates.ts";
 import { dueTimes, runIdOf } from "../../src/shared/heartbeats.ts";
 import { summarise } from "../../src/shared/latency.ts";
 import type { CompiledTopology, ListingNode } from "../../src/shared/topology.ts";
+import { listingUrl } from "../../src/worker/connectors/listings/map.ts";
 import { bucketOf, ROLLUP_COLUMNS, rollupSql } from "../../src/worker/db/rollup-sql.ts";
 
 interface Outcome {
@@ -935,10 +936,11 @@ function listingRecords(topology: CompiledTopology, iso: (minutesAgo: number) =>
       ...listings.map((node, index) => {
         const version = index === 0 ? "1.2.0" : "1.1.9";
         const ago = index === 0 ? 2 * DAY - 6 : 9 * DAY - 6;
-        const url =
-          node.marketplace === "open-vsx"
-            ? `https://open-vsx.org/extension/${node.extension.replace(".", "/")}`
-            : `https://marketplace.visualstudio.com/items?itemName=${node.extension}`;
+        const url = listingUrl(
+          node.marketplace === "npm"
+            ? { node: node.id, marketplace: node.marketplace, package: node.package }
+            : { node: node.id, marketplace: node.marketplace, extension: node.extension },
+        );
         return `INSERT INTO listings (node, version, published_at, versions, url, changed_at) VALUES (${[
           sql(node.id),
           sql(version),

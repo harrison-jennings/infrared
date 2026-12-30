@@ -1,6 +1,6 @@
 import type { DeliveryLineView, ListingState, ProjectItemView } from "../../shared/api";
 import type { ReleaseRecord } from "../../shared/records";
-import type { ListingNode, Project } from "../../shared/topology";
+import { type ListingNode, MARKETPLACE_NAMES, type Project } from "../../shared/topology";
 import type { StoredListing } from "../db/listings";
 
 /*
@@ -126,5 +126,5 @@ export function listingItems(
 }
 
 export function marketplaceName(node: Pick<ListingNode, "marketplace">): string {
-  return node.marketplace === "open-vsx" ? "Open VSX" : "VS Code Marketplace";
+  return MARKETPLACE_NAMES[node.marketplace];
 }

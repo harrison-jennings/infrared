@@ -110,11 +110,13 @@ export const CONNECTORS: Record<ConnectorId, ConnectorManifest> = {
   listings: {
     id: "listings",
     name: "Public listings",
-    reads:
-      "Extensions' live versions on the VS Code Marketplace and Open VSX, from their public APIs",
+    reads: "Live versions on the VS Code Marketplace, Open VSX and npm, from their public APIs",
     credential: null,
     permissions: [],
-    egress: { kind: "fixed", hosts: ["marketplace.visualstudio.com", "open-vsx.org"] },
+    egress: {
+      kind: "fixed",
+      hosts: ["marketplace.visualstudio.com", "open-vsx.org", "registry.npmjs.org"],
+    },
     stores: ["live versions and the versions listed"],
     retentionDays: 90,
   },

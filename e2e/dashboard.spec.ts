@@ -121,7 +121,7 @@ async function withAttachments(page: Page): Promise<void> {
 }
 
 /** The fixture topology with Inkwell's Release path: a failed run, one listing matching, one behind. */
-async function withListings(page: Page): Promise<void> {
+async function withListings(page: Page, { npm = false } = {}): Promise<void> {
   const body = structuredClone(FIXTURE.topology);
   const project = body.projects.find((candidate) => candidate.id === "inkwell");
   if (project === undefined) throw new Error("no Inkwell project");
@@ -185,6 +185,27 @@ async function withListings(page: Page): Promise<void> {
     { from: "inkwell-release", to: "inkwell-vscode", relationship: "publishes" },
     { from: "inkwell-release", to: "inkwell-openvsx", relationship: "publishes" },
   );
+  if (npm) {
+    project.nodes.push({
+      id: "inkwell-npm",
+      kind: "listing",
+      label: "@atlas/inkwell-cli",
+      marketplace: "npm",
+      package: "@atlas/inkwell-cli",
+      state: null,
+      providerStatus: [],
+      delivery: {
+        line: "listing",
+        state: "matches",
+        version: "1.1.8",
+        release: "v1.1.8",
+        at: FIXTURE.before(10 * 60_000),
+      },
+      attached: [],
+      checks: null,
+    });
+    project.edges.push({ from: "inkwell-release", to: "inkwell-npm", relationship: "publishes" });
+  }
   project.items.push(
     { kind: "deploy-failed", node: "inkwell-release", label: "Release", at: ended },
     { kind: "listing-behind", node: "inkwell-openvsx", label: "Open VSX", release: "v1.1.8" },
@@ -1231,6 +1252,20 @@ test.describe("provider status", () => {
       "VS Code Marketplace1.1.8 live · matches release",
     );
     await expect(panel).toContainText(/From Listings · checked \d+ min ago/);
+  });
+
+  test("shows an npm package as a listing, with npm's mark", async ({ page }) => {
+    await mockApi(page);
+    await withListings(page, { npm: true });
+    await page.goto("/");
+    const map = page.getByRole("group", { name: "Map", exact: true });
+    const npm = map.getByRole("link", {
+      name: /^Listing @atlas\/inkwell-cli, npm, 1\.1\.8 live · matches release\./,
+    });
+    await expect(npm).toHaveAttribute("href", "/?node=inkwell-npm");
+    await expect(
+      map.locator('.react-flow__node[data-id="inkwell-npm"] svg path').first(),
+    ).toHaveAttribute("d", /^M1\.763 0C/);
   });
 
   test("adds a Release stage to the latest change, and each listing's part to its panel", async ({
@@ -3048,7 +3083,9 @@ test.describe("project and system views", () => {
     await expect(connectors.getByRole("region")).toHaveCount(1);
     await expect(listingsTile).toContainText("No credentials");
     await expect(listings).not.toContainText("Permissions");
-    await expect(listings).toContainText("marketplace.visualstudio.com, open-vsx.org");
+    await expect(listings).toContainText(
+      "marketplace.visualstudio.com, open-vsx.org, registry.npmjs.org",
+    );
     await expect(listings).toContainText("Listings · 2 read");
     await expect(listings.getByRole("list", { name: "Listings" })).toContainText(
       "Open VSX · atlas/inkwell",

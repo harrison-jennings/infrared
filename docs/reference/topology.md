@@ -180,12 +180,13 @@ The project's nodes: its repository, deliveries, runtimes, endpoints and listing
 
 ### `projects[].nodes[]` with `kind: listing`
 
-| Field                    | Type                               | Description                                                                                                                                              |
-| ------------------------ | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `id` (required)          | string                             | Unique across the whole topology, not only within its project. Lower-case letters, digits and single hyphens, such as example-site. Up to 48 characters. |
-| `label` (required)       | string                             | Its name on the map: what it does, not the product, such as Deploy main. Up to 80 characters.                                                            |
-| `marketplace` (required) | `vscode-marketplace` or `open-vsx` | Where the extension is published.                                                                                                                        |
-| `extension` (required)   | string                             | The extension's identifier on the marketplace: publisher (or namespace) and name, as in acme.notes.                                                      |
+| Field                    | Type                                      | Description                                                                                                                                              |
+| ------------------------ | ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `id` (required)          | string                                    | Unique across the whole topology, not only within its project. Lower-case letters, digits and single hyphens, such as example-site. Up to 48 characters. |
+| `label` (required)       | string                                    | Its name on the map: what it does, not the product, such as Deploy main. Up to 80 characters.                                                            |
+| `marketplace` (required) | `vscode-marketplace`, `open-vsx` or `npm` | Where it's published: a VS Code extension marketplace, or the npm registry.                                                                              |
+| `extension`              | string                                    | On the VS Code Marketplace and Open VSX, and required there: the extension's identifier, publisher (or namespace) and name, as in acme.notes.            |
+| `package`                | string                                    | On npm, and required there: the package's name, with its scope if it has one, as in acme-cli or @acme/cli. Up to 214 characters.                         |
 
 ### `projects[].nodes[].tool`
 

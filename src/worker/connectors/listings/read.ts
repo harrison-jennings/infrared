@@ -1,12 +1,17 @@
 import type { CompiledTopology } from "../../../shared/topology";
 import { deleteListingsOutside, upsertListing } from "../../db/listings";
 import { type FetchLike, readCapped } from "../status/feeds";
-import { type ListingTarget, mapMarketplace, mapOpenVsx } from "./map";
+import { type ListingTarget, mapMarketplace, mapNpm, mapNpmTags, mapOpenVsx } from "./map";
 import { type ListingRead, readListingsState, recordListingsState } from "./state";
 
 export const LISTING_TIMEOUT_MS = 10_000;
-/** The Marketplace lists every version an extension has had, so its answer can be large. */
+/**
+ * The Marketplace and npm list every version a listing has had, so their answers can be large. An
+ * npm document past it is read from the package's dist-tags instead.
+ */
 export const LISTING_MAX_BYTES = 2 * 1024 * 1024;
+
+const NPM_REGISTRY = "https://registry.npmjs.org";
 
 const MARKETPLACE_QUERY =
   "https://marketplace.visualstudio.com/_apis/public/gallery/extensionquery";
@@ -16,7 +21,11 @@ export function listingTargets(topology: Pick<CompiledTopology, "projects">): Li
   return topology.projects.flatMap((project) =>
     project.nodes.flatMap((node): ListingTarget[] =>
       node.kind === "listing"
-        ? [{ node: node.id, marketplace: node.marketplace, extension: node.extension }]
+        ? [
+            node.marketplace === "npm"
+              ? { node: node.id, marketplace: node.marketplace, package: node.package }
+              : { node: node.id, marketplace: node.marketplace, extension: node.extension },
+          ]
         : [],
     ),
   );
@@ -28,6 +37,13 @@ class ListingError extends Error {
   constructor(status: number) {
     super(`listing read failed: ${String(status)}`);
     this.status = status;
+  }
+}
+
+/** An answer past LISTING_MAX_BYTES. */
+class ListingTooLarge extends ListingError {
+  constructor() {
+    super(0);
   }
 }
 
@@ -47,7 +63,7 @@ async function requestJson(fetcher: FetchLike, url: URL, init: RequestInit): Pro
   const body = await readCapped(response, LISTING_MAX_BYTES).catch(() => {
     throw new ListingError(0);
   });
-  if (body === null) throw new ListingError(0);
+  if (body === null) throw new ListingTooLarge();
   try {
     return JSON.parse(body) as unknown;
   } catch {
@@ -55,7 +71,25 @@ async function requestJson(fetcher: FetchLike, url: URL, init: RequestInit): Pro
   }
 }
 
+/** An npm package's registry document, or its dist-tags when the document is too large. */
+async function readNpm(fetcher: FetchLike, target: ListingTarget & { marketplace: "npm" }) {
+  // The whole name is encoded, a scope's @ and slash included, which the registry accepts.
+  const name = encodeURIComponent(target.package);
+  const init = { method: "GET", headers: { accept: "application/json" } };
+  try {
+    return mapNpm(await requestJson(fetcher, new URL(`${NPM_REGISTRY}/${name}`), init), target);
+  } catch (error) {
+    if (error instanceof ListingError && error.status === 404) return null;
+    if (!(error instanceof ListingTooLarge)) throw error;
+  }
+  return mapNpmTags(
+    await requestJson(fetcher, new URL(`${NPM_REGISTRY}/-/package/${name}/dist-tags`), init),
+    target,
+  );
+}
+
 async function readOne(fetcher: FetchLike, target: ListingTarget) {
+  if (target.marketplace === "npm") return readNpm(fetcher, target);
   if (target.marketplace === "open-vsx") {
     const [namespace = "", name = ""] = target.extension.split(".");
     const body = await requestJson(

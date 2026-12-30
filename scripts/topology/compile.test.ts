@@ -1547,6 +1547,62 @@ describe("listings", () => {
       '"publishes" must connect a delivery node to a listing node',
     );
   });
+
+  it("compiles an npm listing by its package name, and refuses one without it or listed twice", () => {
+    const npm = withListings();
+    npm.projects[0]?.nodes.push({
+      id: "site-cli",
+      kind: "listing",
+      label: "@acme/notes-cli",
+      marketplace: "npm",
+      package: "@acme/notes-cli",
+    });
+    npm.projects[0]?.edges.push({
+      from: "site-release",
+      to: "site-cli",
+      relationship: "publishes",
+    });
+    expect(compile(npm).projects[0]?.nodes.find((node) => node.id === "site-cli")).toEqual({
+      id: "site-cli",
+      kind: "listing",
+      label: "@acme/notes-cli",
+      marketplace: "npm",
+      package: "@acme/notes-cli",
+    });
+
+    const twice = structuredClone(npm);
+    twice.projects[0]?.nodes.push({
+      id: "site-cli-again",
+      kind: "listing",
+      label: "again",
+      marketplace: "npm",
+      package: "@acme/notes-cli",
+    });
+    twice.projects[0]?.edges.push({
+      from: "site-release",
+      to: "site-cli-again",
+      relationship: "publishes",
+    });
+    expect(issuesFor(twice)).toContain(
+      'Package "@acme/notes-cli" is listed by both "site-cli" and "site-cli-again"',
+    );
+
+    for (const wrong of [
+      { marketplace: "npm", extension: "acme.notes" },
+      { marketplace: "npm", package: "Acme-CLI" },
+      { marketplace: "npm", package: "@acme/notes-cli", extension: "acme.notes" },
+      { marketplace: "open-vsx", package: "notes-cli" },
+    ]) {
+      const source = withListings();
+      source.projects[0]?.nodes.push({ id: "site-bad", kind: "listing", label: "bad", ...wrong });
+      source.projects[0]?.edges.push({
+        from: "site-release",
+        to: "site-bad",
+        relationship: "publishes",
+      });
+      expect(issuesFor(source), JSON.stringify(wrong)).not.toEqual([]);
+    }
+  });
 });
 
 describe("the Dataform path", () => {

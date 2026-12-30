@@ -4,6 +4,7 @@
  * Resend's, light on the dark ground) takes it from a token.
  */
 import type { CSSProperties } from "react";
+import type { Marketplace } from "../../shared/topology";
 
 export interface Logo {
   title: string;
@@ -161,6 +162,12 @@ export const LOGOS = {
     neutral: true,
     path: "M5 2h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zm1 4.5v2h2v-2zM5 13h14a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2zm1 4.5v2h2v-2z",
   },
+  // npm's mark, from Simple Icons 16.38.0, in npm's brand colour.
+  npm: {
+    title: "npm",
+    color: "#cb3837",
+    path: "M1.763 0C.786 0 0 .786 0 1.763v20.474C0 23.214.786 24 1.763 24h20.474c.977 0 1.763-.786 1.763-1.763V1.763C24 .786 23.214 0 22.237 0zM5.13 5.323l13.837.019-.009 13.836h-3.464l.01-10.382h-3.456L12.04 19.17H5.113z",
+  },
   resend: {
     title: "Resend",
     color: "var(--logo-resend)",
@@ -170,6 +177,13 @@ export const LOGOS = {
 } satisfies Record<string, Logo>;
 
 export type LogoKey = keyof typeof LOGOS;
+
+/** Each marketplace's mark. */
+export const MARKETPLACE_LOGOS: Record<Marketplace, LogoKey> = {
+  "vscode-marketplace": "vscode",
+  "open-vsx": "openVsx",
+  npm: "npm",
+};
 
 /**
  * A mark's colour for its tile and drawing. A neutral mark's tile takes the theme's plain tile where
