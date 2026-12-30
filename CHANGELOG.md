@@ -29,3 +29,6 @@ page's maintenance card no longer has a gap above its title. Its This deployment
 five facts on one row. Its Consoles link to the install's own Worker and Workflows, by the
 Worker's name rather than always `infrared`, and its GitHub link is labelled as infrared's releases
 and issues.
+
+`infrared doctor` reports a status page as behind Access only when it redirects to a
+`cloudflareaccess.com` host, not to any address that mentions one.

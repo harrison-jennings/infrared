@@ -6,6 +6,17 @@ import { INSTALL_FILES, readInstallConfig } from "./build.ts";
 import { listDatabases, listNamespaces, listSecretNames } from "./resources.ts";
 import type { Wrangler } from "./wrangler.ts";
 
+/** Whether a redirect goes to an Access login page, on a host under cloudflareaccess.com. */
+function isAccessLogin(location: string | null, base: string): boolean {
+  if (location === null) return false;
+  try {
+    const host = new URL(location, base).hostname;
+    return host === "cloudflareaccess.com" || host.endsWith(".cloudflareaccess.com");
+  } catch {
+    return false;
+  }
+}
+
 export type CheckStatus = "pass" | "warn" | "fail";
 
 export interface Check {
@@ -165,7 +176,7 @@ async function addressChecks(deps: DoctorDeps, install: InstallConfig): Promise<
       ? { name: "Status page", status: "fail", detail: `${statusUrl} didn't answer: ${status}` }
       : status.status === 200
         ? { name: "Status page", status: "pass", detail: `${install.statusPage.domain} is public.` }
-        : (status.headers.get("location") ?? "").includes("cloudflareaccess.com")
+        : isAccessLogin(status.headers.get("location"), statusUrl)
           ? {
               name: "Status page",
               status: "fail",

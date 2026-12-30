@@ -265,6 +265,19 @@ describe("runDoctor", () => {
     expect(checks["Status page"]?.detail).toContain("must be public");
   });
 
+  it("reads a redirect as Access only when it goes to a cloudflareaccess.com host", async () => {
+    const answers = healthy();
+    answers[`https://${example.statusPage.domain}/`] = new Response(null, {
+      status: 302,
+      headers: { location: "https://elsewhere.example.com/?next=team.cloudflareaccess.com" },
+    });
+    const checks = byName(
+      await runDoctor({ root, wrangler: fakeWrangler(), fetch: fakeFetch(answers) }),
+    );
+    expect(checks["Status page"]).toMatchObject({ status: "warn" });
+    expect(checks["Status page"]?.detail).toContain("answered 302");
+  });
+
   it("reports an address that doesn't answer", async () => {
     const answers = healthy();
     answers[`https://${example.statusPage.domain}/`] = new Error("getaddrinfo ENOTFOUND");

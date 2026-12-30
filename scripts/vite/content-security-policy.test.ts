@@ -27,7 +27,7 @@ describe("the dashboard's Content Security Policy", () => {
 
   it("has a page with no inline script for it to refuse", () => {
     const page = readFileSync("index.html", "utf8");
-    for (const [, attributes] of page.matchAll(/<script([^>]*)>/g)) {
+    for (const [, attributes] of page.matchAll(/<script\b([^>]*)>/gi)) {
       expect(attributes).toMatch(/\ssrc="/);
     }
   });
