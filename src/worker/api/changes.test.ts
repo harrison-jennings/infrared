@@ -185,18 +185,36 @@ describe("changeStages", () => {
     });
   });
 
-  it("waits for a deploy while CI runs or the commit is young, and calls it skipped after", () => {
+  it("waits for a deploy while CI runs and just after it ends, and calls it skipped after", () => {
     expect(changeStages(input({ runs: [run({ state: "running", endedAt: null })] }))).toMatchObject(
       {
         ci: "running",
         deploy: "waiting",
       },
     );
-    expect(changeStages(input({ runs: [run({})], committedAt: at(5) })).deploy).toBe("waiting");
+    const justEnded = new Date(NOW - DEPLOY_WAIT_MS + 60_000).toISOString();
+    expect(changeStages(input({ runs: [run({ endedAt: justEnded })] })).deploy).toBe("waiting");
+    const ended = new Date(NOW - DEPLOY_WAIT_MS - 60_000).toISOString();
+    // A young commit doesn't keep it waiting once CI has ended.
+    expect(
+      changeStages(input({ runs: [run({ endedAt: ended })], committedAt: ended })),
+    ).toMatchObject({ deploy: "skipped", version: "skipped" });
+  });
+
+  it("waits from the commit where no CI runs", () => {
+    const young = new Date(NOW - DEPLOY_WAIT_MS + 60_000).toISOString();
+    expect(changeStages(input({ runs: [], committedAt: young })).deploy).toBe("waiting");
     const old = new Date(NOW - DEPLOY_WAIT_MS - 60_000).toISOString();
-    expect(changeStages(input({ runs: [run({})], committedAt: old }))).toMatchObject({
-      deploy: "skipped",
-      version: "skipped",
+    expect(changeStages(input({ runs: [], committedAt: old })).deploy).toBe("skipped");
+  });
+
+  it("doesn't let a delivery that never ran hold the others' passed deploys", () => {
+    // b-build's watch paths skipped this commit; a-build deployed it.
+    const runs = [run({ endedAt: at(8) }), deploy("a-build", "passed", 4)];
+    expect(changeStages(input({ runs, committedAt: at(12) }))).toMatchObject({
+      ci: "passed",
+      deploy: "passed",
+      version: "passed",
     });
   });
 

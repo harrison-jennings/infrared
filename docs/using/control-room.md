@@ -117,7 +117,9 @@ The foot of the panel says where the information came from and when it was read.
 
 Selecting a commit, from a project's header or a panel, follows it across the project: whether
 it's live, each stage, and what happened at each node, from CI to the first check after its
-deploy. The nodes it touched light up on the map.
+deploy. The nodes it touched light up on the map. A delivery that hasn't started 5 minutes after
+CI finished, or after the commit where there's no CI, counts as skipped: its build filters or
+triggers left the commit alone, so it doesn't hold the deploy stage.
 
 ### A heartbeat
 
