@@ -73,9 +73,8 @@ async function requestJson(fetcher: FetchLike, url: URL, init: RequestInit): Pro
 
 /** An npm package's registry document, or its dist-tags when the document is too large. */
 async function readNpm(fetcher: FetchLike, target: ListingTarget & { marketplace: "npm" }) {
-  // A scoped name's slash is encoded, as the registry expects; the topology allows no other
-  // character a URL would change.
-  const name = target.package.replace("/", "%2f");
+  // The whole name is encoded, a scope's @ and slash included, which the registry accepts.
+  const name = encodeURIComponent(target.package);
   const init = { method: "GET", headers: { accept: "application/json" } };
   try {
     return mapNpm(await requestJson(fetcher, new URL(`${NPM_REGISTRY}/${name}`), init), target);

@@ -125,10 +125,10 @@ function fakeNpm(large = false) {
   const calls: string[] = [];
   const fetcher = (input: URL, init: RequestInit) => {
     calls.push(`${init.method ?? "GET"} ${input.toString()}`);
-    if (input.pathname === "/-/package/@acme%2fnotes-cli/dist-tags") {
+    if (input.pathname === "/-/package/%40acme%2Fnotes-cli/dist-tags") {
       return Promise.resolve(Response.json({ latest: "1.2.0" }));
     }
-    if (input.pathname === "/@acme%2fnotes-cli") {
+    if (input.pathname === "/%40acme%2Fnotes-cli") {
       const document = {
         "dist-tags": { latest: "1.2.0" },
         versions: { "1.1.9": {}, "1.2.0": {} },
@@ -202,7 +202,7 @@ describe("readListings", () => {
     const { calls, fetcher } = fakeNpm();
     expect(await readListings(db, fetcher, npmTopology, NOW)).toEqual({ listings: 2, read: 1 });
     expect(calls).toEqual([
-      "GET https://registry.npmjs.org/@acme%2fnotes-cli",
+      "GET https://registry.npmjs.org/%40acme%2Fnotes-cli",
       "GET https://registry.npmjs.org/notes-gone",
     ]);
     expect((await readStored(db, ["notes-cli"])).get("notes-cli")).toMatchObject({
@@ -221,8 +221,8 @@ describe("readListings", () => {
     const { calls, fetcher } = fakeNpm(true);
     await readListings(db, fetcher, npmTopology, NOW);
     expect(calls.slice(0, 2)).toEqual([
-      "GET https://registry.npmjs.org/@acme%2fnotes-cli",
-      "GET https://registry.npmjs.org/-/package/@acme%2fnotes-cli/dist-tags",
+      "GET https://registry.npmjs.org/%40acme%2Fnotes-cli",
+      "GET https://registry.npmjs.org/-/package/%40acme%2Fnotes-cli/dist-tags",
     ]);
     expect((await readStored(db, ["notes-cli"])).get("notes-cli")).toMatchObject({
       version: "1.2.0",
