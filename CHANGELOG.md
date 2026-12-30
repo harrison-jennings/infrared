@@ -7,13 +7,22 @@ applies any new migrations.
 
 ## Unreleased
 
+## 0.2.0
+
+- **npm listings:** a listing node can watch a package on npm, with `marketplace: npm` and its
+  `package` name. Its live version is read from the npm registry with no credentials and compared
+  with the project's GitHub release, as an extension's is.
 - **A commit's deploy stage** no longer waits on a delivery that won't run for it, such as a build
   its watch paths skip or a workflow that runs only on tags. A delivery that hasn't started 5
   minutes after CI finished, or after the commit where there's no CI, counts as skipped, where
   before the stage waited 30 minutes from the commit.
-- **npm listings:** a listing node can watch a package on npm, with `marketplace: npm` and its
-  `package` name. Its live version is read from the npm registry with no credentials and compared
-  with the project's GitHub release, as an extension's is.
+- **Wrangler 4.177.0**, which `getinfrared` pins for builds and deploys.
+
+### Upgrading
+
+Nothing to do beyond a deploy. To watch a package on npm, add a listing node with
+`marketplace: npm` and its `package`, fed by the delivery that publishes it, as in
+[the topology guide](https://infrared.harrisonjennings.au/docs/guides/topology/).
 
 ## 0.1.0
 
