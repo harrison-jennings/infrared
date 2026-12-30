@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { atLeast, distTag, releaseNotes, releaseProblems } from "./check.ts";
+import { atLeast, distTag, releaseNotes, releaseProblems, unwrap } from "./check.ts";
 
 const changelog = `# Changelog
 
@@ -69,5 +69,33 @@ describe("atLeast", () => {
     expect(atLeast("11.10.0", "11.5.1")).toBe(true);
     expect(atLeast("10.9.2", "11.5.1")).toBe(false);
     expect(atLeast("11.5.0", "11.5.1")).toBe(false);
+  });
+});
+
+describe("unwrap", () => {
+  it("puts each paragraph and list item on one line", () => {
+    expect(
+      unwrap("A first\nparagraph.\n\n- **An item,** wrapped\n  onto two lines.\n- Another."),
+    ).toBe("A first paragraph.\n\n- **An item,** wrapped onto two lines.\n- Another.");
+  });
+
+  it("keeps headings, nested lists, quotes and tables on their own lines", () => {
+    const markdown = "### Upgrading\nNothing.\n- One\n  - Nested\n> Quoted\n| a | b |\n| - | - |";
+    expect(unwrap(markdown)).toBe(markdown);
+  });
+
+  it("leaves code blocks as written", () => {
+    const markdown = "Run:\n\n```sh\nnpm install\nnpx infrared deploy\n```\nThen deploy.";
+    expect(unwrap(markdown)).toBe(markdown);
+  });
+});
+
+describe("releaseNotes and unwrap", () => {
+  it("joins the changelog's wrapped lines in a version's notes", () => {
+    const wrapped =
+      "# Changelog\n\n## 1.0.0\n\nA sentence wrapped\nacross lines.\n\n- An item wrapped\n  across lines.\n";
+    expect(releaseNotes(wrapped, "1.0.0")).toBe(
+      "A sentence wrapped across lines.\n\n- An item wrapped across lines.",
+    );
   });
 });

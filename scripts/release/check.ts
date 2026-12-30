@@ -16,7 +16,36 @@ export function distTag(version: string): "latest" | "next" {
   return version.includes("-") ? "next" : "latest";
 }
 
-/** The notes under CHANGELOG.md's `## <version>` heading, or null if it has none. */
+/** Lines that start a Markdown block of their own, so they never join the line before. */
+const BLOCK_START = /^(#{1,6}\s|[-*+]\s|\d+[.)]\s|>|\||```|~~~)/;
+
+/**
+ * The Markdown with each paragraph and list item on one line. GitHub shows a line break in release
+ * notes as a break, so the changelog's wrapping would break sentences on the release page.
+ */
+export function unwrap(markdown: string): string {
+  const out: string[] = [];
+  let fenced = false;
+  for (const line of markdown.split("\n")) {
+    const text = line.trim();
+    const fence = text.startsWith("```") || text.startsWith("~~~");
+    const previous = out.at(-1);
+    const joins =
+      !fenced &&
+      !fence &&
+      text !== "" &&
+      !BLOCK_START.test(text) &&
+      previous !== undefined &&
+      previous.trim() !== "" &&
+      !/^(#{1,6}\s|```|~~~)/.test(previous.trim());
+    if (joins) out[out.length - 1] = `${previous} ${text}`;
+    else out.push(line);
+    if (fence) fenced = !fenced;
+  }
+  return out.join("\n");
+}
+
+/** The notes under CHANGELOG.md's `## <version>` heading, unwrapped, or null if it has none. */
 export function releaseNotes(changelog: string, version: string): string | null {
   const lines = changelog.split("\n");
   const heading = `## ${version}`;
@@ -26,10 +55,7 @@ export function releaseNotes(changelog: string, version: string): string | null 
   );
   if (start === -1) return null;
   const end = lines.findIndex((line, index) => index > start && line.startsWith("## "));
-  const notes = lines
-    .slice(start + 1, end === -1 ? undefined : end)
-    .join("\n")
-    .trim();
+  const notes = unwrap(lines.slice(start + 1, end === -1 ? undefined : end).join("\n")).trim();
   return notes === "" ? null : notes;
 }
 
