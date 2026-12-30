@@ -19,10 +19,12 @@ import { PUBLISH_GRACE_MS, plainVersion } from "./listings";
  */
 
 /**
- * How long a commit with no deploy yet still waits for one. After it, the deploy stage reads
- * Skipped: the pipeline didn't deploy it, as for a change its build filters skip.
+ * How long a delivery with no run on a commit is still waited for, from when CI finished or, with
+ * no CI, from the commit. Pipelines start on the push, or as CI finishes for a deploy gated on it,
+ * and a queued run already counts as running. After it the delivery reads Skipped, as for a change
+ * its build filters or a tag-only workflow leave alone, and no longer holds the deploy stage.
  */
-export const DEPLOY_WAIT_MS = 30 * 60_000;
+export const DEPLOY_WAIT_MS = 5 * 60_000;
 
 /**
  * How long after a deploy its first check is still due. Checks run every minute, so after this a
@@ -265,8 +267,12 @@ export function changeStages(input: ChangeInput): ChangeStages {
             : "skipped";
 
   const deploys = deploysOn(input);
-  const young =
-    input.committedAt !== null && input.now - Date.parse(input.committedAt) < DEPLOY_WAIT_MS;
+  const ciEnded = ciRuns.reduce<number | null>((latest, run) => {
+    const ended = run.endedAt === null ? Number.NaN : Date.parse(run.endedAt);
+    return Number.isFinite(ended) && (latest === null || ended > latest) ? ended : latest;
+  }, null);
+  const since = ciEnded ?? (input.committedAt === null ? null : Date.parse(input.committedAt));
+  const young = since !== null && input.now - since < DEPLOY_WAIT_MS;
   const deployStates = deliveries.map((delivery): StageState => {
     const run = deploys.get(delivery.id);
     if (run !== undefined) return runStage(run);
