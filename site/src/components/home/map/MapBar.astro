@@ -1,0 +1,20 @@
+---
+// The strip under the map: the countdown to the next check, the alert and recovery toasts, and the key.
+---
+
+<div class="mapbar">
+  <svg class="ring" viewBox="0 0 18 18"
+    ><circle class="tr" cx="9" cy="9" r="7"></circle><circle class="ar" cx="9" cy="9" r="7"></circle></svg
+  >
+  <span class="mono next">Next check in <span class="count"></span> s</span>
+  <span class="toasts">
+    <span class="toast t1"><span class="sd bad"></span><b>inkwell.example.com is down</b>alert sent</span>
+    <span class="toast t2"><span class="sd"></span><b>inkwell.example.com recovered</b>down 4 min</span>
+  </span>
+  <span class="legend">
+    <span class="lg"><span class="sd"></span>Operational</span>
+    <span class="lg"><span class="sd warn"></span>Suspect</span>
+    <span class="lg"><span class="sd bad"></span>Outage</span>
+    <span class="lg"><span class="sd deploying"></span>Deploying</span>
+  </span>
+</div>

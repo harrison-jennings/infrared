@@ -1,0 +1,986 @@
+/* The ecosystem on phones: each project as a column of nodes, with light running down the lines. */
+
+.vf-projects {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.vf-project {
+  display: flex;
+  flex-direction: column;
+  gap: 0.875rem;
+  padding: 0.875rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  /* As the map's project frames: nearly clear, so the dot matrix shows through. */
+  background: linear-gradient(180deg, var(--frame-wash-top), var(--frame-wash-bottom));
+}
+
+.vf-project[data-tone="outage"] {
+  border-color: color-mix(in srgb, var(--state-outage) 34%, var(--border));
+}
+
+.vf-project[data-tone="maintenance"] {
+  border-color: color-mix(in srgb, var(--state-maintenance) 28%, var(--border));
+}
+
+.vf-project[data-tone="suspect"],
+.vf-project[data-tone="attention"] {
+  border-color: color-mix(in srgb, var(--state-warning) 30%, var(--border));
+}
+
+.vf-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+}
+
+.vf-extras {
+  display: flex;
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+
+.vf-extras :is(.pitem, .pchange) {
+  height: 32px;
+}
+
+/* An endpoint without a site icon shows a globe in its state's colour, as on the canvas. */
+.vf-endpoint .site-globe {
+  background: color-mix(in srgb, var(--tone) 11%, var(--surface-1));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tone) 24%, transparent);
+  color: var(--tone);
+}
+
+.vf-head .site-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+}
+
+/* The icon, name and repository are one link to the project's page. */
+.vf-title-link {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  min-height: 44px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vf-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vf-project-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.90625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-project-name {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  min-width: 0;
+}
+
+.vf-project-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.vf-project-name .chevron {
+  flex: none;
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+}
+
+.vf-title-link:hover .vf-project-name,
+.vf-title-link:hover .chevron {
+  color: var(--link);
+}
+
+.vf-repo {
+  overflow: hidden;
+  color: var(--text-dim);
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-head .state-word {
+  font-size: 0.75rem;
+}
+
+.vf-chain + .vf-chain {
+  margin-top: 0.875rem;
+}
+
+/* Rows */
+
+.vf-row {
+  display: flex;
+  gap: 0.625rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 8px;
+}
+
+.vf-gutter {
+  display: flex;
+  flex: none;
+  flex-direction: column;
+  align-items: center;
+  width: 30px;
+}
+
+.vf-tile {
+  --brand: var(--text-muted);
+
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+}
+
+/* The node's own state on the tile's corner: green, red, or a turning cyan ring. */
+.vf-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: var(--state-operational);
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+
+.vf-badge[data-tone="attention"] {
+  background: var(--state-warning);
+}
+
+.vf-badge[data-tone="failed"] {
+  background: var(--state-outage);
+}
+
+.vf-badge[data-tone="running"] {
+  background: var(--surface-1);
+  box-shadow:
+    0 0 0 2px var(--surface-1),
+    inset 0 0 0 2px color-mix(in srgb, var(--link) 30%, transparent);
+}
+
+.vf-badge[data-tone="running"]::after {
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  border-top-color: var(--link);
+  border-radius: 50%;
+  animation: vf-badge-turn 1s linear infinite;
+  content: "";
+}
+
+@keyframes vf-badge-turn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-badge[data-tone="running"]::after {
+    animation: none;
+  }
+}
+
+.vf-tile svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--brand);
+}
+
+.vf-tile.dashed {
+  border-style: dashed;
+  background: transparent;
+}
+
+.vf-globe svg {
+  fill: none;
+  stroke: var(--text-muted);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.vf-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  padding: 1px 0 0.875rem;
+}
+
+.vf-l1 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.65625rem;
+  white-space: nowrap;
+}
+
+.vf-kind {
+  flex: none;
+  font-size: 0.59375rem;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+.vf-platform {
+  overflow: hidden;
+  color: var(--text-faint);
+  text-overflow: ellipsis;
+}
+
+.vf-name {
+  overflow: hidden;
+  color: var(--text-primary);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-name.mono {
+  font-family: var(--font-mono);
+  font-size: 0.78125rem;
+}
+
+.vf-row:hover .vf-name,
+.vf-term:hover .vf-name {
+  color: var(--link);
+}
+
+/* Lines. Each takes its colour from its mode: flowing, stuttering, broken, or quiet. */
+
+.vf-seg {
+  --line: var(--flow-line);
+  --comet-start: var(--beam-ok-tail);
+  --comet-end: var(--beam-ok-head);
+  --comet-glow: var(--comet-glow-ok);
+}
+
+.vf-seg[data-mode="dim"] {
+  --line: var(--wire-dim);
+}
+
+.vf-seg[data-mode="fail"] {
+  --line: var(--flow-line-fail);
+  --comet-start: var(--state-outage);
+  --comet-end: var(--beam-fail-head);
+  --comet-glow: var(--comet-glow-fail);
+}
+
+.vf-seg[data-mode="suspect"] {
+  --line: var(--flow-line-suspect);
+  --comet-start: var(--state-warning);
+  --comet-end: var(--beam-suspect-head);
+  --comet-glow: var(--comet-glow-suspect);
+}
+
+/*
+ * A change travelling down the line while its deploy runs: the line itself stays as it always is,
+ * and only the light along it changes, quicker and brighter.
+ */
+.vf-seg[data-mode="run"] {
+  --comet-start: var(--beam-run-tail);
+  --comet-end: var(--beam-run-head);
+  --comet-glow: var(--comet-glow-run);
+}
+
+.vf-wire,
+.vf-lane {
+  position: relative;
+  width: 10px;
+}
+
+.vf-wire {
+  flex: 1 0 18px;
+}
+
+.vf-wire::before,
+.vf-lane::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 4px;
+  width: 2px;
+  background: var(--line);
+}
+
+/*
+ * Each dash and gap is one 9 px tile, so the pattern marches seamlessly: a tile the size of the
+ * whole line would join two dashes into one wherever it wraps.
+ */
+.vf-seg[data-mode="suspect"]:is(.vf-wire, .vf-lane)::before {
+  background: linear-gradient(to bottom, var(--line) 0 5px, transparent 5px 9px);
+  background-size: 100% 9px;
+  animation: vf-march 0.9s linear infinite;
+}
+
+@keyframes vf-march {
+  to {
+    background-position: 0 9px;
+  }
+}
+
+.vf-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.vf-comet {
+  position: absolute;
+  top: -44px;
+  left: 4px;
+  width: 2px;
+  height: 44px;
+  opacity: 0;
+}
+
+.vf-comet i {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(to bottom, transparent, var(--comet-start) 60%, var(--comet-end));
+  box-shadow: 0 0 6px var(--comet-glow);
+}
+
+.vf-seg.h .vf-comet {
+  top: 0;
+  left: -44px;
+  width: 44px;
+  height: 2px;
+}
+
+.vf-seg.h .vf-comet i {
+  background: linear-gradient(to right, transparent, var(--comet-start) 60%, var(--comet-end));
+}
+
+.vf-seg[data-mode="suspect"] .vf-comet i {
+  animation: vf-stutter 0.3s linear infinite;
+}
+
+@keyframes vf-stutter {
+  0%,
+  49% {
+    opacity: 1;
+  }
+
+  50%,
+  100% {
+    opacity: 0.35;
+  }
+}
+
+/* Into a failing endpoint the light stops at a break in the line and flares out. */
+.vf-break {
+  position: absolute;
+  z-index: 1;
+  top: calc(100% - 11px);
+  left: -2px;
+  display: grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border: 1.25px solid var(--break-ring);
+  border-radius: 50%;
+  background: var(--surface-0);
+  color: var(--state-outage-ink);
+}
+
+.vf-break svg {
+  position: relative;
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 3;
+  stroke-linecap: round;
+}
+
+.vf-flash {
+  position: absolute;
+  inset: -6px;
+  border-radius: 50%;
+  background: var(--state-outage);
+  opacity: 0;
+}
+
+/* Forks: a trunk down the left between elbows, placed from the layout, and an elbow into each branch. */
+
+.vf-fork {
+  position: relative;
+}
+
+.vf-lane {
+  position: absolute;
+  top: 0;
+  left: 10px;
+  height: 0;
+}
+
+.vf-branch {
+  position: relative;
+  padding: 0.75rem 0 0 30px;
+}
+
+.vf-branch.labelled {
+  padding-top: 1.375rem;
+}
+
+/* The elbow starts where the trunk's line ends, so the two translucent lines never overlap. */
+.vf-elbow {
+  position: absolute;
+  top: 27px;
+  left: 16px;
+  width: 14px;
+  height: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--line);
+}
+
+/* Into a suspect endpoint or a listing behind its release, the elbow stutters like the trunk. */
+.vf-seg[data-mode="suspect"].vf-elbow {
+  border-radius: 0;
+  background: linear-gradient(to right, var(--line) 0 5px, transparent 5px 9px);
+  background-size: 9px 100%;
+  animation: vf-march-across 0.9s linear infinite;
+}
+
+/* The elbow is too short for the light: it would cover it whole and read as one long dash. */
+.vf-seg[data-mode="suspect"].vf-elbow .vf-clip {
+  display: none;
+}
+
+@keyframes vf-march-across {
+  to {
+    background-position: 9px 0;
+  }
+}
+
+.vf-rel {
+  position: absolute;
+  top: 0.3125rem;
+  left: 36px;
+  color: var(--text-dim);
+  font-size: 0.59375rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+/* Room for the line into an endpoint's card, and its break when the endpoint is failing. */
+.vf-row:has(+ .vf-endpoint) .vf-text {
+  padding-bottom: 1.25rem;
+}
+
+.vf-branch > :last-child:is(.vf-row) .vf-text {
+  padding-bottom: 0.25rem;
+}
+
+/* Something infrared doesn't observe beyond */
+
+.vf-term {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-width: 0;
+  padding: 0.5625rem 0.625rem;
+  border: 1px dashed var(--border-strong);
+  border-radius: 10px;
+  color: inherit;
+  text-decoration: none;
+}
+
+.vf-term .vf-text {
+  padding: 0;
+}
+
+.vf-term .vf-name {
+  font-size: 0.78125rem;
+}
+
+/* Endpoint cards */
+
+.vf-endpoint {
+  --tone: var(--state-unknown);
+  --tone-ink: var(--state-unknown-ink);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6875rem;
+  padding: 0.75rem;
+  border: 1px solid var(--border-strong);
+  border-radius: 12px;
+  background: var(--surface-2);
+  color: inherit;
+  text-decoration: none;
+}
+
+.vf-endpoint[data-tone="operational"] {
+  --tone: var(--state-operational);
+  --tone-ink: var(--state-operational-ink);
+
+  border-color: var(--endpoint-ok-border);
+}
+
+.vf-endpoint[data-tone="suspect"] {
+  --tone: var(--state-warning);
+  --tone-ink: var(--state-warning-ink);
+
+  border-color: var(--endpoint-suspect-border);
+}
+
+.vf-endpoint[data-tone="maintenance"] {
+  --tone: var(--state-maintenance);
+  --tone-ink: var(--state-maintenance-ink);
+
+  border-color: var(
+    --endpoint-maintenance-border,
+    color-mix(in srgb, var(--state-maintenance) 50%, transparent)
+  );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--state-maintenance) 5%, var(--surface-2)),
+    var(--surface-2) 60%
+  );
+}
+
+.vf-endpoint[data-tone="maintenance"] .vf-foot {
+  border-top-color: color-mix(in srgb, var(--state-maintenance) 20%, transparent);
+  color: var(--state-maintenance-ink);
+}
+
+.vf-endpoint[data-tone="outage"] {
+  --tone: var(--state-outage);
+  --tone-ink: var(--state-outage-ink);
+
+  border-color: var(--endpoint-outage-border);
+  background: var(--endpoint-outage-bg);
+  animation: vf-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes vf-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px var(--outage-pulse-ring),
+      0 0 18px -8px var(--outage-pulse-glow);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 3px var(--outage-pulse-ring-peak),
+      0 0 30px -8px var(--outage-pulse-glow-peak);
+  }
+}
+
+.vf-ep-head {
+  display: flex;
+  align-items: center;
+  gap: 0.625rem;
+}
+
+.vf-ep-title {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.vf-host {
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.vf-endpoint:hover .vf-host {
+  color: var(--link);
+}
+
+.vf-ep-meta {
+  display: flex;
+  gap: 0.375rem;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.65625rem;
+}
+
+.vf-ep-state {
+  color: var(--tone-ink);
+  font-family: var(--font-ui);
+}
+
+.vf-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.vf-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+
+.vf-stat-label {
+  color: var(--text-muted);
+  font-size: 0.65625rem;
+}
+
+.vf-stat-value {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 0.84375rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-stat-value[data-failed] {
+  color: var(--state-outage-ink);
+}
+
+.vf-stat-value small {
+  margin-left: 1px;
+  color: var(--text-muted);
+  font-size: 0.625rem;
+  font-weight: 400;
+}
+
+.vf-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 18px;
+}
+
+.vf-bars i {
+  display: block;
+  flex: 1;
+  min-width: 2px;
+  min-height: 2px;
+  border-radius: 1.5px;
+  background: color-mix(in srgb, var(--state-operational) 42%, transparent);
+}
+
+.vf-bars i:last-child {
+  background: color-mix(in srgb, var(--state-operational) 85%, transparent);
+  animation: vf-pulse 1.6s ease-in-out infinite;
+}
+
+.vf-bars i.fail {
+  background: var(--state-outage);
+}
+
+@keyframes vf-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.vf-foot {
+  display: flex;
+  align-items: center;
+  gap: 0.4375rem;
+  padding-top: 0.5625rem;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 0.71875rem;
+}
+
+.vf-live {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+/* It pulses only while checks are landing, so a paused or stale monitor doesn't look live. */
+.vf-live[data-live] {
+  animation: vf-ping 1.8s ease-out infinite;
+}
+
+@keyframes vf-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 55%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+/* A check landing sweeps once around the border. */
+@property --vf-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.vf-sweep {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--vf-sweep),
+    transparent 0deg,
+    transparent 260deg,
+    color-mix(in srgb, var(--tone) 55%, transparent) 330deg,
+    color-mix(in srgb, var(--tone) 30%, var(--sweep-light)) 354deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: vf-sweep 1.2s cubic-bezier(0.45, 0, 0.2, 1) forwards;
+}
+
+@keyframes vf-sweep {
+  from {
+    --vf-sweep: 0deg;
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    --vf-sweep: 360deg;
+    opacity: 0;
+  }
+}
+
+/* A filter fades back what doesn't match and outlines what does. */
+.vf-projects [data-filter="dimmed"] {
+  opacity: 0.28;
+  filter: saturate(0.4);
+}
+
+.vf-projects [data-filter="highlighted"] :is(.vf-tile, .site-icon) {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--flow-b) 70%, transparent),
+    0 0 14px -4px var(--flow-b);
+}
+
+.vf-endpoint[data-filter="highlighted"],
+.vf-term[data-filter="highlighted"] {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--flow-b) 70%, transparent),
+    0 0 22px -8px var(--flow-b);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vf-endpoint[data-tone="outage"],
+  .vf-seg[data-mode="suspect"]:is(.vf-wire, .vf-lane)::before,
+  .vf-seg[data-mode="suspect"].vf-elbow,
+  .vf-seg[data-mode="suspect"] .vf-comet i,
+  .vf-bars i:last-child,
+  .vf-endpoint .vf-live,
+  .vf-sweep {
+    animation: none;
+  }
+}
+
+/* A node's own status with the providers' chips, shown only when a provider has something to say. */
+.vf-status {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.vf-own {
+  display: flex;
+  flex: 1;
+  gap: 0.375rem;
+  align-items: center;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.vf-own[data-tone="attention"] {
+  color: var(--state-warning-ink);
+}
+
+.vf-own[data-tone="failed"] {
+  color: var(--state-outage-ink);
+}
+
+.vf-own[data-tone="running"] {
+  color: var(--link);
+}
+
+.vf-own-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+.vf-own-text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-own .sha {
+  color: inherit;
+}
+
+/* A node's attached items, under its name: resources, cron triggers and scheduled workflows. */
+.vf-attached {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-top: 0.375rem;
+  padding-left: 0.625rem;
+  border-left: 1.5px solid var(--border-strong);
+}
+
+/* Under an endpoint's foot, such as its domain's warnings: the card's gap spaces them. */
+.vf-endpoint .vf-attached {
+  margin-top: 0;
+}
+
+.vf-att {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.71875rem;
+}
+
+.vf-att[data-tone="failed"] .vf-att-run {
+  color: var(--state-outage-ink);
+}
+
+.vf-att[data-tone="attention"] .vf-att-run {
+  color: var(--state-warning-ink);
+}
+
+.vf-att[data-tone="running"] .vf-att-run {
+  color: var(--link);
+}
+
+.vf-att[data-tone="operational"] .vf-att-run .vf-own-icon {
+  color: var(--state-operational-ink);
+}
+
+.vf-att-logo {
+  display: grid;
+  width: 16px;
+  height: 16px;
+  flex: none;
+  place-items: center;
+  border-radius: 4px;
+  background: var(--brand-tile, color-mix(in srgb, var(--brand) 11%, var(--surface-1)));
+  box-shadow: inset 0 0 0 1px var(--brand-ring, color-mix(in srgb, var(--brand) 24%, transparent));
+}
+
+.vf-att-logo svg {
+  width: 10px;
+  height: 10px;
+  fill: var(--brand);
+}
+
+/* A domain that needs attention: its globe, outlined in amber. */
+.vf-att-domain {
+  --brand: var(--state-warning);
+  color: var(--state-warning-ink);
+  background: color-mix(in srgb, var(--state-warning) 14%, var(--surface-1));
+}
+
+.vf-att-domain svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+/* Only a workflow's, heartbeat's or domain's state takes its colour; names and types stay neutral. */
+.vf-att[data-tone] {
+  color: var(--text-muted);
+}
+
+.vf-att-run {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.vf-att-name {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  color: var(--text-primary);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.vf-att-name.mono {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+}
+
+.vf-att-detail {
+  overflow: hidden;
+  flex: 0 1 auto;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

@@ -1,0 +1,142 @@
+---
+import Site from "../../layouts/Site.astro";
+import { SITE_URL, breadcrumbs } from "../../data/site.ts";
+import { CHECKED_ON, GROUPS, NOT_LISTED, PRODUCTS, type Product } from "../../data/compare.ts";
+import "../../styles/home.css";
+import "../../styles/compare.css";
+
+export function getStaticPaths() {
+  return PRODUCTS.map((product) => ({ params: { product: product.slug }, props: { product } }));
+}
+
+const { product } = Astro.props as { product: Product };
+const trail = breadcrumbs([
+  ["infrared", `${SITE_URL}/`],
+  ["Compare", `${SITE_URL}/compare/`],
+  [`infrared vs ${product.name}`, `${SITE_URL}/compare/${product.slug}/`],
+]);
+const others = PRODUCTS.filter((other) => other.slug !== product.slug);
+---
+
+<Site title={product.title} description={product.description} current="compare">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(trail)} />
+  <div class="wrap page compare">
+    <a class="cmp-back" href="/compare/">
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M10 6H2.5M5.5 3 2.5 6l3 3"></path></svg>
+      Compare
+    </a>
+    <h1>infrared vs {product.name}</h1>
+    <p class="lede">{product.summary}</p>
+
+    <div class="choose">
+      <section class="choose-card choose-ir" aria-labelledby="choose-ir">
+        <h2 id="choose-ir">Choose infrared if</h2>
+        <ul>{product.chooseInfrared.map((reason) => <li>{reason}</li>)}</ul>
+      </section>
+      <section class="choose-card" aria-labelledby="choose-them">
+        <h2 id="choose-them">Choose {product.name} if</h2>
+        <ul>{product.chooseThem.map((reason) => <li>{reason}</li>)}</ul>
+      </section>
+    </div>
+
+    {
+      product.sections.map((section) => (
+        <section class="cmp-sec cmp-prose">
+          <h2>{section.heading}</h2>
+          {section.paragraphs.map((paragraph) => (
+            <p>{paragraph}</p>
+          ))}
+        </section>
+      ))
+    }
+
+    <section class="cmp-sec" aria-labelledby="side">
+      <h2 id="side">Side by side</h2>
+      <div class="cmp-table-wrap">
+        <table class="cmp-table">
+          <caption class="sr-only">infrared and {product.name} compared</caption>
+          <thead>
+            <tr>
+              <td></td>
+              <th scope="col" class="col-ir">infrared</th>
+              <th scope="col">{product.name}</th>
+            </tr>
+          </thead>
+          {
+            GROUPS.map((group) => (
+              <tbody>
+                <tr class="cmp-group">
+                  <th scope="colgroup" colspan="3">
+                    {group.heading}
+                  </th>
+                </tr>
+                {group.rows.map((row) => {
+                  const theirs = product.cells[row.key];
+                  return (
+                    <tr>
+                      <th scope="row">{row.label}</th>
+                      <td class="col-ir" data-col="infrared">
+                        {row.infrared === NOT_LISTED ? (
+                          <span class="cmp-none">
+                            <span aria-hidden="true">{NOT_LISTED}</span>
+                            <span class="sr-only">Not offered</span>
+                          </span>
+                        ) : (
+                          row.infrared
+                        )}
+                      </td>
+                      <td data-col={product.name}>
+                        {theirs === NOT_LISTED ? (
+                          <span class="cmp-none">
+                            <span aria-hidden="true">{NOT_LISTED}</span>
+                            <span class="sr-only">Not listed</span>
+                          </span>
+                        ) : (
+                          theirs
+                        )}
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            ))
+          }
+        </table>
+      </div>
+      <p class="cmp-checked">
+        Checked on {CHECKED_ON} against {product.name}'s own pages. A dash means it isn't among the features listed
+        there.
+      </p>
+      <ul class="cmp-sources" aria-label={`${product.name} sources`}>
+        {
+          product.sources.map(([label, url]) => (
+            <li>
+              <a href={url} rel="noopener">
+                {label}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+
+    <section class="cmp-sec" aria-labelledby="more">
+      <h2 id="more">More comparisons</h2>
+      <div class="cmp-cards cmp-cards-2">
+        {
+          others.map((other) => (
+            <a class="card cmp-card" href={`/compare/${other.slug}/`}>
+              <h3>infrared vs {other.name}</h3>
+              <p>{other.card}</p>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="actions cmp-actions">
+      <a class="button button-primary" href="/demo/">Try the demo</a>
+      <a class="button button-secondary" href="/docs/install/">Install</a>
+    </div>
+  </div>
+</Site>

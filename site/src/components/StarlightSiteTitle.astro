@@ -1,0 +1,21 @@
+---
+// Starlight's site title: the live mark, with the tagline under the wordmark as on the home page.
+import Brand from "./Brand.astro";
+const { siteTitleHref } = Astro.locals.starlightRoute;
+---
+
+<span class="site-title sl-flex"><Brand href={siteTitleHref} tagline /></span>
+
+<style>
+  .site-title {
+    align-items: center;
+    min-width: 0;
+  }
+
+  /* Phones: no room for the tagline beside search and the menu. */
+  @media (max-width: 49.99rem) {
+    .site-title :global(.ir-tagline) {
+      display: none;
+    }
+  }
+</style>

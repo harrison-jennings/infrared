@@ -1,0 +1,190 @@
+/* The demo's ribbon (option C of its prototype), above the dashboard's sticky header. */
+:root {
+  --demo-bar: 2.25rem;
+}
+
+.demo-bar {
+  /* The mark's heat colours, for the wipe across its name. */
+  --demo-h1: #86279b;
+  --demo-h2: #e0379a;
+  --demo-h3: #ff6b3d;
+  --demo-h4: #ffc94a;
+
+  position: sticky;
+  top: 0;
+  z-index: 21;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  height: var(--demo-bar);
+  padding: 0 clamp(1rem, 3vw, 1.5rem);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-1);
+  color: var(--text-secondary);
+  font-size: 0.78125rem;
+  line-height: 1;
+}
+
+.site-header {
+  top: var(--demo-bar);
+}
+
+/*
+ * A band of the mark's heat colours wipes across "infrared demo" in about three seconds, then rests
+ * before the next pass.
+ */
+.demo-name {
+  background: linear-gradient(
+      90deg,
+      var(--text-primary) 0 40%,
+      var(--demo-h1) 44%,
+      var(--demo-h2) 48%,
+      var(--demo-h3) 52%,
+      var(--demo-h4) 56%,
+      var(--text-primary) 60% 100%
+    )
+    100% 0 / 300% 100%;
+  background-clip: text;
+  color: transparent;
+  font-weight: 600;
+  animation: demo-wipe 4.8s cubic-bezier(0.45, 0, 0.35, 1) infinite;
+}
+
+.demo-note {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 0.71875rem;
+  letter-spacing: 0.03em;
+}
+
+.demo-links {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  margin-left: auto;
+}
+
+/* Docs, as the header's tabs: quiet text that lifts onto a tile under the pointer. */
+.demo-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.3125rem 0.625rem;
+  border-radius: 999px;
+  color: var(--text-secondary);
+  font-weight: 500;
+  text-decoration: none;
+  transition:
+    color 0.2s,
+    background-color 0.2s,
+    box-shadow 0.2s;
+}
+
+.demo-link:hover {
+  color: var(--text-primary);
+  background: color-mix(in srgb, var(--text-primary) 9%, transparent);
+}
+
+/* Get infrared: outlined, its outline taking the mark's heat colours under the pointer. */
+.demo-cta {
+  color: var(--text-primary);
+  box-shadow: inset 0 0 0 1px var(--border-strong);
+}
+
+.demo-cta::before {
+  position: absolute;
+  inset: 0;
+  padding: 1px;
+  border-radius: inherit;
+  background: linear-gradient(
+    90deg,
+    var(--demo-h1),
+    var(--demo-h2),
+    var(--demo-h3),
+    var(--demo-h4)
+  );
+  opacity: 0;
+  transition: opacity 0.2s;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  content: "";
+}
+
+.demo-cta:hover {
+  box-shadow: inset 0 0 0 1px transparent;
+}
+
+.demo-cta:hover::before {
+  opacity: 1;
+}
+
+.demo-cta svg {
+  width: 0.75rem;
+  height: 0.75rem;
+  fill: none;
+  stroke: currentcolor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.5;
+  transition: transform 0.2s;
+}
+
+.demo-cta:hover svg {
+  transform: translateX(2px);
+}
+
+:root[data-theme="light"] .demo-bar {
+  --demo-h1: #b65bc9;
+  --demo-h2: #e0379a;
+  --demo-h3: #f2542d;
+  --demo-h4: #f28a12;
+}
+
+/* Addresses in the demo are made up, so they're text, not links. */
+[data-offsite="off"] {
+  cursor: default;
+}
+
+@keyframes demo-wipe {
+  0% {
+    background-position: 100% 0;
+  }
+
+  65%,
+  100% {
+    background-position: 0 0;
+  }
+}
+
+@media (max-width: 40rem) {
+  .demo-wide {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .demo-name {
+    animation: none;
+  }
+
+  .demo-cta:hover svg {
+    transform: none;
+  }
+}
+
+/* Plain text where the system sets the colours. */
+@media (forced-colors: active) {
+  .demo-name {
+    background: none;
+    color: CanvasText;
+  }
+}
+
+@media print {
+  .demo-bar {
+    display: none;
+  }
+}

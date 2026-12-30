@@ -1,0 +1,51 @@
+---
+// infrared's mark, the same as the dashboard's (../src/web/hot-spot.ts): both themes' dots in one
+// SVG, the other theme's hidden by brand.css. With reduced motion the page pauses the drift
+// (data/scripts.ts).
+import {
+  HOT_SPOT_DURATION,
+  HOT_SPOT_POINTS,
+  HOT_SPOT_SPLINES,
+  HOT_SPOT_TIMES,
+} from "../../../src/web/hot-spot.ts";
+
+interface Props {
+  size?: number;
+}
+const { size = 28 } = Astro.props;
+const themes = ["dark", "light"] as const;
+---
+
+<svg class="hot-spot" width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" focusable="false">
+  {
+    themes.map((theme) => (
+      <g class={`hot-spot-${theme}`}>
+        {HOT_SPOT_POINTS.map((point) => {
+          const fills = theme === "dark" ? point.fills : point.lightFills;
+          return (
+            <circle cx={point.x} cy={point.y} r={point.radii[0]} fill={fills[0]}>
+              <animate
+                attributeName="fill"
+                dur={HOT_SPOT_DURATION}
+                repeatCount="indefinite"
+                values={fills.join(";")}
+                keyTimes={HOT_SPOT_TIMES}
+                calcMode="spline"
+                keySplines={HOT_SPOT_SPLINES}
+              />
+              <animate
+                attributeName="r"
+                dur={HOT_SPOT_DURATION}
+                repeatCount="indefinite"
+                values={point.radii.join(";")}
+                keyTimes={HOT_SPOT_TIMES}
+                calcMode="spline"
+                keySplines={HOT_SPOT_SPLINES}
+              />
+            </circle>
+          );
+        })}
+      </g>
+    ))
+  }
+</svg>

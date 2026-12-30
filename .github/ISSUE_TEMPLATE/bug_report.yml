@@ -1,0 +1,54 @@
+name: Bug report
+description: Something in infrared isn't working as expected.
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a problem. Please remove tokens, secrets, email addresses and anything else you'd rather not make public from what you share.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What did infrared do, and what did you expect instead?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: What you did, in order, so someone else can see it happen.
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Dashboard or map
+        - Checks, incidents or alert email
+        - Status page
+        - Connectors (GitHub, Cloudflare, Vercel, listings)
+        - Domains or certificates
+        - Topology or the topology builder
+        - Setup, deploy or the infrared command
+        - Website or docs
+        - Something else
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: infrared version
+      description: Release on the System page, or `npm ls getinfrared` in your install.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `npx infrared doctor`
+      description: For setup, deploy and install problems. Run it in your install.
+      render: text
+  - type: textarea
+    id: context
+    attributes:
+      label: Anything else
+      description: Screenshots, Worker logs, or the part of `topology.yml` involved.

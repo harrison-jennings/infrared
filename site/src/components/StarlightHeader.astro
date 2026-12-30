@@ -1,0 +1,67 @@
+---
+// The docs header: the site's header, with search. The same links, with Docs marked, and the same
+// controls as the rest of the site (layouts/Site.astro). Below 50rem Starlight's menu takes over,
+// with the links and theme button at its foot (StarlightHeaderLinks.astro, StarlightThemeSelect.astro).
+import Search from "@astrojs/starlight/components/Search.astro";
+import SiteTitle from "./StarlightSiteTitle.astro";
+import SiteNav from "./SiteNav.astro";
+import HeaderControls from "./HeaderControls.astro";
+
+const ARROW = "M2 6h7.5M6.5 3 9.5 6l-3 3";
+---
+
+<div class="ir-docs-header">
+  <div class="title-wrapper sl-flex"><SiteTitle /></div>
+  <div class="sl-flex print:hidden"><Search /></div>
+  <div class="sl-hidden md:sl-flex print:hidden ir-docs-right">
+    <SiteNav current="docs" />
+    <span class="ir-docs-rule" aria-hidden="true"></span>
+    <HeaderControls name="docs" />
+    <a class="button button-primary button-sm" href="/docs/install/">
+      Install
+      <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+    </a>
+  </div>
+</div>
+
+<style>
+  .ir-docs-header {
+    display: flex;
+    gap: var(--sl-nav-gap);
+    justify-content: space-between;
+    align-items: center;
+    height: 100%;
+  }
+
+  .title-wrapper {
+    overflow: clip;
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+  }
+
+  .ir-docs-right {
+    gap: 12px;
+    align-items: center;
+  }
+
+  .ir-docs-rule {
+    width: 1px;
+    height: 22px;
+    margin: 0 4px;
+    background: var(--ir-border-strong);
+  }
+
+  @media (min-width: 50rem) {
+    .ir-docs-header {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-content: center;
+    }
+
+    .ir-docs-header > :nth-child(2) {
+      justify-content: flex-start;
+      padding-left: 32px;
+    }
+  }
+</style>

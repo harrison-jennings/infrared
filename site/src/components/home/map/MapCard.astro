@@ -1,0 +1,31 @@
+---
+// One node on the hero map, as the dashboard draws it: platform, kind and name, then its status line.
+// A run in progress turns the dot into the app's turning arc, and the card glows as the app's does.
+// The desktop map places it absolutely; the phone version stacks the same cards.
+import PlatformMark from "../../PlatformMark.astro";
+import type { MapNode } from "./data.ts";
+
+interface Props {
+  node: MapNode;
+  style?: string;
+}
+
+const { node, style } = Astro.props;
+---
+
+<div class:list={["node", { run: node.running === true }]} style={style}>
+  <div class="hd">
+    <PlatformMark name={node.mark} />
+    <div>
+      <div class="k">{node.kind}</div>
+      <div class="n">{node.name}</div>
+    </div>
+  </div>
+  <div class="m">
+    {node.running === true ? <span class="spin" /> : <span class="sd" />}
+    <span>
+      {node.state} <b>{node.value}</b>
+      {node.age !== undefined && ` · ${node.age}`}
+    </span>
+  </div>
+</div>

@@ -1,0 +1,214 @@
+/*
+ * infrared's palette ("Glacier": cyan flow on near-black) and type, with layout, legibility and
+ * state semantics. Green, amber and red are reserved for operational state. Pages other than the
+ * Control Room canvas take on the full visual treatment in a later increment.
+ *
+ * Every colour is a token on :root, and the stylesheets use only tokens. A state's colour has an ink
+ * twin for text and icons, and so does each `--tone` (`--tone-ink`) and `--tile` (`--tile-ink`).
+ */
+
+:root {
+  --surface-0: #04070a;
+  --surface-1: #0a0f14;
+  --surface-2: #0d1319;
+  --border: #17202a;
+  --border-strong: #22303d;
+  --text-primary: #e7edf3;
+  --text-muted: #8794a3;
+  --link: #7cd3f0;
+  --flow-a: #0b84d8;
+  --flow-b: #7af4ff;
+  --infrared-start: #ff6b5a;
+  --infrared-end: #e0379a;
+  --state-operational: #3ddc97;
+  --state-warning: #f5b041;
+  --state-outage: #ff5468;
+  --state-info: #7af4ff;
+  /* Maintenance: planned work, in the calm info colour so it never reads as a severity. */
+  --state-maintenance: var(--state-info);
+  --state-unknown: #8794a3;
+  /* Each state's colour as text and icons (its ink); the same colours on this ground. */
+  --state-operational-ink: var(--state-operational);
+  --state-warning-ink: var(--state-warning);
+  --state-outage-ink: var(--state-outage);
+  --state-info-ink: var(--state-info);
+  --state-maintenance-ink: var(--state-maintenance);
+  --state-unknown-ink: var(--state-unknown);
+  --flow-b-ink: var(--flow-b);
+  /* Softer text shades of two states, and other text that carries a state. */
+  --state-outage-soft: #ff8a98;
+  --state-warning-soft: #f7c56b;
+  --running-text: #5cc8ff;
+  --stale-text: #d9c497;
+  --code-error: #ff8a96;
+
+  /* Text between primary and muted, and below it. */
+  --text-secondary: #c4ceda;
+  --text-tertiary: #aab6c3;
+  --text-faint: #738090;
+  --text-dim: #5d6977;
+  --control-border: #5d6977;
+  --mark-dim: #4a5664;
+  /* Text and glyphs drawn on a solid state colour. */
+  --on-fill: var(--surface-0);
+  /* A mark's colour when it has none of its own, and the marks drawn light for this ground. */
+  --mark-default: #fff;
+  --logo-github: #f2f4f8;
+  --logo-resend: #f2f4f8;
+  --logo-status-page: #8794a3;
+
+  /* The background: a dot matrix under a faint cold glow. */
+  --matrix-dot: rgb(122 244 255 / 0.075);
+  --sky-glow: rgb(11 132 216 / 0.08);
+  --frame-wash-top: rgb(122 244 255 / 2%);
+  --frame-wash-bottom: rgb(255 255 255 / 0.6%);
+  --node-highlight: rgb(255 255 255 / 2.5%);
+
+  /* The map's lines and the light along them. */
+  --wire-base: rgb(255 255 255 / 7%);
+  --wire-dim: rgb(255 255 255 / 12%);
+  --flow-line: rgb(11 132 216 / 0.3);
+  --flow-line-fail: rgb(255 84 104 / 0.75);
+  --flow-line-suspect: rgb(245 176 65 / 0.65);
+  /* The light along a line: a flowing line's, and the quicker one while a deploy runs. */
+  --beam-ok-tail: var(--flow-a);
+  --beam-ok-head: var(--flow-b);
+  --beam-run-tail: var(--link);
+  --beam-fail-head: #ffb0b9;
+  --beam-suspect-head: #ffe0a3;
+  --beam-run-head: #e6f9ff;
+  --comet-glow-ok: rgb(122 244 255 / 0.45);
+  --comet-glow-fail: rgb(255 84 104 / 0.5);
+  --comet-glow-suspect: rgb(245 176 65 / 0.45);
+  --comet-glow-run: rgb(124 211 240 / 0.55);
+  --sweep-light: #fff;
+  --break-ring: rgb(255 84 104 / 0.7);
+  --endpoint-ok-border: rgb(61 220 151 / 0.22);
+  --endpoint-suspect-border: rgb(245 176 65 / 0.6);
+  --endpoint-outage-border: rgb(255 84 104 / 0.75);
+  --endpoint-outage-bg: #130d11;
+  --outage-pulse-ring: rgb(255 84 104 / 0.4);
+  --outage-pulse-glow: rgb(255 84 104 / 0.6);
+  --outage-pulse-ring-peak: rgb(255 84 104 / 0.16);
+  --outage-pulse-glow-peak: rgb(255 84 104 / 0.7);
+  --outage-row-from: rgb(255 84 104 / 0.09);
+  --outage-row-to: rgb(255 84 104 / 0.02);
+
+  /* Charts, check cells, overlays and shadows. */
+  --cell-ring: rgb(255 255 255 / 0.5);
+  --chart-hair: rgb(231 237 243 / 0.35);
+  --chart-column: rgb(255 255 255 / 0.05);
+  --scrim: rgb(2 4 6 / 55%);
+  --backdrop: rgb(2 4 6 / 0.72);
+  --shadow-strong: rgb(0 0 0 / 0.9);
+  --shadow-soft: rgb(0 0 0 / 50%);
+
+  --font-ui: "Geist Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  color-scheme: dark;
+  font-family: var(--font-ui);
+  line-height: 1.5;
+  color: var(--text-primary);
+  background: var(--surface-0);
+}
+
+/*
+ * The light theme ("Frost"), chosen with the header's toggle: a cool off-white ground with white
+ * cards. State colours keep a fill for dots, bars and lines (3:1 on white) and take a darker ink for
+ * text and icons (4.5:1). A glow can't read as light on white, so the light along a line is a dye:
+ * deep blue while flowing, bright cyan while a deploy runs (as dark's turns white-hot).
+ */
+:root[data-theme="light"] {
+  --surface-0: #f3f6f9;
+  --surface-1: #ffffff;
+  --surface-2: #f6f8fb;
+  --border: #dde4eb;
+  --border-strong: #c5d0db;
+  --text-primary: #0d1724;
+  --text-muted: #566273;
+  --link: #0868b0;
+  --flow-a: #38b6f0;
+  --flow-b: #0a63b8;
+  --state-operational: #0f9d65;
+  --state-warning: #c96f04;
+  --state-outage: #e5364f;
+  --state-info: #0891b2;
+  --state-unknown: #7d8a99;
+  --state-operational-ink: #0a7448;
+  --state-warning-ink: #a54c08;
+  --state-outage-ink: #b81d38;
+  --state-info-ink: #0e7490;
+  --state-maintenance-ink: #0e7490;
+  --state-unknown-ink: #5c6878;
+  --flow-b-ink: #0868b0;
+  --state-outage-soft: #b81d38;
+  --state-warning-soft: #b45309;
+  --running-text: #0868b0;
+  --stale-text: #92400e;
+  --code-error: #b8243e;
+  --text-secondary: #2c3846;
+  --text-tertiary: #3d4957;
+  --text-faint: #5c6878;
+  --text-dim: #5f6b7b;
+  --control-border: #8995a3;
+  --mark-dim: #b3bdc8;
+  --on-fill: #ffffff;
+  --mark-default: #1f2328;
+  --logo-github: #1f2328;
+  --logo-resend: #111418;
+  --logo-status-page: #6b7785;
+  --logo-neutral-tile: var(--surface-2);
+  --logo-neutral-ring: var(--border-strong);
+  --beam-ok-tail: #4a8fdb;
+  --beam-ok-head: #0b4ea2;
+  --beam-run-tail: #8fe0fa;
+  --matrix-dot: rgb(30 80 130 / 0.13);
+  --sky-glow: rgb(11 132 216 / 0.06);
+  --frame-wash-top: rgb(11 132 216 / 2.5%);
+  --frame-wash-bottom: rgb(255 255 255 / 40%);
+  --node-highlight: rgb(255 255 255 / 80%);
+  --wire-base: rgb(13 40 70 / 10%);
+  --wire-dim: rgb(13 40 70 / 14%);
+  --flow-line: rgb(11 120 200 / 0.28);
+  --flow-line-fail: rgb(229 54 79 / 0.7);
+  --flow-line-suspect: rgb(201 111 4 / 0.75);
+  --beam-fail-head: #a3132b;
+  --beam-suspect-head: #92400e;
+  --beam-run-head: #12b5ee;
+  --comet-glow-ok: rgb(11 78 162 / 0.3);
+  --comet-glow-fail: rgb(229 54 79 / 0.35);
+  --comet-glow-suspect: rgb(201 111 4 / 0.35);
+  --comet-glow-run: rgb(18 181 238 / 0.45);
+  --sweep-light: #fff;
+  --break-ring: rgb(229 54 79 / 0.7);
+  --endpoint-ok-border: rgb(15 157 101 / 0.35);
+  --endpoint-suspect-border: rgb(201 111 4 / 0.7);
+  --endpoint-maintenance-border: rgb(8 145 178 / 0.7);
+  --endpoint-outage-border: rgb(229 54 79 / 0.75);
+  --endpoint-outage-bg: #fff5f6;
+  --outage-pulse-ring: rgb(229 54 79 / 0.35);
+  --outage-pulse-glow: rgb(229 54 79 / 0.35);
+  --outage-pulse-ring-peak: rgb(229 54 79 / 0.14);
+  --outage-pulse-glow-peak: rgb(229 54 79 / 0.45);
+  --outage-row-from: rgb(229 54 79 / 0.08);
+  --outage-row-to: rgb(229 54 79 / 0.01);
+  --cell-ring: rgb(13 23 36 / 0.55);
+  --chart-hair: rgb(13 23 36 / 0.35);
+  --chart-column: rgb(13 40 70 / 0.05);
+  --scrim: rgb(13 23 36 / 28%);
+  --backdrop: rgb(13 23 36 / 0.45);
+  --shadow-strong: rgb(15 30 50 / 0.22);
+  --shadow-soft: rgb(15 30 50 / 14%);
+  --update-investigating: #c96f04;
+  --update-identified: #e8692e;
+  --update-monitoring: #7a63f0;
+  --update-note: #8592a1;
+  --update-investigating-ink: #a54c08;
+  --update-identified-ink: #b04716;
+  --update-monitoring-ink: #5b45d6;
+  --update-note-ink: #566273;
+  --update-resolved-ink: var(--state-operational-ink);
+
+  color-scheme: light;
+}

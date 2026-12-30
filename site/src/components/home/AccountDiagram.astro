@@ -1,0 +1,86 @@
+---
+// What runs in an install's Cloudflare account and what it talks to: the two Workers side by side, each
+// with who reaches it, the snapshot between them, and the services infrared contacts. A grid, so it
+// reflows on phones rather than redrawing: there the public Worker comes first, fed from below.
+import PlatformMark from "../PlatformMark.astro";
+
+const OUT = [
+  { mark: "globe", name: "Your sites", what: "HTTP checks" },
+  { mark: "github", name: "GitHub, Cloudflare", what: "Read-only APIs" },
+  { mark: "pulse", name: "Provider status", what: "Public feeds" },
+  { mark: "resend", name: "Resend", what: "Alert email" },
+] as const;
+const LABEL =
+  "Inside your Cloudflare account: the private infrared Worker, behind Access, checks your sites and services and sends alert email through Resend. It writes a snapshot that the public infrared-status Worker serves to visitors.";
+const LOCK = "M5.5 7V5a2.5 2.5 0 0 1 5 0v2";
+---
+
+<div class="acc" role="img" aria-label={LABEL}>
+  <div class="acc-box" aria-hidden="true">
+    <div class="acc-head"><PlatformMark name="cloudflare" />Your Cloudflare account</div>
+    <div class="acc-workers">
+      <div class="acc-wk acc-private">
+        <div class="acc-who acc-lock">
+          <svg viewBox="0 0 16 16" class="lock"><rect x="3" y="7" width="10" height="7" rx="1.5"></rect><path d={LOCK}
+            ></path></svg>
+          You and your team, protected by Access
+        </div>
+        <div class="wh">
+          <PlatformMark name="workers" />
+          <div><b>infrared</b><small>Private Worker</small></div>
+        </div>
+        <div class="chips">
+          <span class="chip"><span class="spin"></span>Checks every minute</span>
+          <span class="chip">D1 · history</span>
+          <span class="chip">KV · snapshot</span>
+          <span class="chip">Secrets</span>
+        </div>
+      </div>
+      <div class="acc-snap">
+        <span class="acc-track">
+          <svg class="acc-wire" aria-hidden="true">
+            <g class="acc-across">
+              <line x1="0" y1="50%" x2="100%" y2="50%"></line>
+              <svg x="100%" y="50%" overflow="visible"><path d="M-4.5 -4.5 0 0-4.5 4.5"></path></svg>
+            </g>
+            <g class="acc-upward">
+              <line x1="50%" y1="3" x2="50%" y2="100%"></line>
+              <svg x="50%" y="3" overflow="visible"><path d="M-4.5 4.5 0 0 4.5 4.5"></path></svg>
+            </g>
+          </svg>
+          <span class="acc-line"><i></i></span>
+        </span>
+        <span class="mono">snapshot</span>
+      </div>
+      <div class="acc-wk acc-public">
+        <div class="acc-who">
+          <PlatformMark name="people" />
+          Your visitors, publicly
+        </div>
+        <div class="wh">
+          <PlatformMark name="workers" />
+          <div><b>infrared-status</b><small>Public Worker</small></div>
+        </div>
+        <p class="acc-note">Serves the status page from the snapshot, and reads nothing else.</p>
+      </div>
+    </div>
+  </div>
+  <div class="acc-down" aria-hidden="true"><span class="acc-line"><i></i></span></div>
+  <div class="acc-out" aria-hidden="true">
+    <div class="acc-out-h">infrared talks to</div>
+    <ul>
+      {
+        OUT.map((item, index) => (
+          <li style={`--i:${String(index)}`}>
+            <PlatformMark name={item.mark} />
+            <div>
+              <b>{item.name}</b>
+              <small>{item.what}</small>
+            </div>
+            <span class="sd" />
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</div>

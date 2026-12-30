@@ -1,0 +1,21 @@
+---
+// The extension listing on the hero map: what the VS Code Marketplace serves, against the release.
+import PlatformMark from "../../PlatformMark.astro";
+
+interface Props {
+  style?: string;
+}
+
+const { style } = Astro.props;
+---
+
+<div class="node listing" style={style}>
+  <div class="hd">
+    <PlatformMark name="vscode" />
+    <div>
+      <div class="k">VS Code Marketplace</div>
+      <div class="n mono">atlas.inkwell</div>
+    </div>
+  </div>
+  <div class="m"><span class="sd"></span><span><b>1.2.0</b> live · matches release</span></div>
+</div>

@@ -1,0 +1,36 @@
+---
+import Site from "../layouts/Site.astro";
+import { SITE_URL, breadcrumbs } from "../data/site.ts";
+import { pageMeta } from "../data/pages.ts";
+
+const meta = pageMeta("/privacy/");
+
+const trail = breadcrumbs([
+  ["infrared", `${SITE_URL}/`],
+  ["Privacy", `${SITE_URL}/privacy/`],
+]);
+---
+
+<Site title={meta.title} description={meta.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(trail)} />
+  <div class="wrap page">
+    <h1>Privacy</h1>
+    <div class="prose">
+      <h2>This site</h2>
+      <p>
+        Cloudflare Web Analytics counts page views, without cookies or personal data. The demo isn't counted, and it
+        sends nothing anywhere: it runs entirely in your browser.
+      </p>
+      <h2>An infrared install</h2>
+      <p>
+        infrared sends no telemetry. It talks only to what you configure: your sites, GitHub, Cloudflare, Resend,
+        provider status feeds, DNS and RDAP for your domains, Cert Spotter for certificates, the npm registry (to show
+        when a newer release is out) and an outside heartbeat service if you set one up.
+      </p>
+      <p>
+        What each connector can read is listed in <a href="/docs/reference/permissions/">permissions</a>, and what the install
+        stores and protects in <a href="/docs/reference/security/">security</a>.
+      </p>
+    </div>
+  </div>
+</Site>

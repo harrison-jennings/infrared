@@ -1,0 +1,198 @@
+---
+import PlatformMark from "../PlatformMark.astro";
+import type { LogoKey } from "../../../../src/web/topology/logos.ts";
+// The topology sample: Inkwell, as on the hero's phone map, with both its paths. One list drives the
+// YAML, the map beside it and the phone version, and each node's lines light with its card in turn
+// (--k, home.css .step). The YAML compiles with infrared's own compiler.
+const k = (key: string) => `<span class="k">${key}</span>`;
+const v = (value: string) => `<span class="v">${value}</span>`;
+const str = (value: string) => `<span class="s">${value}</span>`;
+const line = (text: string) => `<span class="ln">${text}</span>`;
+
+interface TopologyNode {
+  id: string;
+  kind: string;
+  label: string;
+  mark: LogoKey | "globe";
+  /** The map's words for it: its role on the phone strip, and the line under its name. */
+  role: string;
+  what: string;
+  mono?: boolean;
+  /** Its fields after id, kind and label. */
+  fields: readonly string[];
+}
+
+const TOPOLOGY: readonly TopologyNode[] = [
+  {
+    id: "repo",
+    kind: "repository",
+    label: "inkwell",
+    mark: "github",
+    role: "Repository",
+    what: "Repository · GitHub",
+    fields: [`${k("source")}: { ${k("connector")}: ${v("github")} }`],
+  },
+  {
+    id: "build",
+    kind: "delivery",
+    label: "Deploy main",
+    mark: "cloudflare",
+    role: "Delivery",
+    what: "Delivery · Workers Builds",
+    fields: [`${k("pipeline")}: ${v("workers-builds")}`],
+  },
+  {
+    id: "worker",
+    kind: "runtime",
+    label: "inkwell",
+    mark: "workers",
+    role: "Runtime",
+    what: "Runtime · Cloudflare Workers",
+    fields: [`${k("platform")}: ${v("cloudflare-workers")}`],
+  },
+  {
+    id: "site",
+    kind: "endpoint",
+    label: "inkwell.example.com",
+    mark: "globe",
+    role: "Endpoint",
+    what: "Endpoint · checked every minute",
+    mono: true,
+    fields: [`${k("monitor")}: inkwell`],
+  },
+  {
+    id: "release",
+    kind: "delivery",
+    label: "Release",
+    mark: "actions",
+    role: "Delivery",
+    what: "Delivery · GitHub Actions",
+    fields: [`${k("pipeline")}: ${v("github-actions")}`],
+  },
+  {
+    id: "vscode",
+    kind: "listing",
+    label: "atlas.inkwell",
+    mark: "vscode",
+    role: "Listing",
+    what: "Listing · VS Code Marketplace",
+    mono: true,
+    fields: [`${k("marketplace")}: ${v("vscode-marketplace")}`, `${k("extension")}: atlas.inkwell`],
+  },
+];
+const EDGES = [
+  ["repo", "build", "deploys-through"],
+  ["build", "worker", "deploys"],
+  ["worker", "site", "serves"],
+  ["repo", "release", "deploys-through"],
+  ["release", "vscode", "publishes"],
+] as const;
+
+// The desktop YAML, with a band over each node's lines (and the endpoint's monitor) at 22 px a line.
+const LINE = 22;
+const PAD = 16;
+const yamlLines: string[] = [];
+const bands: string[] = [];
+const band = (from: number, count: number, step: number) =>
+  `<span class="hl step" style="top:${String(PAD + from * LINE)}px;height:${String(count * LINE)}px;--k:${String(step)}"></span>`;
+yamlLines.push(line(`${k("version")}: 1`), line(`${k("projects")}:`), line(`  - ${k("id")}: inkwell`));
+yamlLines.push(line(`    ${k("label")}: ${str("Inkwell")}`), line(`    ${k("repository")}: ${str("example-org/inkwell")}`));
+yamlLines.push(line(`    ${k("nodes")}:`));
+TOPOLOGY.forEach((node, step) => {
+  const first = `      - { ${k("id")}: ${node.id}, ${k("kind")}: ${v(node.kind)}, ${k("label")}: ${str(node.label)},`;
+  const rest = node.fields.map((text, index) => `          ${text}${index === node.fields.length - 1 ? " }" : ","}`);
+  bands.push(band(yamlLines.length, 1 + rest.length, step));
+  yamlLines.push(line(first), ...rest.map(line));
+});
+yamlLines.push(line(`    ${k("edges")}:`));
+for (const [from, to, relationship] of EDGES) {
+  yamlLines.push(line(`      - { ${k("from")}: ${from}, ${k("to")}: ${to}, ${k("relationship")}: ${v(relationship)} }`));
+}
+yamlLines.push(line(`${k("monitors")}:`));
+bands.push(band(yamlLines.length, 4, 3));
+yamlLines.push(
+  line(`  - ${k("id")}: inkwell`),
+  line(`    ${k("label")}: ${str("Inkwell")}`),
+  line(`    ${k("project")}: inkwell`),
+  line(`    ${k("url")}: ${str("https://inkwell.example.com/")}`),
+);
+const YAML_HTML = bands.join("") + yamlLines.join("");
+
+// The phone excerpt: the project's nodes in block style, each a block that lights with its tile.
+const YAML_MOBILE_HTML = [
+  line(`${k("nodes")}:`),
+  ...TOPOLOGY.map(
+    (node, step) =>
+      `<span class="blk step" style="--k:${String(step)}">${[
+        `  - ${k("id")}: ${node.id}`,
+        `    ${k("kind")}: ${v(node.kind)}`,
+        `    ${k("label")}: ${str(node.label)}`,
+        ...node.fields.map((text) => `    ${text}`),
+      ]
+        .map(line)
+        .join("")}</span>`,
+  ),
+  line(`<span class="cmt"># edges and monitors follow</span>`),
+].join("");
+
+// The map beside it, in pixels: 64 px cards 22 px apart, each path indented 48 px. The lines join the
+// marks' centres (31 px in from a card's edge) behind the cards, so they show in the gaps between.
+const CARD = 64;
+const CARD_GAP = 22;
+const INDENT = 48;
+const MARK_X = 31;
+const top = (index: number) => index * (CARD + CARD_GAP);
+const middle = (index: number) => top(index) + CARD / 2;
+const TOPOLOGY_ROUTES = [
+  `M${String(MARK_X)} ${String(middle(0))}V${String(middle(1))}H${String(INDENT + MARK_X)}V${String(middle(3))}`,
+  `M${String(MARK_X)} ${String(middle(0))}V${String(middle(4))}H${String(INDENT + MARK_X)}V${String(middle(5))}`,
+];
+const TOPOLOGY_HEIGHT = top(TOPOLOGY.length - 1) + CARD;
+
+---
+
+<div class="yaml">
+  <div class="code">
+    <div class="bar"><span>topology.yml</span><span class="ok2"><span class="sd"></span>valid</span></div>
+    <pre set:html={YAML_HTML} />
+  </div>
+  <div class="tpanel">
+    <span class="lab">Inkwell, on the map</span>
+    <div class="tmap" aria-hidden="true" style={`height:${String(TOPOLOGY_HEIGHT)}px`}>
+      <svg class="tlines">{TOPOLOGY_ROUTES.map((d) => <path d={d} />)}</svg>
+      {
+        TOPOLOGY.map((node, step) => (
+          <div class:list={["cn", "step", { branch: step > 0 }]} style={`top:${String(top(step))}px;--k:${String(step)}`}>
+            <PlatformMark name={node.mark} />
+            <div>
+              <b class:list={{ mono: node.mono === true }}>{node.label}</b>
+              <small>{node.what}</small>
+            </div>
+            <span class="sd" />
+          </div>
+        ))
+      }
+    </div>
+    <div class="chain-foot">
+      <span class="mono">{TOPOLOGY.length} nodes · valid</span>
+      <a class="text-link" href="/builder/?example=inkwell">Open in the builder →</a>
+    </div>
+  </div>
+</div>
+<div class="yaml-m" aria-hidden="true">
+  <div class="ym-map">
+    <span class="ym-elbow"></span>
+    {
+      TOPOLOGY.map((node, step) => (
+        <div class="ym-tile step" style={`--k:${String(step)}`}>
+          <PlatformMark name={node.mark} />
+          <span class="role">{node.role}</span>
+        </div>
+      ))
+    }
+  </div>
+  <div class="code">
+    <div class="bar"><span>topology.yml</span><span>inkwell · nodes</span></div>
+    <pre set:html={YAML_MOBILE_HTML} />
+  </div>
+</div>

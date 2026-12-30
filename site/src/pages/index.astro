@@ -1,0 +1,261 @@
+---
+// The home page. Each claim on it is a fact about the product: change one only when the product
+// changes.
+import Screenshot from "../components/Screenshot.astro";
+import Site from "../layouts/Site.astro";
+import PlatformMark from "../components/PlatformMark.astro";
+import Sources from "../components/home/Sources.astro";
+import HeroMap from "../components/home/HeroMap.astro";
+import "../styles/home.css";
+import { pageMeta } from "../data/pages.ts";
+import { SITE_URL } from "../data/site.ts";
+
+const { title: TITLE, description: DESCRIPTION } = pageMeta("/");
+
+// What infrared is, for search engines. Without ratings it earns no rich result, but it names the
+// product, what it runs on and its licence.
+const APPLICATION = {
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  name: "infrared",
+  description: DESCRIPTION,
+  url: `${SITE_URL}/`,
+  applicationCategory: "DeveloperApplication",
+  operatingSystem: "Cloudflare Workers",
+  license: "https://opensource.org/license/mit",
+};
+
+const ARROW = "M2 6h7.5M6.5 3 9.5 6l-3 3";
+
+// What happens when something breaks, in short: the step-by-step story is on How it works.
+const HEAR = [
+  ["An email when it breaks", "And another when it recovers. Sent through Resend."],
+  ["What changed around it", "The incident shows the deploys and provider incidents on its path."],
+  ["Your status page", "Only for monitors you make public, with your updates."],
+  ["Planned work", "Maintenance windows keep alerts quiet."],
+] as const;
+---
+
+<Site title={TITLE} description={DESCRIPTION} overlay>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(APPLICATION)} />
+  <div class="home">
+    <div class="a-top m-top">
+      <div class="field" aria-hidden="true"><div class="cold"></div><div class="heat"></div><div class="heat two"></div></div>
+      <div class="hush" aria-hidden="true"></div>
+      <div class="fade" aria-hidden="true"></div>
+      <div class="navfade" aria-hidden="true"></div>
+      <section class="a-hero">
+        <span class="eyebrow">Open source · runs in your own Cloudflare account</span>
+        <h1>Monitoring for <em class="fill">your stack</em>,<br />on one live map.</h1>
+        <p class="lede">
+          infrared follows each deploy from commit to live, watches your scheduled jobs, domains and certificates, and
+          checks your sites and apps every minute. When something breaks, you get an email.
+        </p>
+        <div class="a-ctas">
+          <a class="button button-primary" href="/demo/">
+            Try the demo
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+          </a>
+          <a class="button button-secondary" href="/docs/install/">Install guide</a>
+        </div>
+        <div class="a-meta"><span>Checks every minute</span><span>Alerts by email</span><span>No telemetry</span></div>
+      </section>
+      <div class="a-mapwrap"><HeroMap /></div>
+    </div>
+
+    <section class="sec">
+      <div class="wrap">
+        <span class="kicker">One screen, every layer</span>
+        <h2>From the commit to the page your visitors see.</h2>
+        <p class="sub">
+          Each project is a line on the map: its repository, the build that ships it, where it runs and the addresses
+          people use. Every node shows its own state.
+        </p>
+        <div class="grid3">
+          <div class="card">
+            <div class="viz" aria-hidden="true">
+              <div class="row" style="gap:6px"><span class="chip"><PlatformMark name="github" size="sm" />ac099fd</span><span class="ar">›</span><span class="chip"><span class="spin"></span>Deploying</span><span class="ar">›</span><span class="chip"><span class="sd"></span>Deployed</span></div>
+              <div class="row" style="margin-top:14px"><span>Release · GitHub Actions</span><span style="margin-left:auto" class="chip"><span class="sd"></span>Released v1.2.0</span></div>
+            </div>
+            <h3>Deploys and builds</h3>
+            <p>
+              Commits, Actions runs and Workers Builds from a read-only GitHub App; Worker deployments from a read-only
+              Cloudflare token.
+            </p>
+          </div>
+          <div class="card">
+            <div class="viz" aria-hidden="true">
+              <div class="row"><b>Nightly import</b><span class="mono" style="margin-left:auto">30 2 * * *</span></div>
+              <div class="hb"><i></i><i></i><i></i><i></i><i></i><i class="miss"></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="now"></i></div>
+              <div class="row" style="margin-top:12px"><span>Reported <b>passed</b> 2:31 AM</span><span style="margin-left:auto">1 missed run</span></div>
+            </div>
+            <h3>Heartbeats</h3>
+            <p>Scheduled jobs report each run with a signed request. A missed or failed run opens an incident.</p>
+          </div>
+          <div class="card">
+            <div class="viz" aria-hidden="true">
+              <div class="row" style="flex-wrap:wrap;gap:8px"><span class="chip"><PlatformMark name="cloudflare" size="sm" /><span style="color:var(--ir-warn-text)">Degraded</span></span><span class="chip"><PlatformMark name="github" size="sm" />Operational</span><span class="chip"><PlatformMark name="resend" size="sm" />Operational</span></div>
+              <div class="row" style="margin-top:14px">Shown on the 7 nodes that run on Cloudflare</div>
+            </div>
+            <h3>Provider status</h3>
+            <p>What the platforms you run on report, on the nodes they affect.</p>
+          </div>
+          <div class="card">
+            <div class="viz" aria-hidden="true">
+              <div class="row"><b>example.com</b><span style="margin-left:auto">renews in 41 days</span></div>
+              <div class="meter"><i style="width:78%"></i></div>
+              <div class="row" style="margin-top:14px"><b>*.example.com</b><span style="margin-left:auto">certificate, 63 days</span></div>
+              <div class="meter"><i style="width:70%"></i></div>
+            </div>
+            <h3>Domains and certificates</h3>
+            <p>Expiry dates, name servers and DNSSEC, flagged 30 days before a domain lapses.</p>
+          </div>
+          <div class="card">
+            <div class="viz" aria-hidden="true">
+              <div class="row"><span class="mono" style="color:var(--ir-flow-text)">GET</span><b>www.example.com</b><span style="margin-left:auto" class="chip"><span class="sd"></span>200</span></div>
+              <div class="row" style="margin:12px 0 9px"><span>Latency <b>142 ms</b></span><span style="margin-left:14px">Content check <b>passed</b></span></div>
+              <div class="bars"></div>
+              <div class="scan"></div>
+            </div>
+            <h3>Checks every minute</h3>
+            <p>Status, redirects and response time, with an optional content check, for up to 24 monitors.</p>
+          </div>
+          <div class="card">
+            <div class="viz" style="padding:12px 14px" aria-hidden="true">
+              <div class="row"><b style="font-family:inherit">Atlas status</b><span class="chip" style="margin-left:auto;height:22px"><span class="sd"></span>All systems operational</span></div>
+              <div class="row" style="margin-top:12px"><span style="width:62px">Website</span><span class="mini-bars"></span></div>
+              <div class="row" style="margin-top:8px"><span style="width:62px">Docs</span><span class="mini-bars"></span></div>
+              <div class="row" style="margin-top:8px"><span style="width:62px">API</span><span class="mini-bars"></span></div>
+            </div>
+            <h3>Public status page</h3>
+            <p>A separate Worker shows the monitors you choose, so it stays up on its own.</p>
+          </div>
+        </div>
+        <Sources />
+        <a class="more" href="/how-it-works/">
+          See how it works
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+        </a>
+      </div>
+    </section>
+
+
+    <section class="sec">
+      <div class="wrap split">
+        <div>
+          <span class="kicker">When something breaks</span>
+          <h2>You hear about it first.</h2>
+          <ul class="hear">
+            {
+              HEAR.map(([title, text]) => (
+                <li>
+                  <strong>{title}</strong>
+                  <span>{text}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <a class="more" href="/how-it-works/#when-it-breaks">
+            What happens, step by step
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+          </a>
+        </div>
+        <div class="frame">
+          <div class="chrome" aria-hidden="true"><i></i><i></i><i></i><span>ops.example.com/incidents</span></div>
+          <Screenshot class="theme-dark-only" name="incidents-dark" alt="infrared's Incidents page, with two open incidents" sizes="(max-width: 1023px) 100vw, 640px" />
+          <Screenshot class="theme-light-only" name="incidents-light" alt="infrared's Incidents page, with two open incidents" sizes="(max-width: 1023px) 100vw, 640px" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <span class="kicker">Self-hosted</span>
+        <h2>It runs in your Cloudflare account. Nothing runs in ours.</h2>
+        <p class="sub">
+          Setup creates two Workers and their storage in your account. There's no hosted service between you and your
+          monitoring, and no telemetry.
+        </p>
+        <div class="pts">
+          <div>
+            <span class="v">Cheap to run</span>
+            <p>
+              It runs on Cloudflare's Workers Paid plan, US$5 a month, and uses a few percent of what the plan
+              includes. If you're already on it, infrared adds nothing to your bill.
+            </p>
+          </div>
+          <div>
+            <span class="v">Private by default</span>
+            <p>The dashboard sits behind Cloudflare Access. Its free plan covers up to 50 people.</p>
+          </div>
+          <div>
+            <span class="v">Updates you approve</span>
+            <p>Each infrared release arrives as a Dependabot pull request. Merge it, and Workers Builds deploys it.</p>
+          </div>
+        </div>
+        <a class="more" href="/how-it-works/#where-it-runs">
+          Where it runs
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+        </a>
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap split install">
+        <div>
+          <span class="kicker">Install</span>
+          <h2>Running in about an hour.</h2>
+          <p class="sub">Most of it is waiting for DNS and email verification.</p>
+          <ol class="how">
+            <li>
+              <b>1</b><strong>Describe what to watch</strong><span
+                >Write <span class="mono">topology.yml</span>, or make it in the <a href="/builder/">topology builder</a>.</span
+              >
+            </li>
+            <li><b>2</b><strong>Run setup</strong><span>It finds or creates the Workers, databases and namespaces, and asks for your domains.</span></li>
+            <li><b>3</b><strong>Deploy and turn monitoring on</strong><span>Then Workers Builds deploys each change from GitHub.</span></li>
+          </ol>
+          <div class="actions">
+            <a class="button button-primary button-sm" href="/docs/install/">
+              Install guide
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+            </a>
+            <a class="button button-secondary button-sm" href="/builder/">Topology builder</a>
+          </div>
+        </div>
+        <div class="term" aria-label="Installing infrared in a terminal" role="img">
+          <div class="bar" aria-hidden="true"><i></i><i></i><i></i><span>~/my-infrared</span></div>
+          <pre aria-hidden="true"><span class="lines"><span class="p">$</span> <span class="c">npm create infrared my-infrared</span>
+<span class="o">  Created infrared.jsonc and topology.yml</span>
+<span class="p">$</span> <span class="c">cd my-infrared &amp;&amp; npm install</span>
+<span class="p">$</span> <span class="c">npx wrangler login</span>
+<span class="p">$</span> <span class="c">npx infrared setup</span>
+<span class="o">  Dashboard domain </span><span class="c">ops.example.com</span>
+<span class="o">  Status page domain </span><span class="c">status.example.com</span>
+<span class="p">$</span> <span class="c">npx infrared deploy</span>
+<span class="g">  ✓ </span><span class="c">Migrated, built and deployed</span>
+<span class="p">$</span> <span class="cur"></span></span></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="band">
+      <h2>Try it before you install it.</h2>
+      <p>
+        Inkwell's site is down and last night's import failed. Open the incidents, follow the map and run a check
+        yourself: it's the real dashboard, with an example stack, in your browser.
+      </p>
+      <div class="band-cta">
+        <a class="button button-primary" href="/demo/">
+          <span class="pulse"></span>
+          Visit the demo
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+        </a>
+      </div>
+      <div class="shot">
+        <Screenshot class="theme-dark-only" name="control-dark" alt="infrared's Control Room" sizes="(max-width: 1120px) 100vw, 1080px" />
+        <Screenshot class="theme-light-only" name="control-light" alt="infrared's Control Room" sizes="(max-width: 1120px) 100vw, 1080px" />
+      </div>
+    </section>
+  </div>
+</Site>

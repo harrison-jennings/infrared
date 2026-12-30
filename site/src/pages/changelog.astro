@@ -1,0 +1,21 @@
+---
+import Site from "../layouts/Site.astro";
+import { Content } from "../generated/changelog.md";
+import { SITE_URL, breadcrumbs } from "../data/site.ts";
+import { pageMeta } from "../data/pages.ts";
+
+const meta = pageMeta("/changelog/");
+
+const trail = breadcrumbs([
+  ["infrared", `${SITE_URL}/`],
+  ["Changelog", `${SITE_URL}/changelog/`],
+]);
+---
+
+<Site title={meta.title} description={meta.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(trail)} />
+  <div class="wrap page">
+    <h1>Changelog</h1>
+    <div class="prose"><Content /></div>
+  </div>
+</Site>

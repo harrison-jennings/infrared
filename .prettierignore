@@ -1,0 +1,12 @@
+dist
+coverage
+.wrangler
+package-lock.json
+worker-configuration.d.ts
+src/generated
+THIRD_PARTY_NOTICES.md
+site/.astro
+site/src/content/docs/docs
+site/src/generated
+site/public/generated
+site/public/schemas

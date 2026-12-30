@@ -1,0 +1,1072 @@
+/* The ecosystem canvas: project frames, node cards, and the lines with their travelling light. */
+
+.topology-scroll {
+  overflow-x: auto;
+  margin-inline: -4px;
+  padding-inline: 4px;
+}
+
+.topology-canvas {
+  --wire-start: var(--beam-ok-tail);
+  --wire-end: var(--beam-ok-head);
+  position: relative;
+  width: 100%;
+}
+
+/*
+ * React Flow stops the browser handling touch on its pane, which holds every node. The map never
+ * pans or zooms itself, so touch stays the page's: a finger on a node scrolls the page on tablets.
+ */
+.topology-canvas .react-flow__pane {
+  touch-action: auto;
+}
+
+.topology-canvas .react-flow {
+  --xy-background-color: transparent;
+  background: transparent;
+}
+
+.topology-canvas .react-flow__pane {
+  cursor: default;
+}
+
+/*
+ * React Flow turns pointer events off for nodes that can't be dragged or selected, which leaves its
+ * background pane catching every hover and click. Our nodes are links, so they take the pointer back.
+ */
+.topology-canvas .react-flow__node {
+  cursor: default;
+  pointer-events: all !important;
+}
+
+/* A filter fades back what doesn't match and outlines what does. */
+.topology-canvas .react-flow__node,
+.topology-canvas .wire {
+  transition:
+    opacity 0.3s,
+    filter 0.3s;
+}
+
+.topology-canvas .react-flow__node.dimmed {
+  opacity: 0.28;
+  filter: saturate(0.4);
+}
+
+.topology-canvas .wire[data-dim="true"] {
+  opacity: 0.22;
+}
+
+.topology-canvas .react-flow__node.highlighted .tn {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--flow-b) 70%, transparent),
+    0 0 22px -8px var(--flow-b);
+}
+
+.topology-canvas .react-flow__handle {
+  width: 1px;
+  height: 1px;
+  min-width: 0;
+  min-height: 0;
+  border: 0;
+  background: transparent;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Project frames */
+
+.tframe {
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: linear-gradient(180deg, var(--frame-wash-top), var(--frame-wash-bottom));
+  transition: border-color 0.6s;
+}
+
+.tframe[data-tone="outage"] {
+  border-color: color-mix(in srgb, var(--state-outage) 34%, var(--border));
+}
+
+.tframe[data-tone="maintenance"] {
+  border-color: color-mix(in srgb, var(--state-maintenance) 28%, var(--border));
+}
+
+.tframe[data-tone="suspect"],
+.tframe[data-tone="attention"] {
+  border-color: color-mix(in srgb, var(--state-warning) 30%, var(--border));
+}
+
+.tframe-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px 0;
+  white-space: nowrap;
+}
+
+/* The project's name and History both open its page; the arrow says so before a hover does. */
+.tframe-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--text-primary);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+}
+
+.tframe-name .chevron {
+  width: 14px;
+  height: 14px;
+  color: var(--text-muted);
+  transition:
+    transform 0.15s,
+    color 0.15s;
+}
+
+.tframe-name:hover {
+  color: var(--link);
+}
+
+.tframe-name:hover .chevron {
+  color: var(--link);
+  transform: translateX(2px);
+}
+
+.tframe-history {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  margin-left: auto;
+  padding: 0 8px 0 11px;
+  border: 1px solid var(--border-strong);
+  border-radius: 8px;
+  background: var(--surface-2);
+  color: var(--text-primary);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.tframe-history .chevron {
+  width: 13px;
+  height: 13px;
+  color: var(--text-muted);
+}
+
+.tframe-history:hover {
+  border-color: color-mix(in srgb, var(--link) 50%, var(--border-strong));
+  color: var(--link);
+}
+
+.tframe-history:hover .chevron {
+  color: var(--link);
+}
+
+/* Node cards */
+
+.tn {
+  position: relative;
+  display: flex;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-1);
+  box-shadow: inset 0 1px 0 var(--node-highlight);
+  color: var(--text-primary);
+  line-height: 1.25;
+  text-decoration: none;
+  transition:
+    border-color 0.6s,
+    background-color 0.6s,
+    box-shadow 0.6s;
+}
+
+.tn:hover {
+  border-color: var(--border-strong);
+  background: var(--surface-2);
+}
+
+.tn:focus-visible {
+  outline: 2px solid var(--flow-b);
+  outline-offset: 3px;
+}
+
+.tn[data-tone="operational"] {
+  --tone: var(--state-operational);
+  --tone-ink: var(--state-operational-ink);
+}
+
+.tn[data-tone="suspect"] {
+  --tone: var(--state-warning);
+  --tone-ink: var(--state-warning-ink);
+}
+
+.tn[data-tone="outage"] {
+  --tone: var(--state-outage);
+  --tone-ink: var(--state-outage-ink);
+}
+
+.tn[data-tone="maintenance"] {
+  --tone: var(--state-maintenance);
+  --tone-ink: var(--state-maintenance-ink);
+}
+
+.tn[data-tone="none"] {
+  --tone: var(--state-unknown);
+  --tone-ink: var(--state-unknown-ink);
+}
+
+.tn-endpoint[data-tone="operational"] {
+  border-color: color-mix(in srgb, var(--state-operational) 22%, var(--border));
+}
+
+.tn-endpoint[data-tone="maintenance"] {
+  border-color: var(
+    --endpoint-maintenance-border,
+    color-mix(in srgb, var(--state-maintenance) 50%, var(--border))
+  );
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--state-maintenance) 5%, var(--surface-1)),
+    var(--surface-1) 60%
+  );
+}
+
+.tn-endpoint[data-tone="maintenance"] .tn-foot {
+  border-top-color: color-mix(in srgb, var(--state-maintenance) 22%, transparent);
+  color: var(--state-maintenance-ink);
+}
+
+.tn-endpoint[data-tone="suspect"] {
+  border-color: color-mix(in srgb, var(--state-warning) 60%, var(--border));
+}
+
+.tn-endpoint[data-tone="outage"] {
+  border-color: color-mix(in srgb, var(--state-outage) 75%, var(--border));
+  background: color-mix(in srgb, var(--state-outage) 7%, var(--surface-1));
+  animation: tn-breathe 2.8s ease-in-out infinite;
+}
+
+@keyframes tn-breathe {
+  0%,
+  100% {
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--state-outage) 40%, transparent),
+      0 0 18px -8px color-mix(in srgb, var(--state-outage) 60%, transparent);
+  }
+
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, var(--state-outage) 16%, transparent),
+      0 0 30px -8px color-mix(in srgb, var(--state-outage) 70%, transparent);
+  }
+}
+
+/* A delivery failed, or a run is in progress: the node's own state, never its project's. */
+.tn-infra[data-run="failed"] {
+  border-color: color-mix(in srgb, var(--state-outage) 60%, var(--border));
+  background: color-mix(in srgb, var(--state-outage) 5%, var(--surface-1));
+}
+
+.tn-infra[data-run="attention"] {
+  border-color: color-mix(in srgb, var(--state-warning) 50%, var(--border));
+  background: color-mix(in srgb, var(--state-warning) 4%, var(--surface-1));
+}
+
+.tn-infra[data-run="running"],
+.tn-infra[data-run="queued"] {
+  border-color: color-mix(in srgb, var(--link) 42%, var(--border));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--link) 6%, var(--surface-1)),
+    var(--surface-1) 60%
+  );
+}
+
+.tn-infra[data-run="running"] {
+  animation: tn-run 2.6s ease-in-out infinite;
+}
+
+@keyframes tn-run {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--link) 0%, transparent);
+  }
+
+  50% {
+    box-shadow: 0 0 16px -4px color-mix(in srgb, var(--link) 45%, transparent);
+  }
+}
+
+.tn-infra.unobserved {
+  border-style: dashed;
+  border-color: var(--border-strong);
+  background: transparent;
+}
+
+.tn-favicon.small {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+
+.tn-favicon.small img {
+  border-radius: 5px;
+}
+
+.tn-icon {
+  width: 13px;
+  height: 13px;
+  flex: none;
+  fill: none;
+  stroke: currentcolor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tn-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  color: var(--tone-text, var(--text-muted));
+  font-size: 12px;
+}
+
+.tn-status[data-tone="operational"] {
+  --tone-text: var(--state-operational-ink);
+}
+
+.tn-status[data-tone="suspect"] {
+  --tone-text: var(--state-warning-ink);
+}
+
+.tn-status[data-tone="outage"] {
+  --tone-text: var(--state-outage-ink);
+}
+
+.tn-status[data-tone="maintenance"] {
+  --tone-text: var(--state-maintenance-ink);
+}
+
+.tn-status[data-tone="failed"] {
+  --tone-text: var(--state-outage-ink);
+}
+
+.tn-status[data-tone="attention"] {
+  --tone-text: var(--state-warning-ink);
+}
+
+.tn-status[data-tone="running"] {
+  --tone-text: var(--link);
+}
+
+.tn-status .tn-icon {
+  color: var(--tone-text, var(--text-muted));
+}
+
+/* A connector's healthy line reads in the muted text colour, with only its icon in green. */
+.tn-status[data-tone="operational"]:has(.sha) {
+  color: var(--text-tertiary);
+}
+
+.tn-status[data-tone="operational"]:has(.sha) .tn-icon {
+  color: var(--state-operational-ink);
+}
+
+.sha {
+  color: var(--text-primary);
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+  font-variant-numeric: tabular-nums;
+}
+
+.tn-status[data-tone="failed"] .sha,
+.tn-status[data-tone="running"] .sha,
+.tn-status[data-tone="attention"] .sha {
+  color: inherit;
+}
+
+.tn-status-text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn-bars {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.tn-bars i {
+  display: block;
+  flex: 1;
+  min-height: 2px;
+  border-radius: 1px;
+  background: color-mix(in srgb, var(--state-operational) 42%, transparent);
+}
+
+.tn-bars i:last-child {
+  background: color-mix(in srgb, var(--state-operational) 85%, transparent);
+}
+
+.tn-bars i.fail {
+  background: var(--state-outage);
+}
+
+/* A check landing: one sweep around the border and a tight ping. */
+@property --tn-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 0deg;
+}
+
+.tn-sweep {
+  position: absolute;
+  inset: -1px;
+  padding: 1px;
+  border-radius: inherit;
+  background: conic-gradient(
+    from var(--tn-sweep),
+    transparent 0deg,
+    transparent 260deg,
+    color-mix(in srgb, var(--tone) 55%, transparent) 330deg,
+    color-mix(in srgb, var(--tone) 30%, var(--sweep-light)) 354deg,
+    transparent 360deg
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation:
+    tn-sweep 1.2s cubic-bezier(0.45, 0, 0.2, 1) forwards,
+    tn-ping 1.1s ease-out forwards;
+}
+
+@keyframes tn-sweep {
+  from {
+    --tn-sweep: 0deg;
+    opacity: 1;
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  to {
+    --tn-sweep: 360deg;
+    opacity: 0;
+  }
+}
+
+@keyframes tn-ping {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 45%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 6px transparent;
+  }
+}
+
+/* Detailed nodes */
+
+.tn-infra.detailed {
+  flex-direction: column;
+  padding: 12px 14px 8px;
+}
+
+.tn-main {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+/* The node's own status on the left; provider chips on the right, away from the platform name. */
+.tn-infra-foot {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  height: 22px;
+  margin-top: 8px;
+  padding-top: 7px;
+  border-top: 1px solid var(--border);
+}
+
+.tn-infra-foot .tn-status {
+  flex: 1;
+}
+
+.tn-chips {
+  display: flex;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.tn-infra.detailed .tn-logo {
+  width: 34px;
+  height: 34px;
+}
+
+.tn-infra.detailed .tn-logo svg {
+  width: 18px;
+  height: 18px;
+}
+
+.tn-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.tn-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tn-kind {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.tn-platform {
+  overflow: hidden;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 11.5px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn-infra .tn-name {
+  overflow-wrap: anywhere;
+  font-size: 13.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.25;
+}
+
+.tn-endpoint.detailed {
+  display: grid;
+  grid-template-rows: auto auto 1fr auto;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: 13px 15px 11px;
+}
+
+.tn-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tn-endpoint.detailed .tn-logo {
+  width: 36px;
+  height: 36px;
+}
+
+.tn-endpoint.detailed .tn-logo svg {
+  width: 19px;
+  height: 19px;
+}
+
+.tn-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tn-host {
+  overflow: hidden;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn-metaline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tn-meta {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tn-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tn-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tn-stat-label {
+  color: var(--text-muted);
+  font-size: 11.5px;
+}
+
+.tn-stat-value {
+  font-family: var(--font-mono);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.tn-stat-value small {
+  margin-left: 2px;
+  color: var(--text-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+
+.tn-endpoint.detailed .tn-bars {
+  height: 20px;
+}
+
+.tn-foot {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  padding-top: 9px;
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  font-size: 12px;
+}
+
+.tn-foot-text {
+  overflow: hidden;
+  min-width: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* The state's colour, pulsing only while checks are landing. */
+.tn-live {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--tone);
+}
+
+.tn-live[data-live] {
+  animation: tn-live 1.8s ease-out infinite;
+}
+
+@keyframes tn-live {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--tone) 55%, transparent);
+  }
+
+  to {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+.tn-endpoint[data-tone="outage"] .tn-foot,
+.tn-endpoint[data-tone="suspect"] .tn-foot {
+  border-top-color: color-mix(in srgb, var(--tone) 28%, transparent);
+  color: var(--tone-ink);
+}
+
+/* Compact nodes */
+
+.tn.compact {
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+
+.tn-endpoint.compact {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 12px;
+}
+
+.tn-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.tn-endpoint.compact .tn-host {
+  font-size: 12px;
+}
+
+.tn-endpoint.compact .tn-bars {
+  flex: 1;
+  height: 14px;
+}
+
+.tn-figure,
+.tn-ago {
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tn-ago {
+  color: var(--text-muted);
+}
+
+.tn.compact .tn-logo {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.tn.compact .tn-logo svg {
+  width: 13px;
+  height: 13px;
+}
+
+.tn.compact .tn-name {
+  overflow: hidden;
+  flex: 1;
+  min-width: 0;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn-right {
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+
+.tn-glyph {
+  display: grid;
+  width: 18px;
+  height: 18px;
+  flex: none;
+  place-items: center;
+  border: 1.5px dashed var(--state-unknown);
+  border-radius: 50%;
+  opacity: 0.7;
+}
+
+.tn-glyph:not([data-tone="none"]) {
+  border: 0;
+  background: var(--tone);
+  opacity: 1;
+}
+
+.tn-glyph[data-tone="suspect"] {
+  border: 1.5px solid var(--tone);
+  background: linear-gradient(90deg, transparent 50%, var(--tone) 50%);
+}
+
+.tn-glyph svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: var(--on-fill);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Lines */
+
+.wire path {
+  fill: none;
+}
+
+.wire-base {
+  stroke: var(--wire-base);
+  stroke-width: 1.5;
+}
+
+.wire-tint {
+  stroke: var(--flow-a);
+  stroke-width: 1.5;
+  opacity: 0.2;
+}
+
+.wire[data-mode="suspect"] .wire-tint {
+  stroke: var(--state-warning);
+  opacity: 0.6;
+  animation: wire-march 0.9s linear infinite;
+}
+
+.wire[data-mode="fail"] .wire-tint {
+  stroke: var(--state-outage);
+  opacity: 0.75;
+}
+
+.wire[data-mode="dim"] .wire-tint {
+  stroke: var(--wire-dim);
+  opacity: 1;
+}
+
+.wire[data-mode="fail"] {
+  --wire-start: var(--state-outage);
+  --wire-end: var(--beam-fail-head);
+}
+
+.wire[data-mode="suspect"] {
+  --wire-start: var(--state-warning);
+  --wire-end: var(--beam-suspect-head);
+}
+
+/* A change travelling along the line while its deploy runs. */
+.wire[data-mode="run"] {
+  --wire-start: var(--beam-run-tail);
+  --wire-end: var(--beam-run-head);
+}
+
+.wire-label {
+  fill: var(--text-dim);
+  font-family: var(--font-ui);
+  font-size: 9.5px;
+  letter-spacing: 0.06em;
+}
+
+@keyframes wire-march {
+  to {
+    stroke-dashoffset: -18;
+  }
+}
+
+.wire-halo,
+.wire-core {
+  opacity: 0;
+  stroke-linecap: round;
+}
+
+.wire-halo {
+  stroke-width: 6;
+}
+
+.wire-core {
+  stroke-width: 1.75;
+}
+
+.wire-break path {
+  stroke: var(--state-outage);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.wire-break-ring {
+  fill: var(--surface-0);
+  stroke: color-mix(in srgb, var(--state-outage) 70%, transparent);
+  stroke-width: 1.25;
+}
+
+.wire-break-flash {
+  fill: var(--state-outage);
+  opacity: 0;
+}
+
+/*
+ * Attached items: a resource, cron trigger or scheduled workflow hanging beneath what binds or runs
+ * it, outside the left-to-right flow. The elbow runs down from the parent's bottom edge and turns
+ * into the item's middle.
+ */
+.tn-attached {
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+
+.tn-attached::before {
+  position: absolute;
+  bottom: 50%;
+  left: calc(var(--indent) * -0.5 - 1px);
+  width: calc(var(--indent) * 0.5);
+  height: var(--elbow);
+  border-bottom: 1.5px solid var(--elbow-colour, var(--border-strong));
+  border-left: 1.5px solid var(--elbow-colour, var(--border-strong));
+  border-bottom-left-radius: 6px;
+  content: "";
+  pointer-events: none;
+}
+
+.tn-attached .tn-logo {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+}
+
+.tn-attached .tn-logo svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tn-attached .tn-text {
+  gap: 2px;
+}
+
+.tn-attached .tn-name {
+  overflow: hidden;
+  font-size: 12.5px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tn .tn-mono {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 500;
+}
+
+.tn-attached .tn-cron {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.tn-attached .tn-status,
+.tn-attached .tn-platform {
+  font-size: 11.5px;
+}
+
+.tn-attached .tn-status .tn-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.tn-attached-right {
+  display: flex;
+  flex: none;
+  max-width: 55%;
+  min-width: 0;
+}
+
+.tn-attached .tn-chips {
+  margin-left: 0;
+}
+
+.tn-attached.compact {
+  gap: 8px;
+  padding: 0 10px;
+}
+
+.tn-attached.compact .tn-logo {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+}
+
+.tn-attached.compact .tn-logo svg {
+  width: 12px;
+  height: 12px;
+}
+
+.tn-attached[data-run="failed"] {
+  --elbow-colour: color-mix(in srgb, var(--state-outage) 70%, var(--border));
+
+  border-color: color-mix(in srgb, var(--state-outage) 60%, var(--border));
+  background: color-mix(in srgb, var(--state-outage) 5%, var(--surface-1));
+}
+
+.tn-attached[data-run="attention"] {
+  --elbow-colour: color-mix(in srgb, var(--state-warning) 70%, var(--border));
+
+  border-color: color-mix(in srgb, var(--state-warning) 55%, var(--border));
+  background: color-mix(in srgb, var(--state-warning) 5%, var(--surface-1));
+}
+
+.tn-attached .tn-status[data-tone="attention"] {
+  --tone-text: var(--state-warning-ink);
+}
+
+.tn-attached[data-run="running"],
+.tn-attached[data-run="queued"] {
+  --elbow-colour: color-mix(in srgb, var(--link) 50%, var(--border));
+
+  border-color: color-mix(in srgb, var(--link) 42%, var(--border));
+}
+
+/* Reduced motion keeps every state and drops the movement. */
+.topology-canvas[data-motion="reduced"] .tn,
+.topology-canvas[data-motion="reduced"] .tn-infra[data-run="running"],
+.topology-canvas[data-motion="reduced"] .wire-tint,
+.topology-canvas[data-motion="reduced"] .tn-sweep {
+  animation: none;
+}
+
+.topology-canvas[data-motion="reduced"] .tn-endpoint[data-tone="outage"] {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--state-outage) 30%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tn,
+  .tn-infra[data-run="running"],
+  .wire-tint,
+  .tn-sweep,
+  .tn-live {
+    animation: none;
+    transition: none;
+  }
+}
+
+.tn-bars i.active {
+  filter: brightness(1.7);
+  box-shadow: 0 0 0 1px var(--cell-ring);
+}
+
+/* A heartbeat's row: its name, with its schedule as written on the right. */
+.tn-hb-head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tn-hb-cron {
+  margin-left: auto;
+  flex: none;
+  color: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  white-space: nowrap;
+}

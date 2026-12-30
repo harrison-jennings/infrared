@@ -1,0 +1,31 @@
+// This repository's own install, infrared-dev: Workers Builds deploys it from main and builds a
+// Preview of every pull request. Monitoring is off. npm run configure generates wrangler.jsonc,
+// wrangler.preview-migrations.jsonc and status/wrangler.jsonc from it; CONTRIBUTING.md lists them.
+// Nothing here is secret: secrets are set with wrangler secret put.
+{
+  "$schema": "./config/infrared.schema.json",
+  "name": "infrared-dev",
+  "dashboard": {
+    "domain": "dev-ops.harrisonjennings.au",
+  },
+  "statusPage": {
+    "domain": "dev-status.harrisonjennings.au",
+  },
+  "alerts": {
+    // On the Resend-verified infrared subdomain.
+    "from": "infrared dev <alerts@infrared.harrisonjennings.au>",
+  },
+  "access": {
+    "teamDomain": "https://harrisonjennings.cloudflareaccess.com",
+    "aud": "4261d7fc5f1ae323350fda78aeb5b3bcaae3997d36535843dda97716459b0b70",
+    "previewAud": "13789a2fe0ccb350a84ab44022a1c48658252f68de42f148e484972f2bb252db",
+  },
+  "production": {
+    "database": { "name": "infrared-dev", "id": "e64589cb-9049-4974-8b51-c5d7fd244ee1" },
+    "statusKv": "0bcb18f03e6147a3b3b4a4c009ab9490",
+  },
+  "previews": {
+    "database": { "name": "infrared-dev-preview", "id": "097a92f3-a2d9-40a9-ab55-f7e4c8414719" },
+    "statusKv": "1dd7d29424904a37a92a42ac1af0dd9c",
+  },
+}

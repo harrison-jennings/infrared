@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.worker.tsbuildinfo",
+    "lib": ["ES2024", "ESNext.Disposable"],
+    "types": ["@cloudflare/vitest-plugin/types"],
+    "paths": { "@getinfrared/topology": ["./src/generated/topology.json"] }
+  },
+  "include": [
+    "src/worker",
+    "src/shared",
+    "src/demo/server",
+    "src/demo/contract.d.ts",
+    "worker-configuration.d.ts"
+  ],
+  "exclude": ["src/shared/**/*.test.ts"]
+}

@@ -1,0 +1,86 @@
+---
+import Site from "../../layouts/Site.astro";
+import PlatformMark from "../../components/PlatformMark.astro";
+import { SITE_URL, breadcrumbs } from "../../data/site.ts";
+import { COMPARE, PRODUCTS } from "../../data/compare.ts";
+import "../../styles/home.css";
+import "../../styles/compare.css";
+
+const trail = breadcrumbs([
+  ["infrared", `${SITE_URL}/`],
+  ["Compare", `${SITE_URL}/compare/`],
+]);
+
+// The path a change takes, which the figure draws: infrared covers all of it, an uptime monitor the end.
+const STAGES = [
+  ["github", "Commit"],
+  ["actions", "CI"],
+  ["cloudflare", "Deploy"],
+  ["workers", "Runtime"],
+  ["globe", "Live address"],
+] as const;
+---
+
+<Site title={COMPARE.title} description={COMPARE.description} current="compare">
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(trail)} />
+  <div class="wrap page compare">
+    <span class="kicker">Compare</span>
+    <h1>How infrared compares</h1>
+    <p class="lede">{COMPARE.lead}</p>
+
+    <figure class="path">
+      <ol class="stages">
+        {
+          STAGES.map(([logo, label]) => (
+            <li class="stage">
+              <PlatformMark name={logo} size="lg" />
+              <span>{label}</span>
+            </li>
+          ))
+        }
+      </ol>
+      <div class="spans">
+        <div class="span span-ir"><span>infrared: the whole path, the end checked every minute</span></div>
+        <div class="span span-up"><span>Uptime monitors</span></div>
+      </div>
+      <figcaption class="sr-only">
+        A change goes from commit to CI, deploy, runtime and live address. infrared shows every step and checks the live
+        address every minute; uptime monitors check only the live address.
+      </figcaption>
+    </figure>
+
+    <section class="cmp-sec" aria-labelledby="together">
+      <h2 id="together">One map, in place of six tabs</h2>
+      <p class="sub">Watching a small stack usually takes:</p>
+      <ul class="without">
+        {COMPARE.without.map((item) => <li>{item}</li>)}
+      </ul>
+      <p class="sub">infrared brings them onto one map, in your own Cloudflare account.</p>
+    </section>
+
+    <section class="cmp-sec" aria-labelledby="others">
+      <h2 id="others">Compared with</h2>
+      <div class="cmp-cards">
+        {
+          PRODUCTS.map((product) => (
+            <a class="card cmp-card" href={`/compare/${product.slug}/`}>
+              <h3>{product.name}</h3>
+              <p>{product.card}</p>
+              <span class="cmp-more">
+                infrared vs {product.name}
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d="M2 6h7.5M6.5 3 9.5 6l-3 3" />
+                </svg>
+              </span>
+            </a>
+          ))
+        }
+      </div>
+    </section>
+
+    <div class="actions cmp-actions">
+      <a class="button button-primary" href="/demo/">Try the demo</a>
+      <a class="button button-secondary" href="/docs/install/">Install</a>
+    </div>
+  </div>
+</Site>

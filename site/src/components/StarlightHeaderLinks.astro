@@ -1,0 +1,17 @@
+---
+// The foot of the docs' phone menu, where Starlight puts its social icons: the site's links and
+// GitHub, as in the site's own phone menu. Wider screens have them in the header (StarlightHeader.astro).
+import { REPO_URL, SITE_LINKS } from "../data/site.ts";
+---
+
+<div class="ir-header-links">
+  {
+    SITE_LINKS.filter(([key]) => key !== "docs").map(([, label, href]) => (
+      <a class="ir-text-link" href={href}>
+        {label}
+      </a>
+    ))
+  }
+  <a class="ir-text-link" href="/demo/">Demo</a>
+  <a class="ir-text-link" href={REPO_URL}>GitHub</a>
+</div>

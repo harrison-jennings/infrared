@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local development. .dev.vars is ignored by Git; never commit real values.
+
+# "true" enables scheduled monitoring checks, which send real requests to the monitored sites.
+# Leave this "false" unless you intend to do that from your machine.
+MONITORING_ENABLED=false
+
+# Resend API key (sending access only). Leave empty locally unless you intend to send real email.
+RESEND_API_KEY=
+
+# JSON array of up to five alert recipients. [] turns alert email off.
+ALERT_RECIPIENTS_JSON=[]

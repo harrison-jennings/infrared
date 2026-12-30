@@ -1,0 +1,29 @@
+// An example install's values: copy it to infrared.jsonc and replace each one. The fields are
+// described in docs/reference/infrared-jsonc.md.
+{
+  "$schema": "./infrared.schema.json",
+  "name": "infrared",
+  "dashboard": {
+    "domain": "ops.example.com",
+    "displayName": "Sam",
+  },
+  "statusPage": {
+    "domain": "status.example.com",
+  },
+  "alerts": {
+    "from": "infrared <alerts@example.com>",
+  },
+  "access": {
+    "teamDomain": "https://example.cloudflareaccess.com",
+    "aud": "0000000000000000000000000000000000000000000000000000000000000001",
+    "previewAud": "0000000000000000000000000000000000000000000000000000000000000002",
+  },
+  "production": {
+    "database": { "name": "infrared", "id": "00000000-0000-4000-8000-000000000001" },
+    "statusKv": "00000000000000000000000000000001",
+  },
+  "previews": {
+    "database": { "name": "infrared-preview", "id": "00000000-0000-4000-8000-000000000002" },
+    "statusKv": "00000000000000000000000000000002",
+  },
+}

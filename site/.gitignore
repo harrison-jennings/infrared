@@ -1,0 +1,8 @@
+.astro/
+
+# Written by scripts/sync-content.ts from ../docs, ../CHANGELOG.md, ../config and ../public.
+# Never edit these copies.
+src/content/docs/docs/
+src/generated/
+public/generated/
+public/schemas/

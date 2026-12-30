@@ -1,0 +1,55 @@
+name: Preview links
+
+# Posts the branch's Preview links (infrared, its status page and the website) on a pull request
+# when it opens or reopens, unless they're already there.
+#
+# Workers Builds comments only when the pull request already exists as its build starts, so a pull
+# request opened with its branch's first push often gets no comment from Cloudflare. The Workers are
+# built on every push, and a branch's Preview URLs are stable, so one comment is enough: it links the
+# addresses each push updates. scripts/deployments/preview-comment.sh writes it.
+#
+# Only for branches of this repository: a fork's pull request gets a read-only token, and Dependabot's
+# can't comment either.
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+concurrency:
+  group: preview-links-${{ github.event.pull_request.number }}
+
+jobs:
+  comment:
+    name: Post the Preview links
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Post the links unless they're already there
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          # Passed as data, never pasted into the script: branch names can contain anything.
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        run: |
+          marker='<!-- preview-links -->'
+          posted=$(gh api "repos/$REPO/issues/$PR/comments" --paginate \
+            --jq "[.[] | select(.user.login == \"github-actions[bot]\" and (.body | startswith(\"$marker\")))] | length" |
+            awk '{ total += $1 } END { print total + 0 }')
+          if [ "$posted" -gt 0 ]; then
+            echo "The Preview links are already on #$PR."
+            exit 0
+          fi
+          bash scripts/deployments/preview-comment.sh "$BRANCH" > "$RUNNER_TEMP/comment.md"
+          gh pr comment "$PR" --repo "$REPO" --body-file "$RUNNER_TEMP/comment.md"

@@ -1,0 +1,27 @@
+---
+// The mark and wordmark, linking home. With tagline, the lockup the dashboard's header uses: the
+// tagline under the wordmark.
+import HotSpotMark from "./HotSpotMark.astro";
+import Wordmark from "./Wordmark.astro";
+import { BRAND_TAGLINE } from "../data/site.ts";
+
+interface Props {
+  href?: string;
+  tagline?: boolean;
+}
+const { href = "/", tagline = false } = Astro.props;
+---
+
+<a class="ir-brand" href={href} aria-label={tagline ? `infrared, ${BRAND_TAGLINE.toLowerCase()}` : "infrared home"}>
+  <HotSpotMark />
+  {
+    tagline ? (
+      <span class="ir-lockup-text" aria-hidden="true">
+        <Wordmark />
+        <span class="ir-tagline">{BRAND_TAGLINE}</span>
+      </span>
+    ) : (
+      <Wordmark />
+    )
+  }
+</a>

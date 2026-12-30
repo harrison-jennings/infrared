@@ -1,0 +1,10 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.status.tsbuildinfo",
+    "lib": ["ES2024"],
+    "types": []
+  },
+  "include": ["status/src", "src/shared", "status/worker-configuration.d.ts"],
+  "exclude": ["src/shared/**/*.test.ts"]
+}

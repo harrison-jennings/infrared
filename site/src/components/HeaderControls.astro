@@ -1,0 +1,77 @@
+---
+// The GitHub and theme buttons, in the site's and the docs' headers and the phone menu. On hover
+// each glyph fills with heat (styles/controls.css .iconbtn): a second copy of the glyph, painted
+// with the gradient below, fades in over the plain one.
+import { REPO_URL } from "../data/site.ts";
+
+interface Props {
+  /** Names this copy's gradients, so each id is unique on a page that draws the controls twice. */
+  name: string;
+  /** Only the theme button, as in the docs' phone menu. */
+  themeOnly?: boolean;
+}
+const { name, themeOnly = false } = Astro.props;
+
+const GITHUB =
+  "M12 .3a12 12 0 0 0-3.8 23.4c.6.1.8-.3.8-.6v-2c-3.3.7-4-1.6-4-1.6-.6-1.4-1.4-1.8-1.4-1.8-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.8-1.6-2.7-.3-5.5-1.3-5.5-5.9 0-1.3.5-2.4 1.2-3.2 0-.3-.5-1.5.2-3.2 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.6 18.3 5 18.3 5c.7 1.7.2 2.9.1 3.2.8.8 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.5 5.9.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6A12 12 0 0 0 12 .3";
+const MOON = "M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z";
+const SUN =
+  "M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4";
+const id = `ir-heat-${name}`;
+const stops = (
+  [
+    ["0", "--ir-heat-1"],
+    [".4", "--ir-heat-2"],
+    [".72", "--ir-heat-3"],
+    ["1", "--ir-heat-4"],
+  ] as const
+).map(([offset, token]) => ({ offset, style: `stop-color: var(${token})` }));
+---
+
+{
+  !themeOnly && (
+    <a class="iconbtn" href={REPO_URL} aria-label="infrared on GitHub">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <defs>
+          <linearGradient id={`${id}-gh`} x1="0" y1="1" x2="1" y2="0">
+            {stops.map((stop) => <stop offset={stop.offset} style={stop.style} />)}
+          </linearGradient>
+        </defs>
+        <path class="glyph-base" fill="currentColor" d={GITHUB} />
+        <path class="glyph-heat" fill={`url(#${id}-gh)`} d={GITHUB} />
+      </svg>
+    </a>
+  )
+}
+<button class="iconbtn theme-toggle" type="button" aria-label="Switch to the light theme">
+  <svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-moon`} x1="0" y1="1" x2="1" y2="0">
+        {stops.map((stop) => <stop offset={stop.offset} style={stop.style} />)}
+      </linearGradient>
+    </defs>
+    <path class="glyph-base" stroke="currentColor" d={MOON} />
+    <path class="glyph-heat" stroke={`url(#${id}-moon)`} d={MOON} />
+  </svg>
+  <svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+    <defs>
+      <linearGradient id={`${id}-sun`} x1="0" y1="1" x2="1" y2="0">
+        {stops.map((stop) => <stop offset={stop.offset} style={stop.style} />)}
+      </linearGradient>
+    </defs>
+    <path class="glyph-base" stroke="currentColor" d={SUN} />
+    <path class="glyph-heat" stroke={`url(#${id}-sun)`} d={SUN} />
+  </svg>
+</button>
+
+<script>
+  import { labelThemeButton, toggleTheme } from "../data/theme.ts";
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>(".theme-toggle")) {
+    labelThemeButton(button);
+    button.addEventListener("click", () => {
+      toggleTheme();
+      for (const each of document.querySelectorAll<HTMLButtonElement>(".theme-toggle")) labelThemeButton(each);
+    });
+  }
+</script>

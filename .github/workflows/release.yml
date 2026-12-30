@@ -1,0 +1,119 @@
+name: Release
+
+# Publishes getinfrared and create-infrared to npm when a version tag (v0.2.0, v0.3.0-rc.1) is
+# pushed. npm trusts this workflow through trusted publishing, so the repository holds no npm token.
+# Only the maintainer publishes; the npm environment's protection rules can require approval.
+
+on:
+  push:
+    tags: ["v*"]
+  # A release made on GitHub's website: GitHub doesn't promise that creating its tag there counts
+  # as a push. When both events start a run for one tag, they queue, and the second finds both
+  # packages already published and only refreshes the release page. (A release this workflow
+  # creates starts no run: events from its own token never do.)
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref_name }}
+  cancel-in-progress: false
+
+env:
+  WRANGLER_SEND_METRICS: "false"
+
+jobs:
+  release:
+    name: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The environment npm's trusted publisher names; add protection rules to it to require approval.
+    environment: npm
+    permissions:
+      contents: write # create the GitHub release
+      checks: read # confirm CI passed on the tagged commit
+      id-token: write # npm trusted publishing
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .node-version
+          cache: npm
+          registry-url: https://registry.npmjs.org
+
+      - name: Check the tag is on main
+        run: git merge-base --is-ancestor "$GITHUB_SHA" origin/main
+
+      - name: Check CI passed on this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          conclusion=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA/check-runs?check_name=checks" \
+            --jq '[.check_runs[] | select(.app.slug == "github-actions")][0].conclusion // "missing"')
+          if [ "$conclusion" != "success" ]; then
+            echo "CI's checks job on $GITHUB_SHA is $conclusion, not success."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Check the version and changelog
+        id: release
+        run: npm run release:check -- "$GITHUB_REF_NAME"
+
+      - name: Build
+        run: npm run build
+
+      - name: Build and check the packages
+        run: npm run package:check
+
+      - name: Publish getinfrared
+        # Skips a version that's already on npm, so a release that stopped partway can be re-run.
+        run: |
+          if [ "$(npm view "getinfrared@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
+            echo "getinfrared $VERSION is already published."
+          else
+            npm publish dist/package --access public --tag "$DIST_TAG"
+          fi
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          DIST_TAG: ${{ steps.release.outputs.dist-tag }}
+
+      - name: Publish create-infrared
+        # Skips a version that's already on npm, so a release that stopped partway can be re-run.
+        run: |
+          if [ "$(npm view "create-infrared@$VERSION" version 2> /dev/null)" = "$VERSION" ]; then
+            echo "create-infrared $VERSION is already published."
+          else
+            npm publish dist/create-infrared --access public --tag "$DIST_TAG"
+          fi
+        env:
+          VERSION: ${{ steps.release.outputs.version }}
+          DIST_TAG: ${{ steps.release.outputs.dist-tag }}
+
+      # A release made on GitHub's website creates the tag and the release page together; then the
+      # page already exists, and this fills in its notes from the changelog instead.
+      - name: Create or update the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DIST_TAG: ${{ steps.release.outputs.dist-tag }}
+          NOTES: ${{ steps.release.outputs.notes }}
+        run: |
+          prerelease=false
+          if [ "$DIST_TAG" = "next" ]; then prerelease=true; fi
+          if gh release view "$GITHUB_REF_NAME" > /dev/null 2>&1; then
+            gh release edit "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" \
+              --notes-file "$NOTES" --prerelease="$prerelease"
+          else
+            gh release create "$GITHUB_REF_NAME" --verify-tag --title "$GITHUB_REF_NAME" \
+              --notes-file "$NOTES" --prerelease="$prerelease"
+          fi

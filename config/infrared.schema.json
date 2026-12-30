@@ -1,0 +1,137 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "infrared install settings",
+  "description": "One install's own values: names, addresses, Access and resource IDs. infrared build generates the Wrangler configuration from it. None of it is secret; secrets are set with wrangler secret put.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["name", "dashboard", "statusPage", "alerts", "access", "production", "previews"],
+  "properties": {
+    "$schema": {
+      "description": "The schema's address, so editors check the file as you type.",
+      "type": "string"
+    },
+    "name": {
+      "description": "The dashboard Worker's name. The status page Worker is <name>-status and the Workflows <name>-monitor-cycle and so on, so two installs in one account don't clash.",
+      "type": "string",
+      "pattern": "^[a-z0-9](?:[a-z0-9-]{0,45}[a-z0-9])?$"
+    },
+    "dashboard": {
+      "description": "The private dashboard.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain"],
+      "properties": {
+        "domain": {
+          "description": "The dashboard's custom domain, behind Cloudflare Access, such as ops.example.com. Alert emails link to it.",
+          "$ref": "#/$defs/hostname"
+        },
+        "displayName": {
+          "description": "The name the Control Room greets. Leave it out for a greeting without a name.",
+          "type": "string",
+          "maxLength": 40
+        }
+      }
+    },
+    "statusPage": {
+      "description": "The public status page.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["domain"],
+      "properties": {
+        "domain": {
+          "description": "The public status page's custom domain, such as status.example.com. It must not be behind Access.",
+          "$ref": "#/$defs/hostname"
+        }
+      }
+    },
+    "alerts": {
+      "description": "Alert email, sent through Resend.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from"],
+      "properties": {
+        "from": {
+          "description": "The sender, on a domain verified with Resend, such as \"infrared <alerts@example.com>\".",
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 200
+        }
+      }
+    },
+    "access": {
+      "description": "The Cloudflare Access applications in front of the dashboard.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["teamDomain", "aud"],
+      "properties": {
+        "teamDomain": {
+          "description": "The Cloudflare Access team domain, such as https://example.cloudflareaccess.com.",
+          "type": "string",
+          "pattern": "^https://[a-z0-9-]+\\.cloudflareaccess\\.com$"
+        },
+        "aud": {
+          "description": "The audience tag of the Access application that protects the dashboard's domain.",
+          "$ref": "#/$defs/audience"
+        },
+        "previewAud": {
+          "description": "The audience tag of the Worker-level Access application that protects Previews and version addresses on workers.dev. It exists once the Worker is deployed; until it's set, Previews refuse every request.",
+          "$ref": "#/$defs/audience"
+        }
+      }
+    },
+    "production": {
+      "description": "The production database and status namespace.",
+      "$ref": "#/$defs/resources"
+    },
+    "previews": {
+      "description": "Previews read their own database and status namespace, never production's.",
+      "$ref": "#/$defs/resources"
+    },
+    "updateCheck": {
+      "description": "Whether the System page shows when a newer release of infrared is on npm. infrared looks it up once a day with a plain request to npm's public registry, sending nothing about the install. Defaults to true.",
+      "type": "boolean"
+    }
+  },
+  "$defs": {
+    "hostname": {
+      "description": "A host name in lower case, such as ops.example.com.",
+      "type": "string",
+      "pattern": "^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,63}$"
+    },
+    "audience": {
+      "description": "An Access application's audience tag: 64 hexadecimal characters.",
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "resources": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["database", "statusKv"],
+      "properties": {
+        "database": {
+          "description": "The D1 database.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name", "id"],
+          "properties": {
+            "name": {
+              "description": "The D1 database's name.",
+              "type": "string",
+              "pattern": "^[a-z0-9][a-z0-9-]{0,63}$"
+            },
+            "id": {
+              "description": "The D1 database's ID, which infrared setup writes.",
+              "type": "string",
+              "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+            }
+          }
+        },
+        "statusKv": {
+          "description": "The ID of the KV namespace that holds the status page's snapshot, which infrared setup writes.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    }
+  }
+}

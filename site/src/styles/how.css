@@ -1,0 +1,1109 @@
+/* How it works (pages/how-it-works.astro), from the approved prototype. It shares the home page's
+   sections, YAML sample, timeline and account diagram (home.css); what's its own is here. */
+
+/* The hero: the home page's dot field, its heat to the right of the left-aligned words, fading out
+   behind the header and at the hero's foot. */
+.how-top {
+  position: relative;
+  overflow: hidden;
+}
+/* The field covers the hero, whatever its height, and fades out over its lower part. */
+.how-top .field {
+  -webkit-mask-image:
+    radial-gradient(circle, #000 1.35px, transparent 1.9px),
+    linear-gradient(#000 40%, transparent 96%);
+  mask-image:
+    radial-gradient(circle, #000 1.35px, transparent 1.9px),
+    linear-gradient(#000 40%, transparent 96%);
+  -webkit-mask-size:
+    18px 18px,
+    100% 100%;
+  mask-size:
+    18px 18px,
+    100% 100%;
+  -webkit-mask-repeat: repeat, no-repeat;
+  mask-repeat: repeat, no-repeat;
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.how-top .field .heat {
+  left: 70%;
+  top: 360px;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  opacity: 0.95;
+}
+.how-top .field .heat.two {
+  width: 640px;
+  height: 640px;
+  margin: -320px 0 0 -320px;
+  top: 270px;
+  opacity: 0.7;
+}
+:root[data-theme="light"] .how-top .field .heat {
+  opacity: 0.55;
+}
+:root[data-theme="light"] .how-top .field .heat.two {
+  opacity: 0.4;
+}
+.how-top .hush {
+  position: absolute;
+  left: calc(50% - 760px);
+  top: 40px;
+  width: 1160px;
+  height: 700px;
+  background: radial-gradient(
+    closest-side,
+    var(--ir-surface-0) 50%,
+    color-mix(in srgb, var(--ir-surface-0) 72%, transparent) 72%,
+    transparent
+  );
+  pointer-events: none;
+}
+.how-top .fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 160px;
+  background: linear-gradient(transparent, var(--ir-surface-0));
+  pointer-events: none;
+}
+.how-top .navfade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
+  background: linear-gradient(var(--ir-surface-0) 55%, transparent);
+  pointer-events: none;
+}
+
+.how-hero {
+  position: relative;
+  padding-top: 164px;
+  padding-bottom: 40px;
+}
+.how-hero h1 {
+  margin: 20px 0 0;
+  max-width: 900px;
+  font-size: 66px;
+  line-height: 1.02;
+  letter-spacing: -0.042em;
+  font-weight: 600;
+  animation-name: rise;
+  animation-duration: 0.8s;
+  animation-timing-function: cubic-bezier(0.2, 0.7, 0.2, 1);
+  animation-fill-mode: both;
+}
+/* The heat sweeps into the words once, as on the home page (home.css em.fill, fillin). */
+.how-hero h1 em.fill {
+  font-style: normal;
+  background: linear-gradient(
+    90deg,
+    var(--ir-heat-1) 0%,
+    var(--ir-heat-2) 15%,
+    var(--ir-heat-3) 30%,
+    var(--ir-heat-4) 44%,
+    var(--ir-text) 52%,
+    var(--ir-text) 100%
+  );
+  background-size: 225% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation-name: fillin;
+  animation-duration: 1.9s;
+  animation-delay: 0.4s;
+  animation-timing-function: cubic-bezier(0.55, 0, 0.25, 1);
+  animation-fill-mode: forwards;
+}
+.how-hero .lede {
+  margin: 20px 0 0;
+  max-width: 660px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ir-text-2);
+}
+
+/* The page's sections, numbered. */
+.toc {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 40px;
+}
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--ir-border);
+  border-radius: 10px;
+  background: var(--ir-surface-1);
+  color: var(--ir-text-2);
+  font-size: 14px;
+  text-decoration: none;
+  transition:
+    border-color 0.15s,
+    color 0.15s;
+}
+.toc a:hover {
+  border-color: var(--ir-border-strong);
+  color: var(--ir-text);
+}
+.toc b,
+.how-page .kicker b {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 11.5px;
+  font-weight: 500;
+  color: var(--ir-muted);
+}
+.how-page .kicker b {
+  margin-right: 10px;
+  font-size: inherit;
+}
+.how-page .sec {
+  scroll-margin-top: 24px;
+}
+.how-page {
+  padding-bottom: 112px;
+}
+
+/* 01: a change on its way out. One clock: the light crosses the line in the first 70% of 8 s, and
+   each tile lights as it arrives (its centre at 0, 20, 40 … 100% of the line, so 0, 14, 28 … 70%
+   of the clock), then all of them rest together before the next change. */
+.pipe {
+  position: relative;
+  margin-top: 56px;
+}
+.pipe-track {
+  position: absolute;
+  left: 80px;
+  right: 80px;
+  top: 20px;
+  height: 2px;
+  overflow: hidden;
+  background: var(--ir-border-strong);
+}
+.pipe-light {
+  position: absolute;
+  top: 0;
+  left: -120px;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--ir-heat-1),
+    var(--ir-heat-2) 60%,
+    var(--ir-heat-3) 85%,
+    var(--ir-heat-4)
+  );
+  box-shadow: 0 0 12px var(--ir-heat-2);
+  animation-name: pipe-across;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes pipe-across {
+  0% {
+    left: -120px;
+    opacity: 1;
+  }
+  70% {
+    left: calc(100% - 120px);
+    opacity: 1;
+  }
+  71%,
+  100% {
+    left: calc(100% - 120px);
+    opacity: 0;
+  }
+}
+.pipe-steps {
+  position: relative;
+  display: flex;
+  justify-content: space-between;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pipe-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 160px;
+  text-align: center;
+}
+.pipe-tile {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--ir-border);
+  border-radius: 12px;
+  background: var(--ir-surface-1);
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.pipe-tile .pm {
+  border: 0;
+  background: none;
+  box-shadow: none;
+}
+.pipe-ok {
+  position: absolute;
+  right: -6px;
+  bottom: -6px;
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--ir-ok);
+  opacity: 0;
+  animation-duration: 8s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.pipe-ok svg {
+  width: 9px;
+  height: 9px;
+  fill: none;
+  stroke: var(--ir-surface-0);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.pipe-text strong {
+  display: block;
+  margin-top: 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+.pipe-text .mono {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 12.5px;
+  color: var(--ir-text-2);
+}
+.pipe-via {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  margin-top: 4px;
+  padding: 0 9px;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 999px;
+  color: var(--ir-muted);
+  font-size: 11.5px;
+  white-space: nowrap;
+}
+.p0 .pipe-tile {
+  animation-name: pipe-lit-0;
+}
+.p1 .pipe-tile {
+  animation-name: pipe-lit-1;
+}
+.p2 .pipe-tile {
+  animation-name: pipe-lit-2;
+}
+.p3 .pipe-tile {
+  animation-name: pipe-lit-3;
+}
+.p4 .pipe-tile {
+  animation-name: pipe-lit-4;
+}
+.p5 .pipe-tile {
+  animation-name: pipe-lit-5;
+}
+.p0 .pipe-ok {
+  animation-name: pipe-ok-0;
+}
+.p1 .pipe-ok {
+  animation-name: pipe-ok-1;
+}
+.p2 .pipe-ok {
+  animation-name: pipe-ok-2;
+}
+.p3 .pipe-ok {
+  animation-name: pipe-ok-3;
+}
+.p4 .pipe-ok {
+  animation-name: pipe-ok-4;
+}
+.p5 .pipe-ok {
+  animation-name: pipe-ok-5;
+}
+@keyframes pipe-lit-0 {
+  0% {
+    border-color: var(--ir-border);
+  }
+  1.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  8%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-lit-1 {
+  0%,
+  14% {
+    border-color: var(--ir-border);
+  }
+  15.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  22%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-lit-2 {
+  0%,
+  28% {
+    border-color: var(--ir-border);
+  }
+  29.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  36%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-lit-3 {
+  0%,
+  42% {
+    border-color: var(--ir-border);
+  }
+  43.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  50%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-lit-4 {
+  0%,
+  56% {
+    border-color: var(--ir-border);
+  }
+  57.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  64%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-lit-5 {
+  0%,
+  70% {
+    border-color: var(--ir-border);
+  }
+  71.5% {
+    border-color: var(--ir-ok);
+    box-shadow:
+      0 0 0 4px color-mix(in srgb, var(--ir-ok) 14%, transparent),
+      0 0 22px -4px var(--ir-ok);
+  }
+  78%,
+  92% {
+    border-color: var(--ir-ok);
+    box-shadow: none;
+  }
+  100% {
+    border-color: var(--ir-border);
+  }
+}
+@keyframes pipe-ok-0 {
+  0% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  2%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pipe-ok-1 {
+  0%,
+  14% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  16%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pipe-ok-2 {
+  0%,
+  28% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  30%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pipe-ok-3 {
+  0%,
+  42% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  44%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pipe-ok-4 {
+  0%,
+  56% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  58%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes pipe-ok-5 {
+  0%,
+  70% {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  72%,
+  92% {
+    opacity: 1;
+    transform: none;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 02: the YAML sample keeps the home page's spacing under its link. */
+#describe .yaml,
+#describe .yaml-m {
+  margin-top: 44px;
+}
+
+/* 03: each connector, what it reads, and what it needs. A soft ring passes from card to card. */
+.cons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: 52px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.con {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+}
+.con::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid var(--ir-flow-text);
+  border-radius: inherit;
+  opacity: 0;
+  pointer-events: none;
+  animation-name: con-read;
+  animation-duration: 9s;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+.con:nth-child(2)::after {
+  animation-delay: 1.5s;
+}
+.con:nth-child(3)::after {
+  animation-delay: 3s;
+}
+.con:nth-child(4)::after {
+  animation-delay: 4.5s;
+}
+.con:nth-child(5)::after {
+  animation-delay: 6s;
+}
+.con:nth-child(6)::after {
+  animation-delay: 7.5s;
+}
+@keyframes con-read {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 0.7;
+  }
+  18% {
+    opacity: 0;
+  }
+}
+.con-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.con-head strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.con-reads {
+  color: var(--ir-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.con-needs {
+  display: inline-flex;
+  align-self: flex-start;
+  align-items: center;
+  height: 22px;
+  margin-top: auto;
+  padding: 0 9px;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 999px;
+  color: var(--ir-muted);
+  font-size: 11.5px;
+}
+#connect .src-panel {
+  margin-top: 16px;
+}
+
+/* 04: one hour of schedules, sped up to 12 s. A sweep crosses each lane; each mark flashes as it
+   passes (its delay is set in the page so they're in step). */
+.cad {
+  margin-top: 52px;
+  padding: 28px 28px 22px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+}
+.lane,
+.axis {
+  display: grid;
+  grid-template-columns: 230px minmax(0, 1fr);
+  gap: 20px;
+  align-items: center;
+}
+.lane {
+  height: 54px;
+  border-top: 1px solid var(--ir-border);
+}
+.lane:first-child {
+  border-top: 0;
+}
+.lane-name strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.lane-name span {
+  font-size: 12.5px;
+  color: var(--ir-muted);
+}
+.rail {
+  position: relative;
+  height: 26px;
+}
+.rail::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: var(--ir-border-strong);
+}
+.rail i {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  animation-name: cad-tick;
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes cad-tick {
+  0% {
+    opacity: 1;
+    filter: brightness(1.6) drop-shadow(0 0 6px var(--ir-flow-text));
+  }
+  10%,
+  100% {
+    opacity: 0.5;
+    filter: none;
+  }
+}
+.t1 {
+  width: 2px;
+  height: 12px;
+  border-radius: 1px;
+  background: var(--ir-muted);
+}
+.t5 {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ir-flow-text);
+}
+.t15 {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--ir-text-2);
+}
+.rail .twh {
+  width: 9px;
+  height: 9px;
+  transform: translate(-50%, -50%) rotate(45deg);
+  background: var(--ir-heat-2);
+}
+.thb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid var(--ir-ok);
+  border-radius: 50%;
+}
+.sweep {
+  position: absolute;
+  top: -6px;
+  bottom: -6px;
+  width: 2px;
+  margin-left: -1px;
+  background: linear-gradient(180deg, transparent, var(--ir-heat-2), transparent);
+  box-shadow: 0 0 10px var(--ir-heat-2);
+  animation-name: cad-sweep;
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+@keyframes cad-sweep {
+  from {
+    left: 0;
+  }
+  to {
+    left: 100%;
+  }
+}
+.axis {
+  margin-top: 6px;
+}
+.ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 11.5px;
+  color: var(--ir-muted);
+}
+.slow,
+.notes {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.slow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+.slow li,
+.notes li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px 18px;
+  border: 1px solid var(--ir-border);
+  border-radius: 14px;
+  background: var(--ir-surface-1);
+}
+.slow strong,
+.notes strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+}
+.slow li span span,
+.notes li span span {
+  display: block;
+  margin-top: 2px;
+  color: var(--ir-muted);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+.how-icon {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 1px solid var(--ir-border);
+  border-radius: 10px;
+  background: var(--ir-surface-2);
+}
+.how-icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: var(--ir-text-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* 05: the story beside the rules that shape it. */
+.brk {
+  display: grid;
+  grid-template-columns: minmax(0, 510px) minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+  margin-top: 44px;
+}
+.brk-steps {
+  padding: 4px 28px 24px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+}
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.notes li {
+  align-items: flex-start;
+  padding: 18px;
+}
+
+/* 06: what each part shows, then the panel itself. */
+.looks {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin: 44px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.looks li {
+  padding-left: 16px;
+  border-left: 2px solid var(--ir-heat-2);
+}
+.looks strong {
+  display: block;
+  font-size: 15px;
+  font-weight: 600;
+}
+.looks span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ir-muted);
+  font-size: 14px;
+  line-height: 1.5;
+}
+.look-shot {
+  position: relative;
+  margin-top: 32px;
+  overflow: hidden;
+}
+.look-shot img {
+  width: 100%;
+  height: auto;
+  border-radius: 16px;
+}
+.look-narrow {
+  visibility: hidden;
+  position: absolute;
+}
+
+/* The way on: the demo, then the docs. */
+.how-cta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 32px;
+  padding: 44px 48px;
+  border: 1px solid var(--ir-border);
+  border-radius: 18px;
+  background-color: var(--ir-surface-1);
+  background-image: radial-gradient(var(--ir-dot) 1.1px, transparent 1.4px);
+  background-size: 22px 22px;
+}
+.how-cta h2 {
+  margin: 0;
+}
+.how-ctas {
+  display: flex;
+  gap: 12px;
+}
+.how-docs {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: 22px 0 0;
+  color: var(--ir-muted);
+  font-size: 14.5px;
+}
+.how-docs .more {
+  margin: 0;
+  font-size: 14.5px;
+}
+
+@media (max-width: 1023px) {
+  .cons {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .brk {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pipe-step {
+    width: 120px;
+  }
+  .pipe-track {
+    left: 60px;
+    right: 60px;
+  }
+}
+
+/* Phones: the change runs down the page, each lane takes two lines, and everything is one column. */
+@media (max-width: 759px) {
+  .how-top .field .heat {
+    left: 60%;
+    top: 470px;
+    width: 720px;
+    height: 720px;
+    margin: -360px 0 0 -360px;
+  }
+  .how-top .field .heat.two {
+    width: 420px;
+    height: 420px;
+    margin: -210px 0 0 -210px;
+    top: 380px;
+  }
+  .how-top .hush {
+    left: -80px;
+    width: 560px;
+    height: 620px;
+  }
+  .how-hero {
+    padding-top: 120px;
+    padding-bottom: 32px;
+  }
+  .how-hero h1 {
+    font-size: 40px;
+    line-height: 1.04;
+  }
+  .how-hero .lede {
+    font-size: 17px;
+  }
+  .toc {
+    gap: 6px;
+    margin-top: 28px;
+  }
+  .toc a {
+    height: 34px;
+    padding: 0 11px;
+    font-size: 13px;
+  }
+
+  .pipe-track {
+    left: 20px;
+    right: auto;
+    top: 21px;
+    bottom: 21px;
+    width: 2px;
+    height: auto;
+  }
+  .pipe-light {
+    left: 0;
+    top: -120px;
+    width: 2px;
+    height: 120px;
+    background: linear-gradient(
+      180deg,
+      transparent,
+      var(--ir-heat-1),
+      var(--ir-heat-2) 60%,
+      var(--ir-heat-3) 85%,
+      var(--ir-heat-4)
+    );
+    animation-name: pipe-down;
+  }
+  @keyframes pipe-down {
+    0% {
+      top: -120px;
+      opacity: 1;
+    }
+    70% {
+      top: calc(100% - 120px);
+      opacity: 1;
+    }
+    71%,
+    100% {
+      top: calc(100% - 120px);
+      opacity: 0;
+    }
+  }
+  .pipe-steps {
+    flex-direction: column;
+    gap: 42px;
+  }
+  .pipe-step {
+    flex-direction: row;
+    gap: 14px;
+    width: auto;
+    min-height: 42px;
+    text-align: left;
+  }
+  .pipe-text strong {
+    margin: 0;
+  }
+  .pipe-via {
+    margin: 0 0 0 auto;
+  }
+
+  .cons,
+  .slow,
+  .looks {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .looks {
+    gap: 16px;
+  }
+  .cad {
+    padding: 8px 16px 16px;
+  }
+  .lane,
+  .axis {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+  }
+  .lane {
+    height: auto;
+    padding: 14px 0;
+  }
+  .axis > span:first-child {
+    display: none;
+  }
+  .brk-steps {
+    padding: 0 16px 16px;
+  }
+
+  .look-wide {
+    visibility: hidden;
+    position: absolute;
+  }
+  .look-narrow {
+    visibility: visible;
+    position: static;
+  }
+
+  .how-cta {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 28px 22px;
+  }
+  .how-ctas {
+    flex-direction: column;
+    align-self: stretch;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pipe-light,
+  .pipe-tile,
+  .pipe-ok,
+  .con::after,
+  .rail i,
+  .sweep {
+    animation: none;
+  }
+  .pipe-ok {
+    opacity: 1;
+  }
+  .pipe-tile {
+    border-color: var(--ir-ok);
+  }
+  .sweep {
+    display: none;
+  }
+  .how-hero h1 em.fill {
+    background-position: 0 0;
+  }
+}

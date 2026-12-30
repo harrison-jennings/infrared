@@ -1,0 +1,21 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "lib": ["ES2024"],
+    "types": ["node"],
+    "paths": { "@infrared/demo-server": ["./src/demo/contract.d.ts"] }
+  },
+  "include": [
+    "vite.config.ts",
+    "vite.demo.config.ts",
+    "vitest.config.ts",
+    "test",
+    "scripts",
+    "src/cli",
+    "src/create",
+    "src/demo/server.test.ts",
+    "src/shared",
+    "src/web/**/*.test.ts"
+  ]
+}

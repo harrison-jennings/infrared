@@ -1,0 +1,71 @@
+/* The mark and wordmark, on every page (components/HotSpotMark.astro, Wordmark.astro). */
+
+.hot-spot {
+  display: block;
+  flex: none;
+}
+
+/*
+ * The mark's dots are drawn in both themes' colours; only the current theme's show. Hidden with
+ * visibility, not display, so their animation keeps its clock when the theme changes.
+ */
+.hot-spot-light,
+:root[data-theme="light"] .hot-spot-dark {
+  visibility: hidden;
+}
+
+:root[data-theme="light"] .hot-spot-light {
+  visibility: visible;
+}
+
+.ir-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ir-text);
+  text-decoration: none;
+}
+
+/* With the tagline under the wordmark, as in the dashboard's header. */
+.ir-lockup-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  line-height: 1;
+}
+
+.ir-tagline {
+  color: var(--ir-muted);
+  font-family: "Geist Variable", system-ui, sans-serif;
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+.wordmark {
+  font-family: "Geist Variable", system-ui, sans-serif;
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.035em;
+  white-space: nowrap;
+}
+
+/* A dotless i whose dot is a point of heat in the mark's magenta. */
+.wordmark-i {
+  position: relative;
+  display: inline-block;
+}
+
+.wordmark-dot {
+  position: absolute;
+  top: 0.055em;
+  left: 50%;
+  width: 0.155em;
+  height: 0.155em;
+  margin-left: -0.0775em;
+  border-radius: 50%;
+  background: var(--ir-heat-2);
+  box-shadow:
+    0 0 0.16em color-mix(in srgb, var(--ir-heat-2) 90%, transparent),
+    0 0 0.45em color-mix(in srgb, var(--ir-heat-2) 40%, transparent);
+}

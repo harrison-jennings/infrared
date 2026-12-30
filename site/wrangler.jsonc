@@ -1,0 +1,32 @@
+{
+  "$schema": "../node_modules/wrangler/config-schema.json",
+  // The website: infrared's home page, docs and the in-browser demo, as static files. Cloudflare
+  // Workers Builds builds it from the repository root with npm run site:build and deploys it with
+  // `npx wrangler deploy --config site/wrangler.jsonc`; other branches get Previews on workers.dev.
+  "name": "infrared-site",
+  // Runs only for the demo's page loads (run_worker_first below); everything else is a static asset.
+  "main": "worker/index.ts",
+  "compatibility_date": "2026-11-21",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    // Folders answer at a trailing slash (astro.config.ts: trailingSlash "always"); /docs/install and
+    // /docs/install/index.html redirect there, so each page has one address. Missing files get
+    // 404.html with a 404.
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // The demo's pages, but not its hashed scripts and styles, which are served directly.
+    "run_worker_first": ["/demo/*", "!/demo/assets/*"],
+  },
+  // Production is reached only at its own address, never a public workers.dev copy that search
+  // engines could index. Branch Previews and version addresses are on workers.dev, behind Access.
+  "workers_dev": false,
+  "routes": [{ "pattern": "infrared.harrisonjennings.au", "custom_domain": true }],
+  "preview_urls": true,
+  // Required by `wrangler preview`, which Workers Builds runs for every other branch. Empty: the site
+  // has no bindings of its own.
+  "previews": {},
+  "observability": {
+    "enabled": true,
+  },
+}

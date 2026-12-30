@@ -1,0 +1,20 @@
+---
+// The site's three places to look, in the site's and the docs' headers. The current one has a
+// point of heat under it (styles/controls.css). The home page has none: the wordmark's dot is home.
+import { SITE_LINKS, type Section } from "../data/site.ts";
+
+interface Props {
+  current?: Section;
+}
+const { current } = Astro.props;
+---
+
+<nav class="ir-nav" aria-label="Site">
+  {
+    SITE_LINKS.map(([key, label, href]) => (
+      <a href={href} aria-current={key === current ? "page" : undefined}>
+        {label}
+      </a>
+    ))
+  }
+</nav>

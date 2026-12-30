@@ -1,0 +1,96 @@
+/*
+ * infrared's colours, from the dashboard (src/web/styles.css), for the site's own pages and its
+ * docs theme. Dark is the default; [data-theme="light"] is set by Starlight on docs pages and by
+ * the layout's theme script on the others.
+ */
+:root {
+  --ir-surface-0: #04070a;
+  --ir-surface-1: #0a0f14;
+  --ir-surface-2: #0d1319;
+  --ir-border: #17202a;
+  --ir-border-strong: #22303d;
+  --ir-text: #e7edf3;
+  --ir-text-2: #c4ceda;
+  --ir-muted: #8794a3;
+  --ir-link: #7cd3f0;
+  --ir-flow-a: #0b84d8;
+  --ir-flow-b: #7af4ff;
+  --ir-ok: #3ddc97;
+  --ir-heat-1: #86279b;
+  --ir-heat-2: #e0379a;
+  --ir-heat-3: #ff6b3d;
+  --ir-heat-4: #ffc94a;
+  --ir-dot: rgb(122 244 255 / 0.075);
+  --ir-shadow: rgb(0 0 0 / 0.55);
+  --ir-surface-3: #111a22;
+  --ir-text-3: #aab6c3;
+  --ir-flow-text: #7af4ff;
+  --ir-ok-text: #3ddc97;
+  --ir-warn: #f5b041;
+  --ir-warn-text: #f7c56b;
+  --ir-bad: #ff5468;
+  --ir-bad-text: #ff8a98;
+  --ir-heat-0: #341360;
+  --ir-wire: rgb(255 255 255 / 0.1);
+  --ir-glow: rgb(122 244 255 / 0.5);
+  --ir-sky: rgb(11 132 216 / 0.1);
+  /* The snapshot the private Worker publishes: a colour the map's key doesn't use. */
+  --ir-publish: #b69cff;
+  /* The diagram's lines (flow-a 45% into --ir-wire) as a solid colour and an opacity, for a line drawn in
+     overlapping parts that must fade as one. */
+  --ir-wire-flow: #2591dc;
+  --ir-wire-flow-alpha: 0.505;
+  --ir-code: #070b0f;
+  --ir-code-text: #c4ceda;
+  /* Platform marks (../../src/web/topology/logos.ts) drawn in the theme's own colour. */
+  --logo-github: #f2f4f8;
+  --logo-resend: #f2f4f8;
+  --logo-status-page: #8794a3;
+  color-scheme: dark;
+}
+
+:root[data-theme="light"] {
+  --ir-surface-0: #f3f6f9;
+  --ir-surface-1: #ffffff;
+  --ir-surface-2: #f6f8fb;
+  --ir-border: #dde4eb;
+  --ir-border-strong: #c5d0db;
+  --ir-text: #0d1724;
+  --ir-text-2: #2c3846;
+  --ir-muted: #566273;
+  --ir-link: #0868b0;
+  --ir-flow-a: #38b6f0;
+  --ir-flow-b: #0a63b8;
+  --ir-ok: #0f9d65;
+  --ir-heat-1: #b65bc9;
+  --ir-heat-2: #e0379a;
+  --ir-heat-3: #f2542d;
+  --ir-heat-4: #f28a12;
+  --ir-dot: rgb(30 80 130 / 0.13);
+  --ir-shadow: rgb(13 23 36 / 0.12);
+  --ir-surface-3: #edf1f5;
+  --ir-text-3: #3d4957;
+  --ir-flow-text: #0868b0;
+  --ir-ok-text: #0a7448;
+  --ir-warn: #c96f04;
+  --ir-warn-text: #a54c08;
+  --ir-bad: #e5364f;
+  --ir-bad-text: #b81d38;
+  --ir-heat-0: #c9b8e6;
+  --ir-wire: rgb(13 40 70 / 0.13);
+  --ir-glow: rgb(11 78 162 / 0.3);
+  --ir-sky: rgb(11 132 216 / 0.07);
+  --ir-publish: #7048e8;
+  /* The diagram's lines (flow-a 45% into --ir-wire) as a solid colour and an opacity, for a line drawn in
+     overlapping parts that must fade as one. */
+  --ir-wire-flow: #32a3d9;
+  --ir-wire-flow-alpha: 0.5215;
+  --ir-code: #0b121a;
+  --ir-code-text: #c4ceda;
+  --logo-github: #1f2328;
+  --logo-resend: #111418;
+  --logo-status-page: #6b7785;
+  --logo-neutral-tile: var(--ir-surface-2);
+  --logo-neutral-ring: var(--ir-border-strong);
+  color-scheme: light;
+}

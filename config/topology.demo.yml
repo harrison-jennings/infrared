@@ -1,0 +1,410 @@
+# yaml-language-server: $schema=./topology.schema.json
+#
+# Demo topology: what this repository builds, tests and seeds its sample data from, and what its own
+# install (infrared-dev) shows. Every name, address and account in it is made up. Validated and
+# compiled by scripts/compile-topology.ts; see docs/guides/topology.md for the format. A new install starts
+# from topology.example.yml instead.
+
+version: 1
+
+# The public status page. Only monitors with a public block appear on it.
+statusPage:
+  title: Atlas
+  link: https://www.example.com/
+  icon: /icons/atlas.svg
+  timeZone: Australia/Sydney
+  profiles:
+    - { platform: github, url: https://github.com/example-org }
+    - { platform: linkedin, url: https://www.linkedin.com/in/example-org/ }
+
+# Cloudflare and Vercel data centres shown in runtime nodes' details: where the sites' visitors are
+# served. Fly.io isn't built in, so its status page is declared.
+providers:
+  cloudflare:
+    locations: [SYD, MEL, BNE]
+  vercel:
+    locations: [SYD1]
+  fly:
+    name: Fly.io
+    statuspage: https://status.flyio.net
+
+# The Cloudflare account's workers.dev subdomain, for preview addresses a repository doesn't record.
+cloudflare:
+  workersDev: atlas
+  # The account the Cloudflare connector reads the runtimes' Workers from. An identifier, not a
+  # credential: the read-only token is a Worker secret.
+  accountId: 0123456789abcdef0123456789abcdef
+
+# Things outside infrared that send it signed reports. Each one's key is the Worker secret
+# REPORT_KEY_ and its ID in capitals; until that's set, its endpoint answers 404.
+reporters:
+  # The atlas Worker's scheduled() handler, reporting its two crons.
+  - { id: atlas-worker, label: Atlas Worker }
+  # Vercel versions and Netlify deploys, which no connector reads, and the Pantry API's GitLab CI.
+  - { id: vercel-hooks, label: Vercel deploy hooks }
+  - { id: netlify-hooks, label: Netlify deploy notifications }
+  - { id: gitlab-ci, label: GitLab CI }
+
+projects:
+  - id: atlas
+    label: Atlas
+    repository: example-org/atlas-web
+    icon: /icons/atlas.svg
+    nodes:
+      - id: atlas-repo
+        kind: repository
+        label: example.com
+        source: { connector: github }
+      - id: atlas-site-build
+        kind: delivery
+        label: Deploy main
+        pipeline: workers-builds
+        # Its Worker's cron calls a deploy hook twice a day to refresh the homepage's GitHub
+        # contribution graph: those rebuilds have no GitHub record.
+        source: { connector: github, worker: atlas, rebuilds: true }
+      - id: atlas-site-worker
+        kind: runtime
+        label: atlas
+        platform: cloudflare-workers
+        source: { connector: cloudflare, worker: atlas }
+      - id: atlas-site-endpoint
+        kind: endpoint
+        label: www.example.com
+        monitor: atlas-site
+      - id: design-system-build
+        kind: delivery
+        label: Deploy main
+        pipeline: workers-builds
+        source: { connector: github, worker: atlas-design }
+      - id: design-system-worker
+        kind: runtime
+        label: atlas-design
+        platform: cloudflare-workers
+        source: { connector: cloudflare, worker: atlas-design }
+      - id: design-system-endpoint
+        kind: endpoint
+        label: design.example.com
+        monitor: design-system
+    edges:
+      - { from: atlas-repo, to: atlas-site-build, relationship: deploys-through }
+      - { from: atlas-site-build, to: atlas-site-worker, relationship: deploys }
+      - { from: atlas-site-worker, to: atlas-site-endpoint, relationship: serves }
+      - { from: atlas-repo, to: design-system-build, relationship: deploys-through }
+      - { from: design-system-build, to: design-system-worker, relationship: deploys }
+      - { from: design-system-worker, to: design-system-endpoint, relationship: serves }
+
+  - id: compass-docs
+    label: Compass docs
+    repository: example-org/compass-docs
+    icon: /icons/compass-docs.svg
+    nodes:
+      - id: compass-docs-repo
+        kind: repository
+        label: compass-docs
+        source: { connector: github }
+      - id: compass-docs-build
+        kind: delivery
+        label: Netlify build
+        pipeline: netlify
+        source: { connector: report, reporter: netlify-hooks }
+      - id: compass-docs-site
+        kind: runtime
+        label: compass-docs
+        platform: netlify
+        source: { connector: report, reporter: netlify-hooks }
+      - id: compass-docs-endpoint
+        kind: endpoint
+        label: docs.example.com
+        monitor: compass-docs
+    edges:
+      - { from: compass-docs-repo, to: compass-docs-build, relationship: deploys-through }
+      - { from: compass-docs-build, to: compass-docs-site, relationship: deploys }
+      - { from: compass-docs-site, to: compass-docs-endpoint, relationship: serves }
+
+  - id: inkwell
+    label: Inkwell
+    repository: example-org/inkwell
+    icon: /icons/inkwell.svg
+    nodes:
+      - id: inkwell-repo
+        kind: repository
+        label: inkwell
+        source: { connector: github }
+      - id: inkwell-build
+        kind: delivery
+        label: Deploy main
+        pipeline: workers-builds
+        source: { connector: github, worker: inkwell }
+      - id: inkwell-worker
+        kind: runtime
+        label: inkwell
+        platform: cloudflare-workers
+        source: { connector: cloudflare, worker: inkwell }
+      - id: inkwell-endpoint
+        kind: endpoint
+        label: inkwell.example.com
+        monitor: inkwell
+      # The extension: each build is a GitHub release, published to both marketplaces.
+      - id: inkwell-release
+        kind: delivery
+        label: Release
+        pipeline: github-actions
+        source: { connector: github, workflow: release.yml }
+      - id: inkwell-vscode
+        kind: listing
+        label: atlas.inkwell
+        marketplace: vscode-marketplace
+        extension: atlas.inkwell
+      - id: inkwell-openvsx
+        kind: listing
+        label: atlas/inkwell
+        marketplace: open-vsx
+        extension: atlas.inkwell
+    edges:
+      - { from: inkwell-repo, to: inkwell-build, relationship: deploys-through }
+      - { from: inkwell-build, to: inkwell-worker, relationship: deploys }
+      - { from: inkwell-worker, to: inkwell-endpoint, relationship: serves }
+      - { from: inkwell-repo, to: inkwell-release, relationship: deploys-through }
+      - { from: inkwell-release, to: inkwell-vscode, relationship: publishes }
+      - { from: inkwell-release, to: inkwell-openvsx, relationship: publishes }
+
+  - id: sandbox
+    label: Sandbox
+    repository: example-org/sandbox
+    icon: /icons/sandbox.svg
+    nodes:
+      - id: sandbox-repo
+        kind: repository
+        label: sandbox
+        source: { connector: github }
+      - id: sandbox-build
+        kind: delivery
+        label: Vercel deploy
+        pipeline: vercel
+        source: { connector: github }
+      - id: sandbox-app
+        kind: runtime
+        label: sandbox
+        platform: vercel
+        source: { connector: report, reporter: vercel-hooks }
+      - id: sandbox-endpoint
+        kind: endpoint
+        label: sandbox.example.com
+        monitor: sandbox
+    edges:
+      - { from: sandbox-repo, to: sandbox-build, relationship: deploys-through }
+      - { from: sandbox-build, to: sandbox-app, relationship: deploys }
+      - { from: sandbox-app, to: sandbox-endpoint, relationship: serves }
+
+  - id: relay
+    label: Relay
+    repository: example-org/relay
+    nodes:
+      - id: relay-repo
+        kind: repository
+        label: relay
+        source: { connector: github }
+      - id: relay-deploy
+        kind: delivery
+        label: Deploy
+        pipeline: github-actions
+        source: { connector: github, workflow: deploy.yml }
+      - id: relay-worker
+        kind: runtime
+        label: relay
+        platform: cloudflare-workers
+        source: { connector: cloudflare, worker: relay }
+      - id: relay-backend
+        kind: runtime
+        label: Backend on Cloud Run
+        platform: google-cloud-run
+        # Only Cloud Run incidents in Melbourne, or global ones, apply.
+        providers:
+          - provider: google-cloud
+            components: [Cloud Run]
+            regions: [australia-southeast2]
+      - id: relay-endpoint
+        kind: endpoint
+        label: relay.example.com
+        monitor: relay
+    edges:
+      - { from: relay-repo, to: relay-deploy, relationship: deploys-through }
+      - { from: relay-deploy, to: relay-worker, relationship: deploys }
+      - { from: relay-worker, to: relay-backend, relationship: proxies-to }
+      - { from: relay-worker, to: relay-endpoint, relationship: serves }
+
+  # Ledger analytics: Dataform compiles main and runs its workflow into BigQuery each
+  # morning. Nothing reads Dataform or BigQuery yet, so they're drawn from the topology.
+  - id: ledger
+    label: Ledger analytics
+    repository: example-org/ledger
+    nodes:
+      - id: ledger-repo
+        kind: repository
+        label: ledger
+        source: { connector: github }
+      - id: ledger-dataform
+        kind: delivery
+        label: Production release
+        pipeline: dataform
+        schedules:
+          - { name: Compile main, cron: "0 9 * * *", timezone: Australia/Melbourne }
+          - { name: Run workflow, cron: "0 10 * * *", timezone: Australia/Melbourne }
+      - id: ledger-bigquery
+        kind: runtime
+        label: Reporting tables
+        platform: bigquery
+    edges:
+      - { from: ledger-repo, to: ledger-dataform, relationship: deploys-through }
+      - { from: ledger-dataform, to: ledger-bigquery, relationship: writes-to }
+
+  # Pantry API: on GitLab, deployed by GitLab CI to Fly.io, with its database on Supabase. GitLab CI
+  # reports the runs, deploys and the nightly import; the database is drawn from the topology.
+  - id: pantry-api
+    label: Pantry API
+    repository: example-org/pantry-api
+    nodes:
+      - id: pantry-api-repo
+        kind: repository
+        label: pantry-api
+        tool: { name: GitLab, mark: gitlab }
+        source: { connector: report, reporter: gitlab-ci }
+      - id: pantry-api-deploy
+        kind: delivery
+        label: Deploy
+        pipeline: other
+        tool: { name: GitLab CI, mark: gitlab }
+        source: { connector: report, reporter: gitlab-ci }
+      - id: pantry-api-app
+        kind: runtime
+        label: pantry-api
+        platform: other
+        tool: { name: Fly.io, mark: fly }
+        source: { connector: report, reporter: gitlab-ci }
+        providers:
+          - { provider: fly, components: [SYD - Sydney, Australia] }
+      - id: pantry-api-db
+        kind: runtime
+        label: Pantry database
+        platform: other
+        tool: { name: Supabase, mark: supabase }
+      - id: pantry-api-endpoint
+        kind: endpoint
+        label: api.example.com
+        monitor: pantry-api
+    edges:
+      - { from: pantry-api-repo, to: pantry-api-deploy, relationship: deploys-through }
+      - { from: pantry-api-deploy, to: pantry-api-app, relationship: deploys }
+      - { from: pantry-api-app, to: pantry-api-db, relationship: writes-to }
+      - { from: pantry-api-app, to: pantry-api-endpoint, relationship: serves }
+
+monitors:
+  - id: atlas-site
+    label: Atlas website
+    project: atlas
+    url: https://www.example.com/
+    public: { name: Website, group: Atlas, link: https://www.example.com/ }
+    assertion:
+      type: html
+      selector: 'link[rel="canonical"]'
+      attribute: href
+      equals: https://www.example.com/
+      maxBytes: 32768
+
+  - id: design-system
+    label: Design system
+    project: atlas
+    url: https://design.example.com/
+    public: { name: Design system, group: Atlas, link: https://design.example.com/ }
+    assertion:
+      type: html
+      selector: title
+      endsWith: "· design system · atlas"
+      maxBytes: 32768
+
+  - id: inkwell
+    label: Inkwell website
+    project: inkwell
+    url: https://inkwell.example.com/
+    public: { name: Inkwell, link: https://inkwell.example.com/ }
+    assertion:
+      type: html
+      selector: 'link[rel="canonical"]'
+      attribute: href
+      equals: https://inkwell.example.com/
+      maxBytes: 32768
+
+  - id: compass-docs
+    label: Compass docs
+    project: compass-docs
+    url: https://docs.example.com/
+    public: { name: Compass docs, group: Tools, link: https://docs.example.com/ }
+    assertion:
+      type: html
+      selector: 'link[rel="canonical"]'
+      attribute: href
+      equals: https://docs.example.com/
+      maxBytes: 32768
+
+  - id: sandbox
+    label: Sandbox
+    project: sandbox
+    url: https://sandbox.example.com/
+    public: { name: Sandbox, group: Tools, link: https://sandbox.example.com/ }
+    assertion:
+      type: html
+      selector: 'link[rel="canonical"]'
+      attribute: href
+      equals: https://sandbox.example.com/
+      maxBytes: 32768
+
+  - id: relay
+    label: Relay health
+    project: relay
+    url: https://relay.example.com/healthy
+    assertion:
+      type: exact
+      value: ok
+      expectedStatus: 200
+      maxBytes: 64
+  - id: pantry-api
+    label: Pantry API health
+    project: pantry-api
+    url: https://api.example.com/health
+    public: { name: Pantry API, group: Atlas, link: https://api.example.com/health }
+    assertion:
+      type: exact
+      value: ok
+      expectedStatus: 200
+      maxBytes: 64
+
+# Work infrared expects to hear from. Each is judged from its first report on: until then it's
+# "Not reported yet" and never missed.
+heartbeats:
+  # Cloudflare cron triggers run in UTC.
+  - id: session-cleanup
+    label: Session cleanup
+    project: atlas
+    on: atlas-site-worker
+    reporter: atlas-worker
+    cron: "17 3 * * *"
+  - id: sitemap-refresh
+    label: Sitemap refresh
+    project: atlas
+    on: atlas-site-worker
+    reporter: atlas-worker
+    # Calls the deploy hook that rebuilds the site with a fresh contribution graph; the build's
+    # own result stays with the connectors.
+    cron: "17 1,14 * * *"
+  - id: nightly-import
+    label: Nightly import
+    project: pantry-api
+    on: pantry-api-app
+    reporter: gitlab-ci
+    cron: "30 2 * * *"
+    timezone: Australia/Melbourne
+    grace: 30m
+
+# Domains whose DNS and registration infrared reads. Their hosts are the enabled monitors' hosts.
+domains:
+  - name: example.com

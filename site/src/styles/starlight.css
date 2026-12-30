@@ -1,0 +1,107 @@
+/* The docs theme: Starlight's colours and fonts set to infrared's (tokens.css). */
+
+:root {
+  --sl-font: "Geist Variable", system-ui, sans-serif;
+  --sl-font-mono: "Geist Mono Variable", ui-monospace, "SF Mono", Menlo, monospace;
+  --sl-color-accent-low: #062033;
+  --sl-color-accent: #0b84d8;
+  --sl-color-accent-high: #7af4ff;
+  --sl-color-white: #e7edf3;
+  --sl-color-gray-1: #c4ceda;
+  --sl-color-gray-2: #aab6c3;
+  --sl-color-gray-3: #8794a3;
+  --sl-color-gray-4: #3a4756;
+  --sl-color-gray-5: #22303d;
+  --sl-color-gray-6: #0d1319;
+  --sl-color-black: #04070a;
+}
+
+:root[data-theme="light"] {
+  --sl-color-accent-low: #d7ebfb;
+  --sl-color-accent: #0a63b8;
+  --sl-color-accent-high: #073f75;
+  --sl-color-white: #0d1724;
+  --sl-color-gray-1: #2c3846;
+  --sl-color-gray-2: #3d4957;
+  --sl-color-gray-3: #566273;
+  --sl-color-gray-4: #8794a3;
+  --sl-color-gray-5: #c5d0db;
+  --sl-color-gray-6: #edf1f5;
+  --sl-color-gray-7: #f6f8fb;
+  --sl-color-black: #ffffff;
+}
+
+/* The current page in the sidebar: a quiet fill and a point of heat, not a block of accent colour. */
+.sidebar-content a[aria-current="page"],
+.sidebar-content a[aria-current="page"]:hover,
+.sidebar-content a[aria-current="page"]:focus {
+  background: var(--sl-color-gray-6);
+  color: var(--sl-color-white);
+  box-shadow: inset 2px 0 0 var(--ir-heat-2);
+}
+
+/* The foot of the docs' phone menu: the site's links (components/StarlightHeaderLinks.astro). */
+.ir-header-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.ir-header-links .ir-text-link {
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  text-decoration: none;
+}
+
+.ir-header-links .ir-text-link:hover {
+  color: var(--sl-color-white);
+}
+
+/* The docs' phone menu button, drawn like the site's icon buttons. */
+.sl-menu-button.sl-menu-button {
+  width: 38px;
+  height: 38px;
+  border: 1px solid var(--ir-border);
+  border-radius: 10px;
+  background-color: transparent;
+  color: var(--ir-muted);
+  box-shadow: none;
+}
+
+.sl-menu-button.sl-menu-button:hover,
+.sl-menu-button.sl-menu-button:has(~ :popover-open) {
+  border-color: var(--ir-border-strong);
+  background-color: var(--ir-surface-2);
+  color: var(--ir-text);
+}
+
+.sl-menu-button.sl-menu-button:focus-visible {
+  outline: 2px solid var(--ir-link);
+  outline-offset: 2px;
+}
+
+/* A screenshot of the app (docs/images/, through sync-content.ts): only the current theme's copy
+   shows, and it opens full size. */
+.sl-markdown-content .doc-shot {
+  display: block;
+  width: fit-content;
+  max-width: 100%;
+  margin-block: 1.25rem;
+  /* A shadow, not a border, so the image keeps its own width and is never scaled. */
+  box-shadow: 0 0 0 1px var(--ir-border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sl-markdown-content .doc-shot img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.sl-markdown-content .doc-shot.theme-light-only,
+:root[data-theme="light"] .sl-markdown-content .doc-shot.theme-dark-only {
+  display: none;
+}
+:root[data-theme="light"] .sl-markdown-content .doc-shot.theme-light-only {
+  display: block;
+}

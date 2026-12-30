@@ -1,0 +1,2930 @@
+/* The home page (pages/index.astro). */
+.mono {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+}
+.pulse {
+  position: relative;
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ir-flow-b);
+  box-shadow: 0 0 8px var(--ir-glow);
+}
+.pulse::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 1.5px solid var(--ir-flow-b);
+  opacity: 0;
+  animation: ping 2.4s cubic-bezier(0.2, 0.6, 0.3, 1) infinite;
+}
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 999px;
+  color: var(--ir-text-2);
+  font-size: 13px;
+  background: color-mix(in srgb, var(--ir-surface-1) 70%, transparent);
+}
+.kicker {
+  font:
+    500 12px/1 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ir-flow-text);
+}
+.sd {
+  flex: none;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ir-ok);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ir-ok) 55%, transparent);
+}
+@keyframes ping {
+  0% {
+    transform: scale(0.6);
+    opacity: 0.9;
+  }
+  70%,
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+}
+.a-top {
+  position: relative;
+  overflow: hidden;
+}
+.a-hero {
+  position: relative;
+  padding: 72px 32px 48px;
+  text-align: center;
+}
+.a-hero h1 {
+  margin: 26px auto 0;
+  max-width: 880px;
+  font-size: 76px;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+  animation: rise 0.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.a-hero h1 em {
+  font-style: normal;
+  background: linear-gradient(
+    90deg,
+    var(--ir-heat-1),
+    var(--ir-heat-2) 40%,
+    var(--ir-heat-3) 75%,
+    var(--ir-heat-4)
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+.a-hero p.lede {
+  margin: 24px auto 0;
+  max-width: 640px;
+  font-size: 19px;
+  line-height: 1.55;
+  color: var(--ir-text-2);
+  animation: rise 0.8s 0.08s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.a-ctas {
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 34px;
+  animation: rise 0.8s 0.16s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.a-meta {
+  display: flex;
+  justify-content: center;
+  gap: 22px;
+  margin-top: 22px;
+  font:
+    500 12.5px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: var(--ir-text-2);
+}
+.a-meta span::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin: 0 8px 2px 0;
+  border-radius: 50%;
+  background: var(--ir-flow-b);
+}
+.a-mapwrap {
+  position: relative;
+  padding: 0 32px;
+  max-width: 1200px;
+  margin: 0 auto;
+  animation: rise 1s 0.25s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+.sec {
+  padding: 112px 0 0;
+}
+.sec h2 {
+  margin: 14px 0 0;
+  font-size: 46px;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+  font-weight: 600;
+  max-width: 760px;
+}
+/* A link inside a sentence is underlined, not told apart by its colour alone. */
+.home .sec p.sub a,
+.home .how a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.sec p.sub {
+  margin: 18px 0 0;
+  max-width: 620px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ir-text-2);
+}
+.grid3 {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 48px;
+}
+.card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+  overflow: hidden;
+  transition:
+    border-color 0.2s,
+    transform 0.2s;
+}
+.card:hover {
+  border-color: var(--ir-border-strong);
+  transform: translateY(-2px);
+}
+.card h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+.card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ir-muted);
+}
+.viz {
+  height: 118px;
+  border: 1px solid var(--ir-border);
+  border-radius: 12px;
+  background: var(--ir-surface-2);
+  padding: 14px;
+  font-size: 12px;
+  color: var(--ir-muted);
+  position: relative;
+  overflow: hidden;
+}
+.viz .row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.viz b {
+  color: var(--ir-text);
+  font:
+    500 12px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+.scan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 60px;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--ir-flow-b) 22%, transparent),
+    transparent
+  );
+  animation: scan 3.2s ease-in-out infinite;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 26px;
+  padding: 0 10px;
+  border: 1px solid var(--ir-border);
+  border-radius: 999px;
+  background: var(--ir-surface-1);
+  font-size: 11.5px;
+  color: var(--ir-text-2);
+  white-space: nowrap;
+}
+.spin {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  border: 1.5px solid color-mix(in srgb, var(--ir-flow-b) 30%, transparent);
+  border-top-color: var(--ir-flow-b);
+  animation: spin 0.9s linear infinite;
+}
+.hb {
+  display: flex;
+  gap: 6px;
+  margin-top: 12px;
+}
+.hb i {
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ir-ok) 70%, transparent);
+}
+.hb i.miss {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--ir-warn);
+}
+.hb i.now {
+  animation: beat 2.4s ease-in-out infinite;
+}
+.meter {
+  height: 6px;
+  margin-top: 6px;
+  border-radius: 3px;
+  background: var(--ir-border);
+  overflow: hidden;
+}
+.meter i {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--ir-ok);
+}
+.mini-bars {
+  flex: 1;
+  height: 10px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ir-ok) 75%, transparent) 0 3px,
+    transparent 3px 5px
+  );
+}
+.split {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  gap: 56px;
+  align-items: center;
+}
+.steps {
+  position: relative;
+  margin: 36px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.steps li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  gap: 4px 14px;
+  padding: 0 0 22px 28px;
+  /* The line between the dots, from this dot's centre (11 px down) to the next one's: the first row's
+     starts at its dot and the last row's ends there. */
+  background: linear-gradient(var(--ir-border), var(--ir-border)) 5px 0 / 1.5px 100% no-repeat;
+  font-size: 15px;
+  color: var(--ir-text-2);
+}
+.steps li:first-child {
+  background-position-y: 11px;
+}
+.steps li:last-child {
+  background-size: 1.5px 11px;
+}
+/* Each gap fills in turn, red to orange to green, as the dots light (stepFill). Its own two-colour
+   gradient: one gradient over the whole line showed a seam at its middle stop. It sits over the next
+   row's track, and the dots over both. */
+.steps li:not(:last-child)::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  left: 5px;
+  top: 11px;
+  bottom: -11px;
+  width: 1.5px;
+  background: linear-gradient(var(--from), var(--to));
+  transform: scaleY(0);
+  transform-origin: top;
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+}
+.steps li.s0::after {
+  --from: var(--ir-bad);
+  --to: color-mix(in srgb, var(--ir-bad) 50%, var(--ir-heat-3));
+  animation-name: stepFill0;
+}
+.steps li.s1::after {
+  --from: color-mix(in srgb, var(--ir-bad) 50%, var(--ir-heat-3));
+  --to: var(--ir-heat-3);
+  animation-name: stepFill1;
+}
+.steps li.s2::after {
+  --from: var(--ir-heat-3);
+  --to: color-mix(in srgb, var(--ir-heat-3) 50%, var(--ir-ok));
+  animation-name: stepFill2;
+}
+.steps li.s3::after {
+  --from: color-mix(in srgb, var(--ir-heat-3) 50%, var(--ir-ok));
+  --to: var(--ir-ok);
+  animation-name: stepFill3;
+}
+.steps li::before {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 5px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--ir-surface-0);
+  box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+}
+.steps li .t {
+  font:
+    500 12.5px/1.6 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: var(--ir-muted);
+}
+.steps li small {
+  grid-column: 2;
+  color: var(--ir-muted);
+  font-size: 13.5px;
+}
+.steps li.s0::before {
+  animation: lit0 12s linear infinite;
+}
+.steps li.s1::before {
+  animation: lit1 12s linear infinite;
+}
+.steps li.s2::before {
+  animation: lit2 12s linear infinite;
+}
+.steps li.s3::before {
+  animation: lit3 12s linear infinite;
+}
+.steps li.s4::before {
+  animation: lit4 12s linear infinite;
+}
+.frame {
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+  box-shadow: 0 40px 80px -30px var(--ir-shadow);
+  overflow: hidden;
+}
+.frame .chrome {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid var(--ir-border);
+}
+.frame .chrome i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ir-border);
+}
+.frame .chrome span {
+  margin: 0 auto;
+  padding: 4px 14px;
+  border-radius: 7px;
+  background: var(--ir-surface-2);
+  font:
+    500 11.5px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: var(--ir-muted);
+}
+.term {
+  border: 1px solid color-mix(in srgb, var(--ir-border-strong) 60%, transparent);
+  border-radius: 16px;
+  background: var(--ir-code);
+  color: var(--ir-code-text);
+  overflow: hidden;
+  box-shadow: 0 30px 70px -30px var(--ir-shadow);
+}
+.term .bar {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 14px;
+  border-bottom: 1px solid rgb(255 255 255/0.07);
+}
+.term .bar i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: rgb(255 255 255/0.12);
+}
+.term .bar span {
+  margin-left: auto;
+  font:
+    500 11.5px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: #8794a3;
+}
+.term pre {
+  margin: 0;
+  padding: 22px 24px;
+  font:
+    13.5px/26px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  white-space: pre;
+}
+.term .lines {
+  display: block;
+  height: 260px;
+  overflow: hidden;
+  animation: reveal 14s infinite;
+}
+.term .p {
+  color: #e0379a;
+}
+.term .c {
+  color: #e7edf3;
+}
+.term .o {
+  color: #8794a3;
+}
+.term .g {
+  color: #3ddc97;
+}
+.term .cur {
+  display: inline-block;
+  width: 8px;
+  height: 16px;
+  margin-left: 2px;
+  vertical-align: -3px;
+  background: #7af4ff;
+  animation: blink 1s steps(1) infinite;
+}
+.how {
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 22px;
+  margin-top: 30px;
+}
+.how li {
+  display: grid;
+  grid-template-columns: 34px 1fr;
+  gap: 4px 14px;
+}
+.how b {
+  grid-row: span 2;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid var(--ir-border-strong);
+  font:
+    500 13px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+.how strong {
+  font-size: 16px;
+  font-weight: 600;
+}
+.how span {
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ir-muted);
+}
+.band {
+  position: relative;
+  margin-top: 120px;
+  padding: 88px 0 0;
+  border-top: 1px solid var(--ir-border);
+  overflow: hidden;
+  text-align: center;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 1100px;
+  height: 600px;
+  margin-left: -550px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--ir-heat-2) 14%, transparent),
+    transparent
+  );
+  pointer-events: none;
+}
+.band h2 {
+  position: relative;
+  margin: 0;
+  font-size: 58px;
+  letter-spacing: -0.045em;
+  font-weight: 600;
+}
+.band p {
+  position: relative;
+  margin: 16px auto 0;
+  max-width: 520px;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--ir-text-2);
+}
+.band .shot {
+  position: relative;
+  width: min(1080px, calc(100% - 40px));
+  margin: 56px auto 0;
+  border: 1px solid var(--ir-border);
+  border-bottom: 0;
+  border-radius: 16px 16px 0 0;
+  overflow: hidden;
+  height: 360px;
+  -webkit-mask-image: linear-gradient(#000 55%, transparent);
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+@keyframes scan {
+  0% {
+    left: -60px;
+  }
+  60%,
+  100% {
+    left: 100%;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes beat {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ir-ok) 50%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+}
+@keyframes stepFill0 {
+  0%,
+  2% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  18.25%,
+  94% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes stepFill1 {
+  0%,
+  20.25% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  37%,
+  94% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes stepFill2 {
+  0%,
+  39% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  55.75%,
+  94% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes stepFill3 {
+  0%,
+  57.75% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  74.5%,
+  94% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  97%,
+  100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+@keyframes lit0 {
+  0%,
+  0.00% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+  2.00%,
+  94% {
+    box-shadow: inset 0 0 0 4px var(--ir-flow-b);
+  }
+  97%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+}
+@keyframes lit1 {
+  0%,
+  18.25% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+  20.25%,
+  94% {
+    box-shadow: inset 0 0 0 4px var(--ir-flow-b);
+  }
+  97%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+}
+@keyframes lit2 {
+  0%,
+  37.00% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+  39.00%,
+  94% {
+    box-shadow: inset 0 0 0 4px var(--ir-flow-b);
+  }
+  97%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+}
+@keyframes lit3 {
+  0%,
+  55.75% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+  57.75%,
+  94% {
+    box-shadow: inset 0 0 0 4px var(--ir-flow-b);
+  }
+  97%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+}
+@keyframes lit4 {
+  0%,
+  74.50% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+  76.50%,
+  94% {
+    box-shadow: inset 0 0 0 4px var(--ir-flow-b);
+  }
+  97%,
+  100% {
+    box-shadow: inset 0 0 0 1.5px var(--ir-border-strong);
+  }
+}
+@keyframes reveal {
+  0% {
+    height: 26px;
+    animation-timing-function: steps(9, end);
+  }
+  60%,
+  100% {
+    height: 260px;
+  }
+}
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+.chip .pm svg {
+  width: 11px;
+  height: 11px;
+}
+
+.field {
+  position: absolute;
+  inset: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 1.35px, transparent 1.9px);
+  mask-image: radial-gradient(circle, #000 1.35px, transparent 1.9px);
+  -webkit-mask-size: 18px 18px;
+  mask-size: 18px 18px;
+  pointer-events: none;
+}
+.field .cold {
+  position: absolute;
+  inset: 0;
+  background: var(--ir-dot);
+  opacity: 1;
+}
+:root:not([data-theme="light"]) .field .cold {
+  background: rgb(122 244 255/0.16);
+}
+:root[data-theme="light"] .field .cold {
+  background: rgb(30 80 130/0.22);
+}
+.field .heat {
+  position: absolute;
+  left: 50%;
+  top: 640px;
+  width: 1100px;
+  height: 1100px;
+  margin: -550px 0 0 -550px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    var(--ir-heat-4),
+    var(--ir-heat-3) 22%,
+    var(--ir-heat-2) 42%,
+    var(--ir-heat-1) 62%,
+    var(--ir-heat-0) 78%,
+    transparent
+  );
+  animation: drift 22s ease-in-out infinite;
+}
+.field .heat.two {
+  width: 720px;
+  height: 720px;
+  margin: -360px 0 0 -360px;
+  opacity: 0.75;
+  animation: drift2 28s ease-in-out infinite;
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(-260px, -40px);
+  }
+  33% {
+    transform: translate(240px, 60px);
+  }
+  66% {
+    transform: translate(60px, -120px);
+  }
+}
+@keyframes drift2 {
+  0%,
+  100% {
+    transform: translate(320px, 120px);
+  }
+  50% {
+    transform: translate(-300px, 40px);
+  }
+}
+.m-top .field {
+  bottom: auto;
+  height: 1180px;
+  -webkit-mask-image:
+    radial-gradient(circle, #000 1.35px, transparent 1.9px), linear-gradient(#000 60%, transparent);
+  mask-image:
+    radial-gradient(circle, #000 1.35px, transparent 1.9px), linear-gradient(#000 60%, transparent);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.m-top .field .heat {
+  top: 560px;
+  width: 1300px;
+  height: 1300px;
+  margin: -650px 0 0 -650px;
+  opacity: 0.95;
+}
+.m-top .field .heat.two {
+  top: 470px;
+  opacity: 0.7;
+}
+:root[data-theme="light"] .m-top .field .heat {
+  opacity: 0.55;
+}
+:root[data-theme="light"] .m-top .field .heat.two {
+  opacity: 0.4;
+}
+.m-top .hush {
+  position: absolute;
+  left: 50%;
+  top: 70px;
+  width: 1120px;
+  height: 680px;
+  margin-left: -560px;
+  background: radial-gradient(
+    closest-side,
+    var(--ir-surface-0) 50%,
+    color-mix(in srgb, var(--ir-surface-0) 72%, transparent) 72%,
+    transparent
+  );
+  pointer-events: none;
+}
+.m-top .fade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 880px;
+  height: 300px;
+  background: linear-gradient(transparent, var(--ir-surface-0));
+  pointer-events: none;
+}
+.m-top .a-hero {
+  padding-top: 64px;
+}
+.m-top .a-hero h1 {
+  max-width: 1080px;
+  font-size: 72px;
+  line-height: 1.02;
+}
+.m-top .a-hero h1 em.fill {
+  background: linear-gradient(
+    90deg,
+    var(--ir-heat-1) 0%,
+    var(--ir-heat-2) 15%,
+    var(--ir-heat-3) 30%,
+    var(--ir-heat-4) 44%,
+    var(--ir-text) 52%,
+    var(--ir-text) 100%
+  );
+  background-size: 225% 100%;
+  background-position: 100% 0;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: fillin 1.9s 0.4s cubic-bezier(0.55, 0, 0.25, 1) forwards;
+}
+.m-top .a-hero p.lede {
+  max-width: 660px;
+}
+@keyframes fillin {
+  to {
+    background-position: 0 0;
+  }
+}
+.yaml {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 420px;
+  gap: 28px;
+  margin-top: 48px;
+  align-items: stretch;
+}
+.code {
+  position: relative;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 16px;
+  background: var(--ir-code);
+  overflow: hidden;
+}
+.code .bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px;
+  border-bottom: 1px solid rgb(255 255 255/0.07);
+  font:
+    500 12px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: #8794a3;
+}
+.code .ok2 {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #3ddc97;
+}
+.code pre {
+  position: relative;
+  margin: 0;
+  padding: 16px 0;
+  font:
+    13px/22px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: #c4ceda;
+}
+.code .ln {
+  display: block;
+  padding: 0 20px;
+}
+.code .k {
+  color: #7cd3f0;
+}
+.code .s {
+  color: #f7c56b;
+}
+.code .c2 {
+  color: #5d6977;
+}
+/* Lighter than the heat pink, for 4.5:1 on a highlighted line. */
+.code .v {
+  color: #ec52a6;
+}
+.hl {
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-left: 2px solid #7af4ff;
+  background: rgb(122 244 255/0.07);
+  opacity: 0;
+  pointer-events: none;
+}
+.tpanel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding: 26px 28px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+}
+.tpanel .lab {
+  color: var(--ir-muted);
+  font:
+    500 11px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+/* Inkwell on the map: the repository, then each path indented, the lines drawn in pixels behind the
+   cards (components/home/TopologySample.astro, TOPOLOGY_ROUTES). */
+.tmap {
+  position: relative;
+  margin-top: 20px;
+}
+.tlines {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.tlines path {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ir-flow-a) 40%, var(--ir-surface-1));
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+.cn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 64px;
+  padding: 0 16px;
+  border: 1px solid var(--ir-border);
+  border-radius: 12px;
+  background: var(--ir-surface-1);
+}
+.cn.branch {
+  left: 48px;
+}
+.cn b {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 600;
+}
+.cn b.mono {
+  font:
+    500 13px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+.cn small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ir-muted);
+  font-size: 12px;
+}
+.cn .sd {
+  margin-left: auto;
+}
+
+/* Each node lights in turn, 2 s apiece over 12 s: its YAML band, its card, its phone tile and block.
+   One set of keyframes, offset by the node's place (--k). */
+.step {
+  animation-duration: 12s;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-delay: calc(var(--k, 0) * 2s);
+}
+.hl.step {
+  animation-name: stepBand;
+}
+.cn.step {
+  animation-name: stepCard;
+}
+.blk.step {
+  animation-name: stepBlock;
+}
+.ym-tile.step .pm {
+  animation: stepTile 12s linear infinite;
+  animation-delay: calc(var(--k, 0) * 2s);
+}
+.ym-tile.step .role {
+  animation: stepText 12s linear infinite;
+  animation-delay: calc(var(--k, 0) * 2s);
+}
+@keyframes stepBand {
+  0%,
+  15.8% {
+    opacity: 1;
+  }
+  16.7%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes stepCard {
+  0%,
+  15.8% {
+    border-color: var(--ir-flow-b);
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--ir-flow-b) 14%, transparent);
+  }
+  16.7%,
+  100% {
+    border-color: var(--ir-border);
+    box-shadow: none;
+  }
+}
+@keyframes stepBlock {
+  0%,
+  15.8% {
+    border-left-color: #7af4ff;
+    background: rgb(122 244 255 / 0.08);
+  }
+  16.7%,
+  100% {
+    border-left-color: transparent;
+    background: transparent;
+  }
+}
+@keyframes stepTile {
+  0%,
+  15.8% {
+    box-shadow:
+      inset 0 0 0 1.5px var(--ir-flow-b),
+      0 0 0 4px color-mix(in srgb, var(--ir-flow-b) 18%, var(--ir-surface-1));
+  }
+  16.7%,
+  100% {
+    box-shadow:
+      inset 0 0 0 1px var(--brand-ring, color-mix(in srgb, var(--brand) 26%, transparent)),
+      0 0 0 4px var(--ir-surface-1);
+  }
+}
+@keyframes stepText {
+  0%,
+  15.8% {
+    color: var(--ir-text);
+  }
+  16.7%,
+  100% {
+    color: var(--ir-muted);
+  }
+}
+.pts {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 56px;
+  border-top: 1px solid var(--ir-border);
+}
+.pts > div {
+  padding: 26px 28px 0 0;
+}
+.pts > div + div {
+  padding-left: 28px;
+  border-left: 1px solid var(--ir-border);
+}
+.pts .v {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+}
+.pts .v small {
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ir-muted);
+  letter-spacing: 0;
+}
+.pts p {
+  margin: 10px 0 0;
+  font-size: 14.5px;
+  line-height: 1.55;
+  color: var(--ir-muted);
+}
+.viz .ar {
+  color: var(--ir-muted);
+  font-size: 13px;
+}
+.viz .chip {
+  padding: 0 8px;
+  gap: 5px;
+}
+.term pre {
+  height: 304px;
+}
+.split h2 {
+  max-width: 460px;
+}
+.m-top .navfade {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 120px;
+  background: linear-gradient(var(--ir-surface-0) 55%, transparent);
+  pointer-events: none;
+}
+.panel {
+  position: relative;
+  border: 1px solid var(--ir-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--ir-sky), transparent 45%), var(--ir-surface-1);
+  box-shadow: 0 40px 80px -40px var(--ir-shadow);
+  overflow: hidden;
+}
+.cols {
+  position: relative;
+  display: grid;
+  grid-template-columns: 262px 262px 262px 1fr;
+  padding: 18px 20px 0;
+  font:
+    500 11px/1 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ir-muted);
+}
+.map {
+  position: relative;
+  width: 1096px;
+  height: 476px;
+  margin: 14px 20px 0;
+}
+.map svg.wires {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+.wb {
+  fill: none;
+  stroke: var(--ir-wire);
+  stroke-width: 1.5;
+}
+.wl {
+  fill: none;
+  stroke: color-mix(in srgb, var(--ir-flow-a) 38%, transparent);
+  stroke-width: 1.25;
+}
+.cm {
+  fill: none;
+  stroke: var(--ir-flow-b);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-dasharray: 12 200;
+  stroke-dashoffset: 16;
+  filter: drop-shadow(0 0 4px var(--ir-glow));
+  animation: comet 3.6s linear infinite;
+}
+.wf {
+  fill: none;
+  stroke: var(--ir-bad);
+  stroke-width: 2.8;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ir-bad) 60%, transparent));
+  animation: failOn 16s linear infinite;
+}
+/* A line in progress carries the app's quicker wave (src/web/topology/beam.ts): the same travel, on a
+   1.8-second cycle, each wire 0.6 seconds after the last. Longhands, so the minifier keeps the name
+   set here with the timing from .cm. */
+.cm.run {
+  animation-name: cometRun;
+  animation-duration: 1.8s;
+}
+@keyframes cometRun {
+  0% {
+    stroke-dashoffset: 16;
+  }
+  66.67%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+/* A run in progress, as the app draws it (canvas.css .tn-infra[data-run="running"]): a link-tinted
+   border and wash, a slow glow, and the status line in the link colour. */
+.node.run {
+  border-color: color-mix(in srgb, var(--ir-link) 42%, var(--ir-border));
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--ir-link) 6%, var(--ir-surface-1)),
+    var(--ir-surface-1) 60%
+  );
+  animation: nodeRun 2.6s ease-in-out infinite;
+}
+.node.run .m,
+.node.run .m b {
+  color: var(--ir-link);
+}
+.node .m .spin {
+  flex: none;
+  width: 9px;
+  height: 9px;
+  border-color: color-mix(in srgb, var(--ir-link) 30%, transparent);
+  border-top-color: var(--ir-link);
+}
+@keyframes nodeRun {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ir-link) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 16px -4px color-mix(in srgb, var(--ir-link) 45%, transparent);
+  }
+}
+.node {
+  position: absolute;
+  width: 206px;
+  height: 78px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 10px 12px;
+  border: 1px solid var(--ir-border);
+  border-radius: 12px;
+  background: color-mix(in srgb, var(--ir-surface-1) 92%, transparent);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 4%, transparent);
+}
+.node .hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.node .k {
+  font:
+    500 9.5px/1.2 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ir-muted);
+}
+.node .n {
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.25;
+}
+.node .m {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 7px;
+  border-top: 1px solid var(--ir-border);
+  font-size: 11.5px;
+  color: var(--ir-muted);
+  white-space: nowrap;
+}
+.node .m b {
+  font:
+    500 11px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  color: var(--ir-text-2);
+}
+.ep {
+  position: absolute;
+  width: 310px;
+  height: 104px;
+  padding: 12px 14px;
+  border: 1px solid color-mix(in srgb, var(--ir-ok) 28%, var(--ir-border));
+  border-radius: 14px;
+  background: var(--ir-surface-1);
+}
+.ep .hd {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ep .k {
+  font:
+    500 9.5px/1.2 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ir-muted);
+}
+.ep .u {
+  display: block;
+  margin-top: 2px;
+  font:
+    500 13px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+.ep .st {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ir-ok-text);
+  font-weight: 500;
+}
+.ep .mx {
+  display: flex;
+  gap: 16px;
+  white-space: nowrap;
+  margin: 8px 0 8px;
+  font-size: 11.5px;
+  color: var(--ir-muted);
+}
+.ep .mx b {
+  color: var(--ir-text);
+  font:
+    500 12px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+.bars {
+  height: 14px;
+  border-radius: 2px;
+  background: repeating-linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--ir-ok) 75%, transparent) 0 5px,
+    transparent 5px 8px
+  );
+}
+.ep .fail {
+  position: absolute;
+  inset: -1px;
+  padding: 12px 14px;
+  border: 1px solid var(--ir-bad);
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--ir-bad) 9%, var(--ir-surface-1));
+  opacity: 0;
+  animation: failOn 16s linear infinite;
+  box-shadow: 0 0 0 0 color-mix(in srgb, var(--ir-bad) 40%, transparent);
+}
+.ep .fail .st {
+  color: var(--ir-bad-text);
+}
+.ep .fail .bars {
+  background:
+    linear-gradient(90deg, transparent 72%, var(--ir-surface-1) 72%),
+    repeating-linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--ir-ok) 75%, transparent) 0 5px,
+      transparent 5px 8px
+    );
+  position: relative;
+}
+.ep .fail .bars::after {
+  content: "";
+  position: absolute;
+  left: 72%;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  background: repeating-linear-gradient(90deg, var(--ir-bad) 0 5px, transparent 5px 8px);
+}
+.ring-x {
+  opacity: 0;
+  animation: failOn 16s linear infinite;
+}
+.toasts {
+  position: relative;
+  width: 420px;
+  height: 32px;
+  margin-left: 8px;
+}
+.toast {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 1px solid var(--ir-border);
+  background: var(--ir-surface-2);
+  font-size: 12.5px;
+  white-space: nowrap;
+  color: var(--ir-text-2);
+  box-shadow: 0 12px 30px -12px var(--ir-shadow);
+  opacity: 0;
+}
+.toast b {
+  color: var(--ir-text);
+  font-weight: 600;
+}
+.toast.t1 {
+  border-color: color-mix(in srgb, var(--ir-bad) 45%, var(--ir-border));
+  animation: toast1 16s ease infinite;
+}
+.toast.t2 {
+  border-color: color-mix(in srgb, var(--ir-ok) 45%, var(--ir-border));
+  animation: toast2 16s ease infinite;
+}
+.mapbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 22px;
+  margin-top: 6px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--ir-border);
+  font-size: 12.5px;
+  color: var(--ir-muted);
+}
+.mapbar .lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.ring {
+  width: 18px;
+  height: 18px;
+  transform: rotate(-90deg);
+}
+.ring circle {
+  fill: none;
+  stroke-width: 2;
+}
+.ring .tr {
+  stroke: var(--ir-border);
+}
+.ring .ar {
+  stroke: var(--ir-flow-b);
+  stroke-dasharray: 44;
+  animation: ringc 60s linear infinite;
+}
+@property --sec {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 42;
+}
+.count {
+  counter-reset: sec var(--sec);
+  animation: count 60s linear infinite;
+}
+.count::after {
+  content: counter(sec);
+}
+/* A check travelling along a wire. It starts and stops just past the wire's ends: a dash of no
+   length exactly at an end would still draw its round cap as a dot. */
+@keyframes comet {
+  0% {
+    stroke-dashoffset: 16;
+  }
+  33.33%,
+  100% {
+    stroke-dashoffset: -104;
+  }
+}
+/* The failing wire's check, hidden while the wire is red: failOn's opposite. */
+.cm-down {
+  animation: failOff 16s linear infinite;
+}
+@keyframes failOff {
+  0%,
+  38% {
+    opacity: 1;
+  }
+  41%,
+  74% {
+    opacity: 0;
+  }
+  77%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes failOn {
+  0%,
+  38% {
+    opacity: 0;
+  }
+  41%,
+  74% {
+    opacity: 1;
+  }
+  77%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes toast1 {
+  0%,
+  40% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  43%,
+  71% {
+    opacity: 1;
+    transform: none;
+  }
+  74%,
+  100% {
+    opacity: 0;
+    transform: none;
+  }
+}
+@keyframes toast2 {
+  0%,
+  77% {
+    opacity: 0;
+    transform: translateY(-6px);
+  }
+  80%,
+  95% {
+    opacity: 1;
+    transform: none;
+  }
+  98%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes ringc {
+  from {
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dashoffset: 44;
+  }
+}
+@keyframes count {
+  from {
+    --sec: 60;
+  }
+  to {
+    --sec: 0;
+  }
+}
+
+/* --- Added for the built page ------------------------------------------------------------------ */
+
+.home a {
+  text-decoration: none;
+}
+
+.text-link {
+  color: var(--ir-link);
+}
+
+/* A section's way on to its detail on How it works. */
+.more {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 28px;
+  color: var(--ir-link);
+  font-size: 15px;
+  font-weight: 500;
+  text-decoration: none;
+}
+.more svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+.more:hover svg {
+  transform: translateX(3px);
+}
+.sec .more {
+  display: flex;
+  width: fit-content;
+}
+
+/* When something breaks, in short: a heat dot by each point. */
+.hear {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin: 30px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.hear li {
+  position: relative;
+  padding-left: 24px;
+}
+.hear li::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 7px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--ir-heat-2);
+  box-shadow: 0 0 10px var(--ir-heat-2);
+}
+.hear strong {
+  display: block;
+  font-size: 16px;
+  font-weight: 600;
+}
+.hear span {
+  display: block;
+  margin-top: 4px;
+  color: var(--ir-muted);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+
+/* A platform's mark on its tile (components/PlatformMark.astro), as the dashboard draws it. */
+.pm {
+  display: grid;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  place-items: center;
+  border-radius: 7px;
+  background: var(--brand-tile, color-mix(in srgb, var(--brand) 12%, var(--ir-surface-1)));
+  box-shadow: inset 0 0 0 1px var(--brand-ring, color-mix(in srgb, var(--brand) 26%, transparent));
+}
+
+.pm svg {
+  width: 15px;
+  height: 15px;
+  fill: var(--brand);
+}
+
+.pm .pm-line {
+  fill: none;
+  stroke: var(--ir-text-2);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.pm-sm {
+  width: 18px;
+  height: 18px;
+  border-radius: 5px;
+}
+
+.pm-lg {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.pm-lg svg {
+  width: 13px;
+  height: 13px;
+}
+
+.sd.bad {
+  background: var(--ir-bad);
+  box-shadow: none;
+}
+
+.sd.warn {
+  background: var(--ir-warn);
+  box-shadow: none;
+}
+
+.sd.deploying {
+  background: var(--ir-flow-b);
+}
+
+.warn-icon {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+}
+
+.lock {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.ring-x circle {
+  fill: var(--ir-surface-1);
+  stroke: var(--ir-bad);
+  stroke-width: 1.5;
+}
+
+.ring-x path {
+  stroke: var(--ir-bad);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.node.listing {
+  width: 310px;
+}
+
+.node .n.mono {
+  font-size: 12.5px;
+}
+
+.mapbar .next {
+  color: var(--ir-text-2);
+}
+
+.mapbar .legend {
+  display: flex;
+  gap: 22px;
+  margin-left: auto;
+}
+
+/* The home page's header sits over the hero's dot field (layouts/Site.astro, overlay). */
+.m-top {
+  padding-top: 68px;
+}
+
+/* What infrared reads, in two rows; what's coming is set apart and dimmed. */
+
+.install.split {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+}
+
+.install h2 {
+  font-size: 40px;
+}
+
+.install .sub {
+  font-size: 16px;
+}
+
+.frame img,
+.band .shot img {
+  width: 100%;
+  height: auto;
+}
+
+/* The map is drawn at 1136 px: narrower screens shrink it, and below 860 px, where its labels would be
+   too small to read, Inkwell's line takes over (.mapp). */
+@media (max-width: 1199px) {
+  .hero-map .panel {
+    zoom: 0.84;
+  }
+}
+
+@media (max-width: 1023px) {
+  .hero-map .panel {
+    zoom: 0.7;
+  }
+
+  .grid3 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .yaml,
+  .split,
+  .install.split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .split {
+    gap: 40px;
+  }
+
+  .split h2 {
+    max-width: none;
+  }
+}
+
+@media (max-width: 859px) {
+  .hero-map .panel {
+    display: none;
+  }
+}
+
+@media (max-width: 759px) {
+  .wrap,
+  .a-mapwrap {
+    padding: 0 20px;
+  }
+
+  .a-hero {
+    padding: 48px 20px 36px;
+  }
+
+  .m-top .a-hero h1 {
+    font-size: 44px;
+  }
+
+  .a-hero p.lede {
+    font-size: 17px;
+  }
+
+  .a-ctas,
+  .a-meta {
+    flex-wrap: wrap;
+  }
+
+  .a-meta {
+    gap: 8px 18px;
+  }
+
+  .sec {
+    padding-top: 80px;
+  }
+
+  .sec h2,
+  .install h2 {
+    font-size: 34px;
+  }
+
+  .band h2 {
+    font-size: 40px;
+  }
+
+  .grid3,
+  .pts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pts > div + div {
+    margin-top: 26px;
+    padding-left: 0;
+    border-top: 1px solid var(--ir-border);
+    border-left: 0;
+  }
+
+  .code pre,
+  .term pre {
+    overflow-x: auto;
+  }
+
+  .steps li {
+    grid-template-columns: 48px 1fr;
+  }
+
+  .band {
+    margin-top: 88px;
+    padding: 64px 20px 0;
+  }
+
+  .band .shot {
+    width: 100%;
+    height: 220px;
+  }
+}
+
+@media (min-width: 760px) and (max-width: 1199px) {
+  .m-top .a-hero h1 {
+    font-size: clamp(48px, 6.2vw, 72px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home *,
+  .home *::before,
+  .home *::after {
+    animation: none !important;
+  }
+
+  .m-top .a-hero h1 em.fill {
+    background-position: 0 0;
+  }
+}
+
+.steps ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chain-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: auto;
+  padding-top: 18px;
+  border-top: 1px solid var(--ir-border);
+  font-size: 13px;
+  color: var(--ir-muted);
+}
+
+.band-cta {
+  position: relative;
+  margin-top: 28px;
+}
+
+.band-cta .pulse {
+  background: var(--ir-heat-2);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ir-heat-2) 60%, transparent);
+}
+
+.band-cta .pulse::after {
+  border-color: var(--ir-heat-2);
+}
+
+.install .actions {
+  margin-top: 30px;
+}
+
+/* What infrared reads, under the cards: two labelled rows of chips on one grid, so their columns line
+   up. Platforms in progress sit in the same grid, dashed and dimmed. */
+.src-panel {
+  display: grid;
+  margin-top: 16px;
+  gap: 22px;
+  padding: 24px 26px;
+  border: 1px solid var(--ir-border);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--ir-surface-1) 70%, transparent);
+}
+
+.src-row {
+  display: grid;
+  grid-template-columns: 150px minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+
+.src-row + .src-row {
+  padding-top: 22px;
+  border-top: 1px solid var(--ir-border);
+}
+
+.src-label {
+  margin: 0;
+  padding-top: 9px;
+  color: var(--ir-muted);
+  font:
+    500 11px/1.4 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.src-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.src {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px 0 6px;
+  border: 1px solid var(--ir-border);
+  border-radius: 999px;
+  background: var(--ir-surface-1);
+  color: var(--ir-text-2);
+  font-size: 13.5px;
+  white-space: nowrap;
+}
+
+.src .pm {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+}
+
+.src-link {
+  padding: 0;
+  border-style: dashed;
+  background: transparent;
+}
+
+.src-link a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 100%;
+  padding: 0 14px;
+  color: var(--ir-link);
+  font-weight: 500;
+}
+
+.src-link svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.src-link a:hover svg {
+  transform: translateX(3px);
+}
+
+/* One label for the platforms in progress, then their pills, dashed and dimmed. */
+.src-soon-row {
+  grid-column: 2;
+  margin-top: -6px;
+}
+
+.soon-label {
+  display: inline-flex;
+  align-items: center;
+  height: 38px;
+  margin-right: 6px;
+  color: var(--ir-muted);
+  font:
+    500 10.5px/1 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.src-soon {
+  border-style: dashed;
+  background: transparent;
+  color: var(--ir-muted);
+}
+
+.src-soon .pm {
+  opacity: 0.55;
+  filter: saturate(0.6);
+}
+
+@media (max-width: 1023px) {
+  .src-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .src-label {
+    padding-top: 0;
+  }
+
+  .src-soon-row {
+    grid-column: 1;
+    margin-top: 0;
+  }
+}
+
+/* On phones "Coming soon" starts its own line. */
+@media (max-width: 639px) {
+  .src-panel {
+    padding: 18px 16px;
+  }
+
+  .src-grid {
+    gap: 7px;
+  }
+
+  .src {
+    height: 34px;
+    padding-right: 12px;
+    font-size: 12.5px;
+  }
+
+  .src .pm {
+    width: 22px;
+    height: 22px;
+  }
+
+  .soon-label {
+    flex-basis: 100%;
+    height: auto;
+    margin: 8px 0 1px;
+    padding: 0;
+    border: 0;
+  }
+}
+
+/* Phones: a smaller terminal so each line fits. */
+@media (max-width: 639px) {
+  .term pre {
+    padding: 18px 16px;
+    font-size: 12px;
+  }
+}
+
+/* Phones and narrow tablets: the map's nodes as a strip above block-style YAML, in one card, so the
+   highlight that links them stays on screen. */
+.yaml-m {
+  display: none;
+  margin-top: 36px;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 16px;
+  background: var(--ir-code);
+  overflow: hidden;
+}
+
+.yaml-m .code {
+  border: 0;
+  border-radius: 0;
+}
+
+/* Inkwell's two paths in two rows: the deploy along the top, the release below, its elbow down from
+   the repository. Rows are a fixed 60 px so the elbow can be drawn to them. */
+.ym-map {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-auto-rows: 60px;
+  gap: 12px 8px;
+  padding: 14px;
+  background: var(--ir-surface-1);
+  border-bottom: 1px solid var(--ir-border);
+}
+
+.ym-tile {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 7px;
+  padding: 0 2px 2px;
+  border: 1px solid transparent;
+  border-radius: 12px;
+  color: var(--ir-muted);
+  font:
+    500 9.5px/1.2 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-align: center;
+}
+
+.ym-tile .role {
+  position: relative;
+  white-space: nowrap;
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: var(--ir-surface-1);
+}
+
+.ym-tile .pm {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  margin-top: 0;
+  box-shadow:
+    inset 0 0 0 1px var(--brand-ring, color-mix(in srgb, var(--brand) 26%, transparent)),
+    0 0 0 4px var(--ir-surface-1);
+}
+
+.ym-tile:nth-child(3) {
+  grid-area: 1 / 2;
+}
+
+.ym-tile:nth-child(4) {
+  grid-area: 1 / 3;
+}
+
+.ym-tile:nth-child(5) {
+  grid-area: 1 / 4;
+}
+
+.ym-tile:nth-child(6) {
+  grid-area: 2 / 2;
+}
+
+.ym-tile:nth-child(7) {
+  grid-area: 2 / 3;
+}
+
+/* The lines: along the top row, and the elbow from the repository down and along the second. */
+.ym-map::before,
+.ym-elbow {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+}
+
+/* Column centres: 14 px padding, four columns with 8 px gaps between. */
+.ym-map::before {
+  left: calc(14px + (100% - 52px) / 8);
+  right: calc(14px + (100% - 52px) / 8);
+  top: 33px;
+  height: 2px;
+  background: var(--ym-line);
+}
+
+.ym-elbow {
+  box-sizing: border-box;
+  left: calc(14px + (100% - 52px) / 8 - 1px);
+  width: calc((100% - 52px) / 2 + 17px);
+  top: 34px;
+  height: 73px;
+  border-left: 2px solid var(--ym-line);
+  border-bottom: 2px solid var(--ym-line);
+  border-bottom-left-radius: 10px;
+}
+
+.ym-map {
+  --ym-line: color-mix(in srgb, var(--ir-flow-a) 40%, var(--ir-surface-1));
+}
+
+.blk {
+  display: block;
+  border-left: 2px solid transparent;
+}
+
+.yaml-m .bar span:last-child {
+  margin-left: auto;
+}
+
+.yaml-m .cmt {
+  color: #6b7a8c;
+}
+
+.yaml-m pre {
+  overflow-x: auto;
+  font-size: 12px;
+  line-height: 20px;
+}
+
+@media (max-width: 359px) {
+  .yaml-m pre {
+    font-size: 11px;
+  }
+
+  .ym-tile {
+    letter-spacing: 0.02em;
+  }
+}
+
+.yaml-m .ln {
+  padding: 0 16px;
+}
+
+@media (max-width: 1023px) {
+  .yaml {
+    display: none;
+  }
+
+  .yaml-m {
+    display: block;
+  }
+}
+
+/* Below 860 px: Inkwell's main line from the map, top to bottom, drawn with the desktop's own cards,
+   wires and status bar. */
+.mapp {
+  display: none;
+  position: relative;
+  border: 1px solid var(--ir-border);
+  border-radius: 20px;
+  background: linear-gradient(180deg, var(--ir-sky), transparent 45%), var(--ir-surface-1);
+  box-shadow: 0 40px 80px -40px var(--ir-shadow);
+  overflow: hidden;
+  text-align: left;
+}
+
+.mapp .chain {
+  position: relative;
+  display: grid;
+  padding: 14px;
+  /* Opaque, so the trunk and its elbows meet without a darker join. */
+  --mw-line: color-mix(in srgb, var(--ir-flow-a) 40%, var(--ir-surface-1));
+}
+
+.mapp .ep .mx {
+  gap: 12px;
+  overflow: hidden;
+}
+
+/* The desktop's cards at its fixed heights, full width, and solid, since the lines run behind them. */
+.mapp .node,
+.mapp .ep {
+  position: relative;
+  width: auto;
+  background: var(--ir-surface-1);
+}
+
+/* A fork, as the app draws one on phones: a trunk down the left under the repository's mark, and an
+   elbow into each path, its cards indented (HeroMap.astro draws the lines to these sizes). */
+.mapp .fork {
+  display: grid;
+}
+
+.mapp .br {
+  display: grid;
+  row-gap: 26px;
+  padding: 12px 0 0 40px;
+}
+
+/* The lines, in pixels from the chain's corner. A check runs each route at one speed in pixels, so the
+   two run together down the trunk and part at the elbows; each starts and ends under a card. */
+.mlines {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  width: 1px;
+  height: 1px;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.mlines .ml,
+.mlines .mc,
+.mlines .mf {
+  fill: none;
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.mlines .ml {
+  stroke: var(--mw-line);
+}
+
+.mlines .mc {
+  stroke: var(--ir-flow-b);
+  stroke-width: 2.4;
+  stroke-dasharray: 16 2400;
+  stroke-dashoffset: 16;
+  filter: drop-shadow(0 0 4px var(--ir-glow));
+  animation: mlCheck 4.8s linear infinite;
+}
+
+/* A line in progress: the same travel, quicker, as on the desktop map. A longhand, so the minifier
+   keeps the name set above. */
+.mlines .mc.run {
+  animation-duration: 2.4s;
+}
+
+/* The phone's cards set their own background; a running one keeps its tint. */
+.mapp .node.run {
+  background: linear-gradient(
+    160deg,
+    color-mix(in srgb, var(--ir-link) 6%, var(--ir-surface-1)),
+    var(--ir-surface-1) 60%
+  );
+}
+
+.mlines .mf {
+  stroke: var(--ir-bad);
+  stroke-width: 2.8;
+  opacity: 0;
+  filter: drop-shadow(0 0 5px color-mix(in srgb, var(--ir-bad) 60%, transparent));
+  animation: failOn 16s linear infinite;
+}
+
+.mlines .mx {
+  opacity: 0;
+  animation: failOn 16s linear infinite;
+}
+
+/* The mask's hole over the red gap, there only while it's red. */
+.mlines .mhole {
+  opacity: 0;
+  animation: failOn 16s linear infinite;
+}
+
+.mlines .mx circle {
+  fill: var(--ir-surface-1);
+  stroke: var(--ir-bad);
+  stroke-width: 1.5;
+}
+
+.mlines .mx path {
+  fill: none;
+  stroke: var(--ir-bad);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+/* About 155 px a second: slow enough to see in the gaps between cards, past the longer route's end
+   (some 575 px) by 82 %, then a pause before the next check. */
+@keyframes mlCheck {
+  0% {
+    stroke-dashoffset: 16;
+  }
+  82%,
+  100% {
+    stroke-dashoffset: -600;
+  }
+}
+
+/* The status bar: the toasts cover the countdown while they show, and the key takes a line of its own. */
+.mapp .mapbar {
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-top: 0;
+  padding: 12px 16px;
+}
+
+.mapp .toasts {
+  position: absolute;
+  z-index: 1;
+  left: 10px;
+  right: 10px;
+  top: 5px;
+  width: auto;
+  margin: 0;
+}
+
+.mapp .legend {
+  flex-basis: 100%;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin-left: 0;
+  font-size: 11.5px;
+}
+
+/* The self-hosted section: the two Workers in the account box, each with who reaches it, the snapshot
+   between them, and one line down to what infrared talks to. A grid that reflows on phones. */
+.acc {
+  margin-top: 56px;
+  --acc-pad: 24px;
+}
+
+.acc-box {
+  padding: 18px var(--acc-pad) var(--acc-pad);
+  border: 1.5px dashed var(--ir-border-strong);
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, var(--ir-sky), transparent 60%),
+    color-mix(in srgb, var(--ir-surface-1) 55%, transparent);
+}
+
+.acc-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ir-text-2);
+  font-size: 13.5px;
+  font-weight: 600;
+}
+
+.acc-workers,
+.acc-down {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+}
+
+.acc-workers {
+  align-items: center;
+  margin-top: 16px;
+}
+
+.acc-wk {
+  align-self: stretch;
+  padding: 16px 18px;
+  border: 1px solid var(--ir-border-strong);
+  border-radius: 14px;
+  background: var(--ir-surface-1);
+  box-shadow: 0 24px 50px -30px var(--ir-shadow);
+}
+
+.acc-who {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ir-border);
+  color: var(--ir-text-2);
+  font-size: 12.5px;
+}
+
+.acc-who .pm {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.acc-lock {
+  color: var(--ir-flow-text);
+  font-weight: 500;
+}
+
+.acc-lock .lock {
+  width: 15px;
+  height: 15px;
+  animation: lockGlow 3.6s ease-in-out infinite;
+}
+
+.wh {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.wh b {
+  display: block;
+  font:
+    600 14.5px "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+}
+
+.wh small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ir-muted);
+  font-size: 12px;
+}
+
+.acc-wk .chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.acc-note {
+  margin: 14px 0 0;
+  color: var(--ir-muted);
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+/* The wires: grey, with a blue check travelling along, clipped at both ends. */
+.acc-line {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ir-flow-a) 45%, var(--ir-wire));
+}
+
+.acc-line i {
+  position: absolute;
+  display: block;
+  border-radius: 2px;
+  background: var(--ir-flow-b);
+  box-shadow: 0 0 6px var(--ir-glow);
+}
+
+.acc-snap {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 0 14px;
+  color: var(--ir-muted);
+  font-size: 11.5px;
+}
+
+.acc-track {
+  position: relative;
+  display: block;
+  width: 100%;
+}
+
+.acc-snap .acc-line {
+  width: 100%;
+  height: 1.5px;
+}
+
+/* The snapshot's line and arrowhead, one SVG in a solid colour faded as a whole, so where the
+   arrowhead meets the line it isn't drawn twice and doesn't darken. The dot travels on the line above. */
+.acc-wire {
+  position: absolute;
+  left: 0;
+  top: -6px;
+  width: 100%;
+  height: calc(100% + 12px);
+  overflow: visible;
+  opacity: var(--ir-wire-flow-alpha);
+  fill: none;
+  stroke: var(--ir-wire-flow);
+  stroke-width: 1.5;
+  stroke-linejoin: round;
+}
+
+.acc-wire path {
+  stroke-linecap: round;
+}
+
+.acc-upward {
+  display: none;
+}
+
+.acc-snap .acc-line {
+  background: transparent;
+}
+
+/* The snapshot is the private Worker publishing, not checking, so it travels in its own colour: violet,
+   which the map's key doesn't use, so it can't be read as a state. */
+.acc-snap .acc-line i {
+  top: -0.5px;
+  left: -12px;
+  width: 12px;
+  height: 2.5px;
+  background: var(--ir-publish);
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ir-publish) 60%, transparent);
+  animation: accRight 3.6s linear infinite;
+}
+
+.acc-down {
+  padding: 0 calc(var(--acc-pad) + 1.5px);
+}
+
+.acc-down .acc-line {
+  justify-self: center;
+  width: 1.5px;
+  height: 40px;
+}
+
+.acc-down .acc-line i {
+  left: -0.5px;
+  top: -12px;
+  width: 2.5px;
+  height: 12px;
+  animation: accDown 3.6s linear 1.4s infinite;
+}
+
+.acc-out {
+  padding: 16px 18px 18px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+}
+
+.acc-out-h {
+  color: var(--ir-muted);
+  font:
+    500 10.5px/1.3 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.acc-out ul {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.acc-out li {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border: 1px solid var(--ir-border);
+  border-radius: 12px;
+}
+
+.acc-out li b {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.acc-out li small {
+  display: block;
+  margin-top: 2px;
+  color: var(--ir-muted);
+  font-size: 11.5px;
+}
+
+/* Each lights in turn as the check arrives down the line. */
+.acc-out li .sd {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  animation: accPing 3.6s ease-out infinite;
+  animation-delay: calc(2s + var(--i) * 0.22s);
+}
+
+@keyframes accRight {
+  0% {
+    left: -12px;
+  }
+  40%,
+  100% {
+    left: 100%;
+  }
+}
+
+@keyframes accDown {
+  0% {
+    top: -12px;
+  }
+  33.33%,
+  100% {
+    top: 100%;
+  }
+}
+
+@keyframes accUp {
+  0% {
+    top: 100%;
+  }
+  40%,
+  100% {
+    top: -12px;
+  }
+}
+
+@keyframes accPing {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--ir-flow-b) 70%, transparent);
+  }
+  30%,
+  100% {
+    box-shadow: 0 0 0 7px transparent;
+  }
+}
+
+@keyframes lockGlow {
+  0%,
+  100% {
+    filter: none;
+  }
+  50% {
+    filter: drop-shadow(0 0 4px var(--ir-glow));
+  }
+}
+
+@media (max-width: 1023px) {
+  .acc-out ul {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Phones: one column. The public Worker comes first, fed by the snapshot from the private one below it,
+   which has the line down to what it talks to. The wires run under the Workers' marks. */
+@media (max-width: 759px) {
+  .acc {
+    margin-top: 40px;
+    --acc-pad: 14px;
+  }
+
+  .acc-workers,
+  .acc-down {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .acc-wk {
+    padding: 14px;
+  }
+
+  .acc-public {
+    order: 1;
+  }
+
+  .acc-snap {
+    order: 2;
+    grid-auto-flow: column;
+    justify-content: start;
+    justify-items: start;
+    align-items: center;
+    gap: 12px;
+    height: 48px;
+    padding: 0 0 0 28px;
+  }
+
+  .acc-private {
+    order: 3;
+  }
+
+  .acc-track {
+    width: 1.5px;
+    height: 100%;
+  }
+
+  /* The dot's lane starts at the arrowhead's tip, 3 px below the box (.acc-upward). */
+  .acc-snap .acc-line {
+    width: 1.5px;
+    height: calc(100% - 3px);
+    margin-top: 3px;
+  }
+
+  .acc-wire {
+    left: -6px;
+    top: 0;
+    width: calc(100% + 12px);
+    height: 100%;
+  }
+
+  .acc-across {
+    display: none;
+  }
+
+  .acc-upward {
+    display: inline;
+  }
+
+  .acc-snap .acc-line i {
+    top: 100%;
+    left: -0.5px;
+    width: 2.5px;
+    height: 12px;
+    animation-name: accUp;
+  }
+
+  .acc-down {
+    padding: 0 0 0 calc(var(--acc-pad) + 1.5px + 28px);
+  }
+
+  .acc-down .acc-line {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 559px) {
+  .acc-out ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Below 860 px Inkwell's line replaces the map. This comes last so it outranks .mapp's display: none. */
+@media (max-width: 859px) {
+  .mapp {
+    display: block;
+  }
+}
+
+/* Narrow phones: the hero's pill stays on one line. */
+@media (max-width: 419px) {
+  .eyebrow {
+    padding: 0 12px;
+    font-size: 11.5px;
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 339px) {
+  .eyebrow {
+    font-size: 10.5px;
+  }
+}

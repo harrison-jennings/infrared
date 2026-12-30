@@ -1,0 +1,383 @@
+/* The site's own pages (layouts/Site.astro): base, header, phone menu and footer. Buttons and the
+   header's links are in controls.css, which the docs share. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--ir-surface-0);
+  color: var(--ir-text);
+  font-family: "Geist Variable", system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--ir-link);
+}
+
+.wrap {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 32px;
+}
+
+.skip-link {
+  position: absolute;
+  left: 16px;
+  top: -48px;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--ir-text);
+  color: var(--ir-surface-0);
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+.site-header {
+  position: relative;
+  z-index: 3;
+}
+
+/* On the home page the header sits over the hero's dot field. */
+.site-header-over {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+}
+
+.site-nav {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 68px;
+}
+
+.site-nav .ir-nav {
+  margin: 0 auto 0 28px;
+}
+
+.site-controls {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-right: 4px;
+}
+
+/* The phone menu's button and sheet show only on phones. */
+.site-header .menu-toggle,
+.menu-close,
+.menu-toggle[aria-expanded="true"] .menu-open {
+  display: none;
+}
+
+.menu-toggle[aria-expanded="true"] .menu-close {
+  display: block;
+}
+
+.site-menu {
+  position: absolute;
+  top: 64px;
+  right: 0;
+  left: 0;
+  padding: 10px 12px 18px;
+  border-bottom: 1px solid var(--ir-border-strong);
+  background: var(--ir-surface-1);
+  box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.45);
+}
+
+.site-menu[hidden] {
+  display: none;
+}
+
+.menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 52px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--ir-text);
+  font-size: 1.0625rem;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.menu-link:hover {
+  background: var(--ir-surface-2);
+}
+
+.menu-link svg {
+  width: 14px;
+  height: 14px;
+  color: var(--ir-muted);
+}
+
+.menu-link[aria-current="page"] {
+  background: var(--ir-surface-2);
+}
+
+.menu-link[aria-current="page"]::before {
+  width: 6px;
+  height: 6px;
+  margin-right: 10px;
+  border-radius: 50%;
+  background: var(--ir-heat-2);
+  box-shadow: 0 0 8px var(--ir-heat-2);
+  content: "";
+}
+
+.menu-link[aria-current="page"] span {
+  margin-right: auto;
+}
+
+.site-menu .menu-demo {
+  display: flex;
+  width: calc(100% - 8px);
+  margin: 12px 4px 6px;
+}
+
+.menu-foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 4px 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--ir-border);
+}
+
+.menu-github {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-right: auto;
+  padding: 0 12px;
+  color: var(--ir-muted);
+  font-size: 0.906rem;
+  text-decoration: none;
+}
+
+.menu-foot .iconbtn {
+  width: 44px;
+  height: 44px;
+}
+
+/* An image drawn once per theme: only the current theme's shows. */
+.theme-dark-only {
+  display: block;
+}
+
+.theme-light-only,
+:root[data-theme="light"] .theme-dark-only {
+  display: none;
+}
+
+:root[data-theme="light"] .theme-light-only {
+  display: block;
+}
+
+.site-footer {
+  border-top: 1px solid var(--ir-border);
+  padding: 56px 0 40px;
+  color: var(--ir-muted);
+  font-size: 0.875rem;
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, minmax(0, 1fr));
+  gap: 32px;
+}
+
+.footer-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.footer-brand p {
+  max-width: 280px;
+  margin: 0;
+  line-height: 1.6;
+}
+
+.site-footer h2 {
+  margin: 0 0 14px;
+  color: var(--ir-text);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.site-footer a {
+  display: block;
+  padding: 5px 0;
+  color: var(--ir-muted);
+  text-decoration: none;
+}
+
+.site-footer a:hover {
+  color: var(--ir-text);
+}
+
+.site-footer .ir-brand {
+  display: inline-flex;
+  padding: 0;
+  color: var(--ir-text);
+}
+
+.footer-base {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  margin-top: 44px;
+  font-size: 0.8125rem;
+}
+
+.footer-base a {
+  padding: 0;
+}
+
+.footer-base .mono {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+}
+
+@media (max-width: 759px) {
+  /* Phones: the brand, Install and the menu; the links, the demo and the controls are in the menu. */
+  .site-nav {
+    height: 64px;
+    gap: 10px;
+  }
+
+  .site-nav .ir-nav,
+  .site-controls {
+    display: none;
+  }
+
+  .site-nav .ir-brand {
+    margin-right: auto;
+  }
+
+  .site-header .menu-toggle {
+    display: grid;
+    width: 44px;
+    height: 44px;
+    border-color: var(--ir-border-strong);
+    color: var(--ir-text);
+  }
+
+  .site-nav .button-primary {
+    height: 40px;
+    padding: 0 14px;
+  }
+
+  /* Phones: no room for the tagline beside the nav; the footer still has it. */
+  .site-nav .ir-tagline {
+    display: none;
+  }
+
+  .footer-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-brand {
+    grid-column: 1 / -1;
+  }
+
+  .footer-base {
+    flex-direction: column;
+  }
+}
+
+.page {
+  padding-top: 64px;
+  padding-bottom: 96px;
+}
+
+.page h1 {
+  margin: 0;
+  font-size: clamp(2.25rem, 5vw, 3.5rem);
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1.05;
+}
+
+.page .lede {
+  max-width: 640px;
+  margin: 18px 0 0;
+  color: var(--ir-text-2);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 32px;
+}
+
+.prose {
+  max-width: 760px;
+  margin-top: 48px;
+  color: var(--ir-text-2);
+  line-height: 1.65;
+}
+
+.prose h2 {
+  margin: 48px 0 12px;
+  color: var(--ir-text);
+  font-size: 1.5rem;
+  letter-spacing: -0.02em;
+}
+
+.prose h3 {
+  margin: 28px 0 8px;
+  color: var(--ir-text);
+}
+
+.prose code {
+  font-family: "Geist Mono Variable", ui-monospace, monospace;
+  font-size: 0.9em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
+
+/* Text for screen readers only, such as a table's caption or what a dash means. */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* The builder's place while it loads: as tall as the builder, so nothing on screen moves when it
+   arrives (builder/builder.css, .builder). */
+.builder-fallback {
+  min-height: calc(100dvh - 68px);
+}

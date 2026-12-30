@@ -1,0 +1,12 @@
+{
+  "extends": "astro/tsconfigs/strict",
+  // As strict about indexing as the rest of the repository (../tsconfig.json), and React's JSX for the
+  // topology builder.
+  "compilerOptions": {
+    "noUncheckedIndexedAccess": true,
+    "jsx": "react-jsx",
+    "jsxImportSource": "react"
+  },
+  "include": [".astro/types.d.ts", "**/*"],
+  "exclude": ["dist"]
+}

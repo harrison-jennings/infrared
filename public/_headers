@@ -1,0 +1,18 @@
+# Every page and file the dashboard serves. The page's own Content Security Policy is a meta tag
+# (scripts/vite/content-security-policy.ts), which can't refuse framing, so this does. HSTS covers
+# this host alone, not the zone's other names.
+/*
+  Strict-Transport-Security: max-age=63072000
+  X-Frame-Options: DENY
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# Built scripts, styles and fonts carry a hash of their contents in their names, so a new release
+# gets new names and browsers can keep these for a year without asking again.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Site icons are served from infrared's own origin. Opened directly, they get no permission to run
+# script or load anything else.
+/icons/*
+  Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; sandbox

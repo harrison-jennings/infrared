@@ -1,0 +1,23 @@
+---
+import Site from "../layouts/Site.astro";
+import Builder from "../builder/Builder.tsx";
+import { SITE_URL, breadcrumbs } from "../data/site.ts";
+import { pageMeta } from "../data/pages.ts";
+
+const meta = pageMeta("/builder/");
+
+const trail = breadcrumbs([
+  ["infrared", `${SITE_URL}/`],
+  ["Topology builder", `${SITE_URL}/builder/`],
+]);
+---
+
+<Site title={meta.title} description={meta.description}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(trail)} />
+  <Builder client:only="react">
+    <div slot="fallback" class="wrap page builder-fallback">
+      <h1 class="sr-only">Topology builder</h1>
+      <noscript><p class="lede">The builder needs JavaScript. The <a href="/docs/reference/topology/">topology reference</a> lists every field.</p></noscript>
+    </div>
+  </Builder>
+</Site>

@@ -1,0 +1,568 @@
+/* The comparison pages: /compare/ and /compare/<product>/. */
+
+.compare h1 {
+  margin-top: 14px;
+}
+
+.compare h2 {
+  margin: 0;
+  color: var(--ir-text);
+  font-size: 32px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+.cmp-sec {
+  margin-top: 88px;
+}
+
+.cmp-sec .sub {
+  max-width: 620px;
+  margin: 14px 0 0;
+  color: var(--ir-text-2);
+  font-size: 17px;
+  line-height: 1.6;
+}
+
+/* The path a change takes: infrared spans all of it, an uptime monitor only the end. */
+.path {
+  margin: 56px 0 0;
+  padding: 36px 32px 30px;
+  border: 1px solid var(--ir-border);
+  border-radius: 20px;
+  background:
+    radial-gradient(circle, var(--ir-dot) 1px, transparent 1.5px) 0 0 / 22px 22px,
+    var(--ir-surface-1);
+}
+
+.stages,
+.spans {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.stages {
+  position: relative;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The line between the steps, and the light that travels along it. */
+.stages::before,
+.stages::after {
+  content: "";
+  position: absolute;
+  top: 23px;
+  left: 10%;
+  right: 10%;
+  height: 2px;
+  border-radius: 2px;
+}
+
+.stages::before {
+  background: var(--ir-wire);
+}
+
+.stages::after {
+  right: auto;
+  width: 120px;
+  background: linear-gradient(90deg, transparent, var(--ir-flow-b));
+  box-shadow: 0 0 12px var(--ir-glow);
+  opacity: 0;
+  animation: cmp-flow 4.2s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+}
+
+@keyframes cmp-flow {
+  0% {
+    left: 10%;
+    opacity: 0;
+  }
+  12% {
+    opacity: 1;
+  }
+  80% {
+    opacity: 1;
+  }
+  92%,
+  100% {
+    left: calc(90% - 120px);
+    opacity: 0;
+  }
+}
+
+.stage {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: var(--ir-text);
+  font-size: 15px;
+  font-weight: 500;
+  text-align: center;
+}
+
+.path .pm {
+  width: 48px;
+  height: 48px;
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--brand) 12%, var(--ir-surface-1));
+}
+
+.path .pm svg {
+  width: 22px;
+  height: 22px;
+}
+
+.spans {
+  row-gap: 14px;
+  margin-top: 28px;
+}
+
+.span {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font:
+    500 12px/1.4 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+
+/* A bracket under the stages it covers, its ends turned up towards them. */
+.span::before {
+  content: "";
+  height: 10px;
+  border: 2px solid;
+  border-top: 0;
+  border-radius: 0 0 6px 6px;
+}
+
+.span-ir {
+  grid-column: 1 / -1;
+  color: var(--ir-text);
+}
+
+.span-ir::before {
+  border-color: transparent;
+  background:
+    linear-gradient(var(--ir-surface-1), var(--ir-surface-1)) padding-box,
+    linear-gradient(90deg, var(--ir-heat-1), var(--ir-heat-2), var(--ir-heat-3), var(--ir-heat-4))
+      border-box;
+}
+
+.span-up {
+  grid-column: 5 / 6;
+  color: var(--ir-muted);
+}
+
+.span-up::before {
+  border-color: var(--ir-border-strong);
+}
+
+/* What watching a small stack takes without infrared. */
+.without {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 28px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.without li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 18px;
+  border: 1px dashed var(--ir-border-strong);
+  border-radius: 14px;
+  color: var(--ir-text-2);
+  font-size: 15px;
+  line-height: 1.4;
+}
+
+.without li::before {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: 1.5px solid var(--ir-muted);
+  border-radius: 50%;
+}
+
+.without + .sub {
+  margin-top: 24px;
+  color: var(--ir-text);
+}
+
+/* Links to each comparison. */
+.cmp-cards {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.cmp-cards-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cmp-card {
+  color: inherit;
+  text-decoration: none;
+}
+
+.cmp-card h3 {
+  font-size: 19px;
+}
+
+.cmp-more {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  color: var(--ir-link);
+  font-size: 14.5px;
+  font-weight: 500;
+}
+
+.cmp-more svg,
+.cmp-back svg {
+  width: 12px;
+  height: 12px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s;
+}
+
+.cmp-card:hover .cmp-more svg {
+  transform: translateX(3px);
+}
+
+.cmp-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--ir-muted);
+  font-size: 14px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.cmp-back:hover,
+.cmp-back:focus-visible {
+  color: var(--ir-text);
+}
+
+.cmp-back:hover svg {
+  transform: translateX(-3px);
+}
+
+/* Choose infrared if, choose the other if. */
+.choose {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 48px;
+}
+
+.choose-card {
+  position: relative;
+  padding: 26px 26px 24px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+  overflow: hidden;
+}
+
+.compare .choose-card h2 {
+  font-size: 19px;
+  letter-spacing: -0.01em;
+}
+
+.choose-ir {
+  border-color: color-mix(in srgb, var(--ir-flow-a) 45%, var(--ir-border));
+}
+
+.choose-ir::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--ir-heat-1),
+    var(--ir-heat-2),
+    var(--ir-heat-3),
+    var(--ir-heat-4)
+  );
+}
+
+.choose-card ul {
+  display: grid;
+  gap: 12px;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.choose-card li {
+  position: relative;
+  padding-left: 26px;
+  color: var(--ir-text-2);
+  font-size: 15.5px;
+  line-height: 1.55;
+}
+
+/* A tick before each reason. */
+.choose-card li::before {
+  content: "";
+  position: absolute;
+  top: 0.42em;
+  left: 2px;
+  width: 10px;
+  height: 5px;
+  border: solid var(--ir-muted);
+  border-width: 0 0 2px 2px;
+  transform: rotate(-45deg);
+}
+
+.choose-ir li::before {
+  border-color: var(--ir-ok);
+}
+
+.cmp-prose p {
+  max-width: 760px;
+  margin: 14px 0 0;
+  color: var(--ir-text-2);
+  font-size: 16.5px;
+  line-height: 1.65;
+}
+
+/* The table: the same rows on every page. */
+.cmp-table-wrap {
+  margin-top: 28px;
+  border: 1px solid var(--ir-border);
+  border-radius: 16px;
+  background: var(--ir-surface-1);
+  overflow: hidden;
+}
+
+.cmp-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+.cmp-table th,
+.cmp-table td {
+  padding: 14px 20px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.cmp-table thead th {
+  padding-top: 18px;
+  padding-bottom: 16px;
+  color: var(--ir-text);
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.cmp-table thead th.col-ir {
+  position: relative;
+}
+
+.cmp-table thead th.col-ir::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(
+    90deg,
+    var(--ir-heat-1),
+    var(--ir-heat-2),
+    var(--ir-heat-3),
+    var(--ir-heat-4)
+  );
+}
+
+.cmp-table .col-ir {
+  background: color-mix(in srgb, var(--ir-flow-a) 6%, transparent);
+}
+
+.cmp-table tbody th[scope="row"] {
+  width: 24%;
+  color: var(--ir-text);
+  font-weight: 500;
+}
+
+.cmp-table tbody td {
+  width: 38%;
+  color: var(--ir-text-2);
+}
+
+.cmp-table tbody tr {
+  border-top: 1px solid var(--ir-border);
+}
+
+.cmp-group th {
+  padding: 12px 20px;
+  color: var(--ir-flow-text);
+  font:
+    500 12px/1 "Geist Mono Variable",
+    ui-monospace,
+    monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  background: var(--ir-surface-2);
+}
+
+.cmp-none {
+  color: var(--ir-muted);
+}
+
+.cmp-checked {
+  margin: 18px 0 0;
+  color: var(--ir-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.cmp-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 14px;
+}
+
+.cmp-sources a {
+  color: var(--ir-link);
+}
+
+.cmp-actions {
+  margin-top: 88px;
+}
+
+@media (max-width: 900px) {
+  .without,
+  .cmp-cards {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .compare h2 {
+    font-size: 26px;
+  }
+
+  .cmp-sec,
+  .cmp-actions {
+    margin-top: 64px;
+  }
+
+  .path {
+    padding: 24px 12px 22px;
+  }
+
+  .stages::before,
+  .stages::after {
+    top: 19px;
+  }
+
+  .stage {
+    gap: 8px;
+    font-size: 12.5px;
+  }
+
+  .path .pm {
+    width: 40px;
+    height: 40px;
+    border-radius: 11px;
+  }
+
+  .path .pm svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .span {
+    font-size: 11px;
+  }
+
+  .span-up {
+    white-space: nowrap;
+  }
+
+  .span-up span {
+    align-self: flex-end;
+  }
+
+  .without,
+  .choose,
+  .cmp-cards,
+  .cmp-cards-2 {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* On a phone each row is its label, then the two products side by side. */
+  .cmp-table thead {
+    display: none;
+  }
+
+  .cmp-table,
+  .cmp-table tbody,
+  .cmp-table tr {
+    display: block;
+  }
+
+  .cmp-table tbody tr:not(.cmp-group) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cmp-table tbody th[scope="row"] {
+    grid-column: 1 / -1;
+    width: auto;
+    padding: 14px 16px 4px;
+  }
+
+  .cmp-table tbody td {
+    width: auto;
+    padding: 6px 16px 14px;
+    font-size: 14px;
+  }
+
+  .cmp-table tbody td::before {
+    content: attr(data-col);
+    display: block;
+    margin-bottom: 4px;
+    color: var(--ir-muted);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .cmp-table .cmp-group th {
+    display: block;
+    padding: 12px 16px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stages::after {
+    display: none;
+  }
+}

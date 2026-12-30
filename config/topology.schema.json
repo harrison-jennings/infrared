@@ -1,0 +1,985 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://infrared.harrisonjennings.au/schemas/topology.schema.json",
+  "title": "infrared topology",
+  "description": "Projects and their nodes, and the monitors, heartbeats and domains infrared watches. Cross-reference rules (unique IDs, edge targets, monitor attachment, URL safety and monitor limits) are enforced by scripts/compile-topology.ts.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "projects", "monitors"],
+  "properties": {
+    "version": {
+      "description": "Topology format version.",
+      "const": 1
+    },
+    "safety": {
+      "description": "Lower limits than infrared's own, on enabled monitors and alert email.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxEnabledMonitors": {
+          "description": "Lowers the enabled-monitor limit. The maximum, also the default, is the most monitors a cycle can check and still finish inside its minute if every check times out.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 24
+        },
+        "dailyAlertEmailCap": {
+          "description": "Alert emails sent per UTC day, across all recipients, before later ones are held back. Defaults to 100, Resend's Free daily limit; raise it only on a paid Resend plan, and lower it if the Resend account sends other email too.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        }
+      }
+    },
+    "alertEmail": {
+      "description": "Optional settings for alert and notice emails.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "timeZone": {
+          "description": "IANA time zone for the times in alert and notice emails, such as Australia/Melbourne.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "default": "UTC"
+        }
+      }
+    },
+    "statusPage": {
+      "description": "Optional public status page. Only monitors with a public block appear on it; nothing is public by default.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["title"],
+      "properties": {
+        "title": {
+          "description": "Shown in the page's header, such as your site's name.",
+          "$ref": "#/$defs/label"
+        },
+        "link": {
+          "description": "Optional HTTPS address the title links to.",
+          "$ref": "#/$defs/publicUrl"
+        },
+        "icon": {
+          "description": "Optional icon beside the title.",
+          "$ref": "#/$defs/icon"
+        },
+        "timeZone": {
+          "description": "IANA time zone for times when the visitor's browser can't show its own, such as Australia/Sydney.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "default": "UTC"
+        },
+        "profiles": {
+          "description": "Profile links shown as platform logos in the header.",
+          "type": "array",
+          "maxItems": 4,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["platform", "url"],
+            "properties": {
+              "platform": {
+                "description": "The profile's platform, shown as its logo.",
+                "enum": ["github", "linkedin"]
+              },
+              "url": {
+                "description": "The profile's HTTPS address.",
+                "$ref": "#/$defs/publicUrl"
+              }
+            }
+          },
+          "default": []
+        }
+      }
+    },
+    "providers": {
+      "description": "Status pages infrared reads. Cloudflare, GitHub, Resend, Vercel, Netlify and Google Cloud are built in and read when nodes depend on them; others that publish an Atlassian Statuspage feed can be added by URL.",
+      "type": "object",
+      "propertyNames": {
+        "pattern": "^[a-z][a-z0-9-]{1,30}$"
+      },
+      "maxProperties": 12,
+      "properties": {
+        "cloudflare": {
+          "description": "Settings for Cloudflare's built-in status.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "locations": {
+              "description": "Cloudflare data centres to show in node details, by their three-letter codes, such as SYD.",
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        },
+        "vercel": {
+          "description": "Settings for Vercel's built-in status.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "locations": {
+              "description": "Vercel data centres to show in node details, by their codes, such as SYD1.",
+              "type": "array",
+              "maxItems": 20,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}[0-9]$"
+              }
+            }
+          }
+        }
+      },
+      "additionalProperties": {
+        "$ref": "#/$defs/statusPageProvider"
+      }
+    },
+    "cloudflare": {
+      "description": "Settings of the Cloudflare account the Workers run on. Never a credential.",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workersDev": {
+          "description": "The account's workers.dev subdomain, such as example for example.workers.dev. Gives a pull request's preview address when the repository records none.",
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+        },
+        "accountId": {
+          "description": "The Cloudflare account's ID, which the Cloudflare connector reads the topology's Workers from. An identifier, not a credential: the token is a Worker secret.",
+          "type": "string",
+          "pattern": "^[0-9a-f]{32}$"
+        }
+      }
+    },
+    "reporters": {
+      "description": "What sends infrared signed reports at /hooks/events/{id}, such as a CI job or a scheduled job: their runs and versions, for the nodes whose source names them. Each one's key is the Worker secret REPORT_KEY_ and its ID in capitals with _ for -; while that isn't set, the reporter doesn't exist.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label"],
+        "properties": {
+          "id": {
+            "description": "Unique among reporters. Its key is the Worker secret REPORT_KEY_ and this ID in capitals, with _ for -.",
+            "type": "string",
+            "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+            "maxLength": 32
+          },
+          "label": {
+            "description": "The reporter's name in the dashboard, such as Nightly import.",
+            "$ref": "#/$defs/label"
+          },
+          "dailyCap": {
+            "description": "Reports accepted per UTC day before later ones are refused. Defaults to 1,000.",
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10000
+          }
+        }
+      }
+    },
+    "privacy": {
+      "description": "minimal keeps no commit messages or error lines from connectors or reports; full (the default) keeps them, length-capped, for 90 days.",
+      "enum": ["full", "minimal"],
+      "default": "full"
+    },
+    "projects": {
+      "description": "What you run, each project a line on the map from its repository to the addresses people use.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/project"
+      }
+    },
+    "monitors": {
+      "description": "Addresses checked every minute, each shown on one endpoint node in its project. At most 24 enabled.",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/monitor"
+      }
+    },
+    "heartbeats": {
+      "description": "Scheduled jobs infrared expects to hear from, such as a nightly import, through a reporter's signed reports. A run that doesn't report passed within its grace is missed. They don't count towards the monitor limit.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "$ref": "#/$defs/heartbeat"
+      }
+    },
+    "domains": {
+      "description": "Domains whose name servers, DNSSEC and registration infrared reads, from DNS over HTTPS and the registries' RDAP servers. Their hosts are the enabled monitors' hosts on them.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/domain"
+      }
+    }
+  },
+  "$defs": {
+    "heartbeat": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "project", "on", "reporter"],
+      "properties": {
+        "id": {
+          "description": "Unique among heartbeats and monitors.",
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "description": "Its name in the dashboard and alert email, such as Nightly import.",
+          "$ref": "#/$defs/label"
+        },
+        "project": {
+          "description": "The ID of its project.",
+          "$ref": "#/$defs/id"
+        },
+        "on": {
+          "description": "The node it hangs beneath: a repository, delivery or runtime in its project.",
+          "$ref": "#/$defs/id"
+        },
+        "reporter": {
+          "description": "The ID of the reporter in reporters whose signed reports are its runs.",
+          "type": "string",
+          "maxLength": 32
+        },
+        "cron": {
+          "description": "When it's due: five fields (minute, hour, day of month, month, day of week), from every 5 minutes to every 7 days. Use cron or every, not both.",
+          "type": "string",
+          "pattern": "^\\S+ \\S+ \\S+ \\S+ \\S+$",
+          "maxLength": 100
+        },
+        "timezone": {
+          "description": "An IANA time zone for cron, such as Australia/Melbourne. UTC when left out.",
+          "type": "string",
+          "maxLength": 64
+        },
+        "every": {
+          "description": "When it's due: this long after its last pass, such as 30m, 6h or 1d; from 5 minutes to 7 days. Use cron or every, not both.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,4}[mhd]$"
+        },
+        "grace": {
+          "description": "How long after it's due a run may take to report passed and still be on time, such as 15m or 2h. Defaults to 15 minutes, or half the shortest gap between runs when that's shorter. Must be shorter than that gap.",
+          "type": "string",
+          "pattern": "^[1-9][0-9]{0,3}[mh]$"
+        },
+        "incidentPolicy": {
+          "description": "Missed or failed runs in a row that open an incident, and passes in a row that recover it.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {
+            "failuresToOpen": 1,
+            "successesToRecover": 1
+          },
+          "required": ["failuresToOpen", "successesToRecover"],
+          "properties": {
+            "failuresToOpen": {
+              "description": "Missed or failed runs in a row that open an incident.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "successesToRecover": {
+              "description": "Passes in a row that recover it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        }
+      }
+    },
+    "id": {
+      "description": "Lower-case letters, digits and single hyphens, such as example-site.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$",
+      "maxLength": 48
+    },
+    "label": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "repository", "nodes", "edges"],
+      "properties": {
+        "id": {
+          "description": "Unique among projects.",
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "description": "The project's name on the map, such as Example site.",
+          "$ref": "#/$defs/label"
+        },
+        "repository": {
+          "description": "GitHub repository in owner/name form.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9-]+/[A-Za-z0-9._-]+$",
+          "maxLength": 140
+        },
+        "icon": {
+          "description": "Optional path of the project's site icon, a file in the install's icons folder served by infrared itself, such as /icons/example-site.svg. Shown on the project's endpoints in the dashboard.",
+          "type": "string",
+          "pattern": "^/icons/[a-z0-9][a-z0-9-]{0,47}\\.(svg|png|webp)$"
+        },
+        "nodes": {
+          "description": "The project's nodes: its repository, deliveries, runtimes, endpoints and listings.",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/node"
+          }
+        },
+        "edges": {
+          "description": "How the project's nodes connect.",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        }
+      }
+    },
+    "node": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": {
+          "description": "What the node is, which sets the fields it takes.",
+          "enum": ["repository", "delivery", "runtime", "endpoint", "listing"]
+        }
+      },
+      "discriminator": {
+        "propertyName": "kind"
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "label"],
+          "properties": {
+            "id": {
+              "description": "Unique across the whole topology, not only within its project.",
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "repository"
+            },
+            "label": {
+              "description": "Its name on the map: what it does, not the product, such as Deploy main.",
+              "$ref": "#/$defs/label"
+            },
+            "tool": {
+              "description": "Where it's hosted, when that isn't GitHub.",
+              "$ref": "#/$defs/tool"
+            },
+            "source": {
+              "description": "What reads its runs: infrared's GitHub App, or a reporter's signed reports. Left out, nothing does.",
+              "oneOf": [{ "$ref": "#/$defs/githubSource" }, { "$ref": "#/$defs/reportSource" }]
+            },
+            "providers": {
+              "description": "The provider components this node depends on, replacing its platform's defaults. An empty list shows no provider status.",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/providerMapping"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "label", "pipeline"],
+          "properties": {
+            "id": {
+              "description": "Unique across the whole topology, not only within its project.",
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "delivery"
+            },
+            "label": {
+              "description": "Its name on the map: what it does, not the product, such as Deploy main.",
+              "$ref": "#/$defs/label"
+            },
+            "pipeline": {
+              "description": "other for a pipeline infrared has no name for, named by tool.",
+              "enum": ["workers-builds", "github-actions", "dataform", "vercel", "netlify", "other"]
+            },
+            "tool": {
+              "description": "What it runs on when pipeline is other.",
+              "$ref": "#/$defs/tool"
+            },
+            "source": {
+              "description": "What reads its deploys: infrared's GitHub App, or a reporter's signed reports. Left out, nothing does.",
+              "oneOf": [{ "$ref": "#/$defs/githubSource" }, { "$ref": "#/$defs/reportSource" }]
+            },
+            "providers": {
+              "description": "The provider components this node depends on, replacing its platform's defaults. An empty list shows no provider status.",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/providerMapping"
+              }
+            },
+            "schedules": {
+              "description": "Scheduled jobs it runs, shown beneath it. Nothing checks that they ran: use a heartbeat for that.",
+              "type": "array",
+              "maxItems": 6,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["name", "cron"],
+                "properties": {
+                  "name": {
+                    "description": "What the job does, such as Rebuild the sitemap.",
+                    "$ref": "#/$defs/label"
+                  },
+                  "cron": {
+                    "description": "Five fields: minute, hour, day of month, month, day of week.",
+                    "type": "string",
+                    "pattern": "^\\S+ \\S+ \\S+ \\S+ \\S+$",
+                    "maxLength": 100
+                  },
+                  "timezone": {
+                    "description": "An IANA time zone, such as Australia/Melbourne. UTC when left out.",
+                    "type": "string",
+                    "maxLength": 64
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "label", "platform"],
+          "properties": {
+            "id": {
+              "description": "Unique across the whole topology, not only within its project.",
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "runtime"
+            },
+            "label": {
+              "description": "Its name on the map: what it does, not the product, such as Deploy main.",
+              "$ref": "#/$defs/label"
+            },
+            "platform": {
+              "description": "other for a platform infrared has no name for, named by tool.",
+              "enum": [
+                "cloudflare-workers",
+                "google-cloud-run",
+                "bigquery",
+                "vercel",
+                "netlify",
+                "other"
+              ]
+            },
+            "tool": {
+              "description": "What it runs on when platform is other.",
+              "$ref": "#/$defs/tool"
+            },
+            "source": {
+              "description": "What reads its versions: infrared's Cloudflare connector, or a reporter's signed reports. Left out, nothing does.",
+              "oneOf": [{ "$ref": "#/$defs/cloudflareSource" }, { "$ref": "#/$defs/reportSource" }]
+            },
+            "providers": {
+              "description": "The provider components this node depends on, replacing its platform's defaults. An empty list shows no provider status.",
+              "type": "array",
+              "maxItems": 4,
+              "items": {
+                "$ref": "#/$defs/providerMapping"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "label"],
+          "properties": {
+            "id": {
+              "description": "Unique across the whole topology, not only within its project.",
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "endpoint"
+            },
+            "label": {
+              "description": "Its name on the map: what it does, not the product, such as Deploy main.",
+              "$ref": "#/$defs/label"
+            },
+            "monitor": {
+              "description": "ID of the monitor whose runtime state this endpoint displays.",
+              "$ref": "#/$defs/id"
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["id", "kind", "label", "marketplace", "extension"],
+          "properties": {
+            "id": {
+              "description": "Unique across the whole topology, not only within its project.",
+              "$ref": "#/$defs/id"
+            },
+            "kind": {
+              "const": "listing"
+            },
+            "label": {
+              "description": "Its name on the map: what it does, not the product, such as Deploy main.",
+              "$ref": "#/$defs/label"
+            },
+            "marketplace": {
+              "description": "Where the extension is published.",
+              "enum": ["vscode-marketplace", "open-vsx"]
+            },
+            "extension": {
+              "description": "The extension's identifier on the marketplace: publisher (or namespace) and name, as in acme.notes.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,62}\\.[A-Za-z0-9][A-Za-z0-9-]{0,62}$"
+            }
+          }
+        }
+      ]
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "relationship"],
+      "properties": {
+        "from": {
+          "description": "The ID of the node it starts from.",
+          "$ref": "#/$defs/id"
+        },
+        "to": {
+          "description": "The ID of the node it goes to.",
+          "$ref": "#/$defs/id"
+        },
+        "relationship": {
+          "description": "deploys-through: repository to delivery. deploys: delivery to runtime. serves: runtime to endpoint. proxies-to: runtime to runtime. publishes: delivery to listing. writes-to: delivery or runtime to runtime, for data rather than code.",
+          "enum": ["deploys-through", "deploys", "serves", "proxies-to", "publishes", "writes-to"]
+        }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "label", "project", "url"],
+      "properties": {
+        "id": {
+          "description": "Unique among monitors and heartbeats.",
+          "$ref": "#/$defs/id"
+        },
+        "label": {
+          "description": "Its name in the dashboard and alert email.",
+          "$ref": "#/$defs/label"
+        },
+        "project": {
+          "description": "The ID of its project, whose endpoint node shows it.",
+          "$ref": "#/$defs/id"
+        },
+        "url": {
+          "description": "HTTPS URL without credentials, query string or fragment.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2048
+        },
+        "public": {
+          "description": "Puts the monitor on the public status page under this name. The monitored URL is never shown; set link for the name to link somewhere.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["name"],
+          "properties": {
+            "name": {
+              "description": "The public name, such as Website.",
+              "$ref": "#/$defs/label"
+            },
+            "group": {
+              "description": "Optional group heading; monitors without one stand alone.",
+              "$ref": "#/$defs/label"
+            },
+            "link": {
+              "description": "Optional HTTPS address the name links to, usually the site's home page.",
+              "$ref": "#/$defs/publicUrl"
+            }
+          }
+        },
+        "enabled": {
+          "description": "false keeps the monitor in the topology without checking it.",
+          "type": "boolean",
+          "default": true
+        },
+        "method": {
+          "description": "The request's method. Only GET.",
+          "enum": ["GET"],
+          "default": "GET"
+        },
+        "intervalSeconds": {
+          "description": "Check interval. Only one-minute checks are supported.",
+          "const": 60,
+          "default": 60
+        },
+        "timeoutMs": {
+          "description": "How long a check waits for the response, in milliseconds.",
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 10000,
+          "default": 10000
+        },
+        "assertion": {
+          "description": "What counts as a pass. Any 2xx status when left out.",
+          "$ref": "#/$defs/assertion",
+          "default": {
+            "type": "status"
+          }
+        },
+        "incidentPolicy": {
+          "description": "Failed checks in a row that open an incident, and passes in a row that recover it.",
+          "type": "object",
+          "additionalProperties": false,
+          "default": {
+            "failuresToOpen": 2,
+            "successesToRecover": 2
+          },
+          "required": ["failuresToOpen", "successesToRecover"],
+          "properties": {
+            "failuresToOpen": {
+              "description": "Failed checks in a row that open an incident.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            },
+            "successesToRecover": {
+              "description": "Passing checks in a row that recover it.",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10
+            }
+          }
+        }
+      }
+    },
+    "assertion": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": {
+          "description": "status, html or exact, which sets the fields it takes.",
+          "enum": ["status", "html", "exact"]
+        }
+      },
+      "discriminator": {
+        "propertyName": "type"
+      },
+      "oneOf": [
+        {
+          "description": "Any 2xx status. The body isn't read. Used when a monitor sets no assertion.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type"],
+          "properties": {
+            "type": {
+              "const": "status"
+            }
+          }
+        },
+        {
+          "description": "Any 2xx status, and the first element matching selector within maxBytes has an attribute (or, without attribute, text) that equals or ends with the expected value. Set exactly one of equals or endsWith.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "selector", "maxBytes"],
+          "properties": {
+            "type": {
+              "const": "html"
+            },
+            "selector": {
+              "description": "CSS selector supported by the Workers HTMLRewriter.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "attribute": {
+              "description": "Attribute to compare. Omit to compare the element's text.",
+              "type": "string",
+              "pattern": "^[A-Za-z_:][A-Za-z0-9_:.-]*$",
+              "maxLength": 64
+            },
+            "equals": {
+              "description": "The value it must equal.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "endsWith": {
+              "description": "The value it must end with.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "maxBytes": {
+              "$ref": "#/$defs/maxBytes"
+            }
+          }
+        },
+        {
+          "description": "Exactly expectedStatus, and the whole body equals value.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["type", "value", "expectedStatus", "maxBytes"],
+          "properties": {
+            "type": {
+              "const": "exact"
+            },
+            "value": {
+              "description": "The whole body, exactly.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "expectedStatus": {
+              "description": "The status code the response must have.",
+              "type": "integer",
+              "minimum": 100,
+              "maximum": 599
+            },
+            "maxBytes": {
+              "$ref": "#/$defs/maxBytes"
+            }
+          }
+        }
+      ]
+    },
+    "maxBytes": {
+      "description": "Maximum number of response bytes inspected. The rest of the body is never read.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 65536
+    },
+    "publicUrl": {
+      "description": "An HTTPS address, in normalised form.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    },
+    "icon": {
+      "description": "Path of a site icon in the install's icons folder, served by infrared itself, such as /icons/example-site.svg.",
+      "type": "string",
+      "pattern": "^/icons/[a-z0-9][a-z0-9-]{0,47}\\.(svg|png|webp)$"
+    },
+    "providerMapping": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["provider", "components"],
+      "description": "Provider components a node depends on. Replaces the platform's defaults.",
+      "properties": {
+        "provider": {
+          "description": "A built-in provider (cloudflare, github, resend, vercel, netlify, google-cloud) or one declared under providers.",
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{1,30}$"
+        },
+        "components": {
+          "description": "Component names exactly as the provider's status page spells them. For Google Cloud, product names such as \"Cloud Run\".",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        },
+        "regions": {
+          "description": "Google Cloud only: the regions whose incidents apply, such as australia-southeast2. Global incidents always apply.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]{1,40}$"
+          }
+        }
+      }
+    },
+    "statusPageProvider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name", "statuspage"],
+      "description": "A provider that publishes an Atlassian Statuspage feed, read from <statuspage>/api/v2/summary.json.",
+      "properties": {
+        "name": {
+          "description": "The provider's name, as shown beside its status.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "statuspage": {
+          "description": "The status page's address: https and a host name only, such as https://www.vercel-status.com.",
+          "type": "string",
+          "pattern": "^https://[^/?#@:]+/?$",
+          "maxLength": 200
+        },
+        "groups": {
+          "description": "Statuspage groups whose components are the provider's services. Absent: every component counts.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120
+          }
+        }
+      }
+    },
+    "githubSource": {
+      "description": "Read this node from GitHub through infrared's GitHub App. A repository node reads its project's repository, and may name workflow files to treat as post-deploy checks or to ignore; a Workers Builds delivery names its Worker, a GitHub Actions delivery names its workflow file, and a Vercel delivery names its Vercel project when the repository has more than one.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["connector"],
+      "properties": {
+        "connector": {
+          "const": "github"
+        },
+        "worker": {
+          "description": "For a Workers Builds delivery: the Worker's name, as in its check runs (Workers Builds: name).",
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+        },
+        "workflow": {
+          "description": "For a GitHub Actions delivery: the workflow file in .github/workflows, such as deploy.yml.",
+          "type": "string",
+          "pattern": "^[A-Za-z0-9._-]{1,100}\\.ya?ml$"
+        },
+        "project": {
+          "description": "For a Vercel delivery: its Vercel project's name, as in the project's address on vercel.com. Needed only when more than one Vercel project builds from the repository.",
+          "type": "string",
+          "pattern": "^[a-z0-9._-]{1,100}$"
+        },
+        "checks": {
+          "description": "For a repository: workflow files that are always post-deploy checks, whatever starts them. Without this, a workflow started by another run, a check or a deployment is one. A failing check on the default branch shows the repository as failing.",
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,100}\\.ya?ml$"
+          }
+        },
+        "ignore": {
+          "description": "For a repository: workflow files never counted on its node, as CI or as checks, such as a bot's or a link checker's.",
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9._-]{1,100}\\.ya?ml$"
+          }
+        },
+        "rebuilds": {
+          "description": "For a delivery that also rebuilds without a new commit, such as through a Workers Builds deploy hook: a deployment of its runtime with no GitHub record then counts as its rebuild of the newest commit on its branch, rather than an unknown deployment.",
+          "type": "boolean"
+        }
+      }
+    },
+    "tool": {
+      "description": "What a node runs on when infrared has no name for it, such as GitLab CI or Fly.io: the name the map shows, and the mark beside it (server, a plain one, when left out).",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "description": "The name the map shows, such as GitLab CI.",
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "mark": {
+          "description": "The logo beside it. server, a plain one, when left out.",
+          "enum": [
+            "bitbucket",
+            "buildkite",
+            "circleci",
+            "digitalocean",
+            "docker",
+            "fly",
+            "gitlab",
+            "hetzner",
+            "netlify",
+            "railway",
+            "render",
+            "server",
+            "supabase",
+            "vercel"
+          ]
+        }
+      }
+    },
+    "reportSource": {
+      "description": "Written by a reporter's signed reports rather than read by a connector: a repository's or delivery's runs, or a runtime's versions.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["connector", "reporter"],
+      "properties": {
+        "connector": {
+          "const": "report"
+        },
+        "reporter": {
+          "description": "The ID of a reporter in reporters.",
+          "type": "string",
+          "maxLength": 32
+        }
+      }
+    },
+    "cloudflareSource": {
+      "description": "Read this Cloudflare Workers runtime through infrared's Cloudflare connector: its deployments, bindings and cron triggers. Names the Worker; the account comes from cloudflare.accountId.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["connector", "worker"],
+      "properties": {
+        "connector": {
+          "const": "cloudflare"
+        },
+        "worker": {
+          "description": "The Worker's script name, as Cloudflare names it.",
+          "type": "string",
+          "pattern": "^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$"
+        }
+      }
+    },
+    "domain": {
+      "description": "A registered domain to watch.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {
+          "description": "The registered name, such as example.com or example.com.au, in lower case.",
+          "type": "string",
+          "maxLength": 253,
+          "pattern": "^(?=.{1,253}$)(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+(?:[a-z]{2,63}|xn--[a-z0-9-]{1,59})$"
+        },
+        "renews": {
+          "description": "When it renews, as YYYY-MM-DD, for a registry that publishes no expiry date, such as .au. A date the registry publishes wins.",
+          "type": "string",
+          "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+        }
+      }
+    }
+  }
+}

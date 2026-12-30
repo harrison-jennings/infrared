@@ -1,0 +1,130 @@
+---
+// The hero's map: three made-up projects from repository to live address, drawn like the dashboard's
+// map and animated in CSS alone. Every 16 seconds Inkwell's address goes down, an alert goes out
+// and it recovers, while Inkwell releases a new commit. Below 860 px the same cards show Inkwell top
+// to bottom, both its paths (.mapp).
+import MapCard from "./map/MapCard.astro";
+import MapEndpoint from "./map/MapEndpoint.astro";
+import MapBar from "./map/MapBar.astro";
+import MapListing from "./map/MapListing.astro";
+import { DELAYS, ENDPOINTS, FAILING, FAILING_WIRE, NODES, RUNNING_WIRES, WIRES, inkwell } from "./map/data.ts";
+
+// On the phone, Inkwell as the app draws a project there: the repository, then a trunk down the left
+// with an elbow into each path. The cards keep the desktop's fixed heights, so the lines are drawn once
+// in pixels behind them: one path per route, from the repository's mark into the last card.
+const REPO = inkwell("repo");
+const DEPLOY = inkwell("deploy");
+const RUNTIME = inkwell("runtime");
+const RELEASE = inkwell("release");
+
+// Card heights and gaps (home.css: .node, .ep, .mapp .br), and the marks' centres.
+const NODE = 78;
+const ENDPOINT = 104;
+const GAP = 26;
+const BRANCH_TOP = 12;
+const TRUNK_X = 27;
+const BRANCH_X = 67;
+const MARK_Y = 25;
+const branch1 = NODE;
+const elbow1 = branch1 + BRANCH_TOP + MARK_Y;
+const runtimeBottom = branch1 + BRANCH_TOP + NODE * 2 + GAP;
+const endpointTop = runtimeBottom + GAP;
+const branch2 = endpointTop + ENDPOINT;
+const elbow2 = branch2 + BRANCH_TOP + MARK_Y;
+const listingTop = branch2 + BRANCH_TOP + NODE + GAP;
+const ROUTES = [
+  `M${String(TRUNK_X)} ${String(MARK_Y)}V${String(elbow1)}H${String(BRANCH_X)}V${String(endpointTop + 40)}`,
+  `M${String(TRUNK_X)} ${String(MARK_Y)}V${String(elbow2)}H${String(BRANCH_X)}V${String(listingTop + 40)}`,
+];
+// The release route carries the quicker wave of a line in progress (.mc.run).
+const RELEASE_ROUTE = 1;
+// The wire into the address, red while it's down, with the cross halfway. While it's red, a mask
+// cuts the checks travelling down the line out of that gap, glow and all (#mapp-down).
+const FAIL_WIRE = `M${String(BRANCH_X)} ${String(runtimeBottom)}V${String(endpointTop)}`;
+const FAIL_Y = runtimeBottom + GAP / 2;
+const HOLE = { x: BRANCH_X - 14, y: runtimeBottom - 2, width: 28, height: GAP + 4 };
+
+---
+
+<div
+  class="hero-map"
+  role="img"
+  aria-label="infrared's map: three projects from repository to live site. Inkwell is releasing a new commit, and its site goes down, an alert is sent, and it recovers."
+>
+  <div class="panel" aria-hidden="true">
+    <div class="cols"><span>Repository</span><span>Delivery</span><span>Runtime</span><span>Live</span></div>
+    <div class="map">
+      <svg class="wires" viewBox="0 0 1096 476">
+        <g>{WIRES.map((d) => <path class="wb" d={d} />)}</g>
+        <g>{WIRES.map((d) => <path class="wl" d={d} />)}</g>
+        <g>
+          {
+            WIRES.map((d, index) => {
+              const running = RUNNING_WIRES.get(index);
+              const check = (
+                <path
+                  class:list={["cm", { run: running !== undefined }]}
+                  pathLength="100"
+                  d={d}
+                  style={`animation-delay:${String(running ?? DELAYS[index] ?? 0)}s`}
+                />
+              );
+              // While the address is down its wire is red, and its check, glow and all, is gone.
+              return index === FAILING_WIRE ? <g class="cm-down">{check}</g> : check;
+            })
+          }
+        </g>
+        <path class="wf" d="M730 188 L786 188"></path>
+        <g class="ring-x">
+          <circle cx="776" cy="188" r="7"></circle>
+          <path d="M773 185 L779 191 M779 185 L773 191"></path>
+        </g>
+      </svg>
+      {NODES.map((node) => <MapCard node={node} style={`left:${String(node.left)}px;top:${String(node.top)}px`} />)}
+      <MapListing style="left:786px;top:261px" />
+      {ENDPOINTS.map((endpoint) => <MapEndpoint endpoint={endpoint} style={`left:786px;top:${String(endpoint.top)}px`} />)}
+    </div>
+    <MapBar />
+  </div>
+
+  <div class="mapp" aria-hidden="true">
+    <div class="chain">
+      <svg class="mlines">
+        <defs>
+          <mask id="mapp-down" maskUnits="userSpaceOnUse" x="-100" y="-100" width="800" height="1200">
+            <rect x="-100" y="-100" width="800" height="1200" fill="white"></rect>
+            <rect class="mhole" x={HOLE.x} y={HOLE.y} width={HOLE.width} height={HOLE.height} fill="black"></rect>
+          </mask>
+        </defs>
+        {ROUTES.map((d) => <path class="ml" d={d} />)}
+        {
+          ROUTES.map((d, index) =>
+            index === RELEASE_ROUTE ? (
+              <path class="mc run" d={d} />
+            ) : (
+              <path class="mc" d={d} mask="url(#mapp-down)" />
+            ),
+          )
+        }
+        <path class="mf" d={FAIL_WIRE}></path>
+        <g class="mx" transform={`translate(${String(BRANCH_X)} ${String(FAIL_Y)})`}>
+          <circle r="7"></circle>
+          <path d="M-2.6 -2.6 2.6 2.6M2.6 -2.6 -2.6 2.6"></path>
+        </g>
+      </svg>
+      {REPO && <MapCard node={REPO} />}
+      <div class="fork">
+        <div class="br">
+          {DEPLOY && <MapCard node={DEPLOY} />}
+          {RUNTIME && <MapCard node={RUNTIME} />}
+          {FAILING && <MapEndpoint endpoint={FAILING} />}
+        </div>
+        <div class="br">
+          {RELEASE && <MapCard node={RELEASE} />}
+          <MapListing />
+        </div>
+      </div>
+    </div>
+    <MapBar />
+  </div>
+</div>

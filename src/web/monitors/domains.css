@@ -1,0 +1,111 @@
+/* The Monitors page's Domains section: each listed domain, its warnings and its facts. */
+
+.domain-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.domain-row {
+  overflow: hidden;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface-1);
+  animation: domain-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation-delay: calc(var(--i, 0) * 60ms + 80ms);
+}
+
+.domain-row-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 0.875rem;
+  padding: 0.875rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.domain-mark {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--link) 10%, var(--surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--link) 26%, transparent);
+  color: var(--link);
+}
+
+.domain-mark[data-warn] {
+  background: color-mix(in srgb, var(--state-warning) 13%, var(--surface-2));
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--state-warning) 30%, transparent);
+  color: var(--state-warning-ink);
+}
+
+.domain-mark svg {
+  width: 19px;
+  height: 19px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+
+.domain-title {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 12rem;
+}
+
+.domain-name {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.domain-hosts {
+  color: var(--text-muted);
+  font-size: 0.75rem;
+}
+
+.domain-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.domain-facts {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
+  gap: 0.5rem 1.25rem;
+  margin: 0;
+  padding: 0.875rem 1rem 1rem;
+  font-size: 0.8125rem;
+}
+
+.domain-facts dt {
+  color: var(--text-muted);
+}
+
+.domain-facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+@keyframes domain-rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+@media (width <= 720px) {
+  .domain-facts {
+    grid-template-columns: max-content minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .domain-row {
+    animation: none;
+  }
+}

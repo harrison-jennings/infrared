@@ -1,0 +1,324 @@
+---
+// How it works: what infrared reads, checks and tells you, and when. The home page says what it is;
+// this page shows how, section by section, from the approved prototype. Its facts follow the docs:
+// schedules from docs/what-runs.md and the connectors' pages, incident rules from the same.
+import Screenshot from "../components/Screenshot.astro";
+import Site from "../layouts/Site.astro";
+import PlatformMark from "../components/PlatformMark.astro";
+import TopologySample from "../components/home/TopologySample.astro";
+import Sources from "../components/home/Sources.astro";
+import IncidentSteps from "../components/home/IncidentSteps.astro";
+import AccountDiagram from "../components/home/AccountDiagram.astro";
+import "../styles/home.css";
+import "../styles/how.css";
+import { pageMeta } from "../data/pages.ts";
+import type { LogoKey } from "../../../src/web/topology/logos.ts";
+
+const { title: TITLE, description: DESCRIPTION } = pageMeta("/how-it-works/");
+const ARROW = "M2 6h7.5M6.5 3 9.5 6l-3 3";
+
+const SECTIONS = [
+  ["commit-to-live", "Commit to live"],
+  ["describe", "Describe"],
+  ["connect", "Connect"],
+  ["schedules", "Schedules"],
+  ["when-it-breaks", "When it breaks"],
+  ["what-changed", "What changed"],
+  ["where-it-runs", "Where it runs"],
+] as const;
+const number = (index: number) => String(index + 1).padStart(2, "0");
+
+// A change on its way out, one step a tile; each lights as the line's light reaches it (how.css).
+const PIPELINE: readonly { mark: LogoKey | "globe" | "people"; name: string; state: string; via: string }[] = [
+  { mark: "github", name: "Commit", state: "a1f3c9e on main", via: "GitHub App" },
+  { mark: "actions", name: "CI", state: "Checks passed", via: "GitHub App" },
+  { mark: "workers", name: "Build", state: "Built in 48 s", via: "GitHub App" },
+  { mark: "cloudflare", name: "Deploy", state: "Version 412 live", via: "Cloudflare token" },
+  { mark: "globe", name: "Live", state: "200 in 142 ms", via: "Checks" },
+  { mark: "people", name: "Status page", state: "All operational", via: "Status Worker" },
+];
+
+// What each connector reads, and what it needs (docs/connectors/README.md).
+const CONNECTORS: readonly { mark: LogoKey | "globe" | "pulse"; name: string; reads: string; needs: string }[] = [
+  { mark: "github", name: "GitHub", reads: "Commits, CI, deploys and pull request previews.", needs: "GitHub App" },
+  { mark: "vercel", name: "Vercel", reads: "Builds, deploys and previews, as Vercel reports them.", needs: "Through GitHub" },
+  { mark: "cloudflare", name: "Cloudflare", reads: "Workers' deployments, bindings and cron schedules.", needs: "API token" },
+  { mark: "globe", name: "Domains and certificates", reads: "DNS, registration and Certificate Transparency.", needs: "No setup" },
+  { mark: "pulse", name: "Provider status", reads: "The status pages of the platforms you run on.", needs: "No setup" },
+  { mark: "resend", name: "Resend", reads: "Alert email, with delivery and opens on the incident.", needs: "Sends email" },
+];
+
+// One hour of schedules, sped up to 12 seconds: each mark flashes as the sweep passes it. The delay
+// is negative so every mark is in step from the first frame.
+const HOUR = 12;
+const at = (minute: number) => `left:${String((minute / 60) * 100)}%;animation-delay:${String((minute / 60) * HOUR - HOUR)}s`;
+const range = (from: number, to: number, step: number) =>
+  Array.from({ length: Math.ceil((to - from) / step) }, (_, index) => from + index * step);
+const LANES = [
+  { name: "Checks", when: "Every minute", mark: "t1", minutes: range(0, 60, 1) },
+  { name: "Provider status", when: "Every 5 minutes", mark: "t5", minutes: range(0, 60, 5) },
+  { name: "GitHub and Cloudflare", when: "Every 15 minutes", mark: "t15", minutes: range(0, 60, 15) },
+  { name: "Webhooks", when: "As GitHub sends them", mark: "twh", minutes: [7.5, 23, 24.5, 41] },
+  { name: "Heartbeats", when: "When your job reports", mark: "thb", minutes: [2, 32] },
+] as const;
+const SLOWER = [
+  ["globe", "DNS", "Every 6 hours"],
+  ["clock", "Domain registration", "Daily"],
+  ["shield", "Certificates", "Daily"],
+] as const;
+
+const NOTES = [
+  ["checks", "Counts per monitor", "From 1 to 10 fails to open an incident, and 1 to 10 passes to close it."],
+  ["clock", "Maintenance windows", "Checks keep running and alerts stay quiet. The time doesn't count against availability."],
+  ["pulse", "When infrared stops", "An outside watchdog, if you set one, alerts you when cycles stop."],
+] as const;
+
+const LOOKS = [
+  ["What infrared saw", "The last pass, DNS, certificate, domain, and whether anything else failed."],
+  ["Where to look", "Logs, builds, commits and the site, one click away."],
+  ["Happening at the same time", "Deploys before and after it opened, and provider incidents on its path."],
+] as const;
+
+const ICONS = {
+  clock: '<circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path>',
+  shield: '<path d="M12 3 4.5 6v5.5c0 4.4 3.1 8.2 7.5 9.5 4.4-1.3 7.5-5.1 7.5-9.5V6Z"></path><path d="m9 12 2 2 4-4"></path>',
+  checks: '<rect x="3" y="9" width="4" height="6" rx="1"></rect><rect x="10" y="9" width="4" height="6" rx="1"></rect><rect x="17" y="9" width="4" height="6" rx="1"></rect>',
+  pulse: '<path d="M3 12h4l2.5-6 5 12 2.5-6h4"></path>',
+  globe: '<circle cx="12" cy="12" r="9"></circle><path d="M3 12h18M12 3c2.6 2.6 3.6 6 3.6 9s-1 6.4-3.6 9c-2.6-2.6-3.6-6-3.6-9s1-6.4 3.6-9Z"></path>',
+} as const;
+---
+
+<Site title={TITLE} description={DESCRIPTION} current="how" overlay>
+  <div class="home how-page">
+    <div class="how-top">
+      <div class="field" aria-hidden="true"><div class="cold"></div><div class="heat"></div><div class="heat two"></div></div>
+      <div class="hush" aria-hidden="true"></div>
+      <div class="fade" aria-hidden="true"></div>
+      <div class="navfade" aria-hidden="true"></div>
+      <section class="wrap how-hero">
+        <span class="kicker">How it works</span>
+        <h1>What infrared watches, and <em class="fill">how it tells you</em>.</h1>
+        <p class="lede">
+          infrared reads the tools you already use, checks your sites and apps every minute and puts it all on one map.
+          Here's what it does, and when.
+        </p>
+        <nav class="toc" aria-label="On this page">
+          {
+            SECTIONS.map(([id, label], index) => (
+              <a href={`#${id}`}>
+                <b>{number(index)}</b>
+                {label}
+              </a>
+            ))
+          }
+        </nav>
+      </section>
+    </div>
+
+    <section class="sec" id="commit-to-live">
+      <div class="wrap">
+        <span class="kicker"><b>01</b>Commit to live</span>
+        <h2>Follow every change all the way out.</h2>
+        <p class="sub">
+          Each project is a line on the map. infrared follows a change through each step, and marks the step that broke.
+        </p>
+        <div class="pipe" role="img" aria-label="A change from commit, CI, build and deploy to the live site and the status page, each step passing in turn">
+          <div class="pipe-track" aria-hidden="true"><span class="pipe-light"></span></div>
+          <ol class="pipe-steps" aria-hidden="true">
+            {
+              PIPELINE.map((step, index) => (
+                <li class={`pipe-step p${String(index)}`}>
+                  <span class="pipe-tile">
+                    <PlatformMark name={step.mark} />
+                    <span class="pipe-ok">
+                      <svg viewBox="0 0 12 12"><path d="m2.5 6.2 2.3 2.3 4.7-5" /></svg>
+                    </span>
+                  </span>
+                  <span class="pipe-text">
+                    <strong>{step.name}</strong>
+                    <span class="mono">{step.state}</span>
+                  </span>
+                  <span class="pipe-via">{step.via}</span>
+                </li>
+              ))
+            }
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="describe">
+      <div class="wrap">
+        <span class="kicker"><b>02</b>Describe your stack</span>
+        <h2>Describe it in YAML. See it as a map.</h2>
+        <p class="sub">One file says what you run and how it connects. Your editor checks it against the schema as you type.</p>
+        <a class="more" href="/builder/">
+          Or make it in the topology builder
+          <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+        </a>
+        <TopologySample />
+      </div>
+    </section>
+
+    <section class="sec" id="connect">
+      <div class="wrap">
+        <span class="kicker"><b>03</b>Connect what it needs</span>
+        <h2>Connect your tools. infrared never changes them.</h2>
+        <p class="sub">
+          Every connector only reads, and each one is optional. Checks open incidents; the rest shows what changed, on
+          the map and beside an incident.
+        </p>
+        <ul class="cons">
+          {
+            CONNECTORS.map((connector) => (
+              <li class="con">
+                <span class="con-head">
+                  <PlatformMark name={connector.mark} />
+                  <strong>{connector.name}</strong>
+                </span>
+                <span class="con-reads">{connector.reads}</span>
+                <span class="con-needs">{connector.needs}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <Sources />
+      </div>
+    </section>
+
+    <section class="sec" id="schedules">
+      <div class="wrap">
+        <span class="kicker"><b>04</b>Schedules</span>
+        <h2>Every minute, and in between.</h2>
+        <p class="sub">One hour of infrared, sped up. Webhooks bring GitHub changes in between reads.</p>
+        <div class="cad" role="img" aria-label="An hour of schedules: checks every minute, provider status every 5 minutes, GitHub and Cloudflare every 15 minutes, webhooks as GitHub sends them, and heartbeats when your job reports">
+          {
+            LANES.map((lane) => (
+              <div class="lane" aria-hidden="true">
+                <span class="lane-name">
+                  <strong>{lane.name}</strong>
+                  <span>{lane.when}</span>
+                </span>
+                <span class="rail">
+                  {lane.minutes.map((minute) => (
+                    <i class={lane.mark} style={at(minute)} />
+                  ))}
+                  <span class="sweep" />
+                </span>
+              </div>
+            ))
+          }
+          <div class="axis" aria-hidden="true">
+            <span></span>
+            <span class="ticks"><span>:00</span><span>:15</span><span>:30</span><span>:45</span><span>:00</span></span>
+          </div>
+        </div>
+        <ul class="slow">
+          {
+            SLOWER.map(([icon, name, when]) => (
+              <li>
+                <span class="how-icon">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[icon]} />
+                </span>
+                <span>
+                  <strong>{name}</strong>
+                  <span>{when}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+    </section>
+
+    <section class="sec" id="when-it-breaks">
+      <div class="wrap">
+        <span class="kicker"><b>05</b>When something breaks</span>
+        <h2>Two fails to open.<br /> Two passes to close.</h2>
+        <p class="sub">An email when an incident opens, and another when it recovers. The status page shows it too.</p>
+        <div class="brk">
+          <div class="brk-steps"><IncidentSteps /></div>
+          <ul class="notes">
+            {
+              NOTES.map(([icon, name, text]) => (
+                <li>
+                  <span class="how-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true" set:html={ICONS[icon]} />
+                  </span>
+                  <span>
+                    <strong>{name}</strong>
+                    <span>{text}</span>
+                  </span>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="what-changed">
+      <div class="wrap">
+        <span class="kicker"><b>06</b>What changed</span>
+        <h2>See what was happening when it broke.</h2>
+        <p class="sub">
+          Each incident shows what infrared saw, where to look next, and the deploys and provider incidents on its path
+          around the time it opened.
+        </p>
+        <ul class="looks">
+          {
+            LOOKS.map(([name, text]) => (
+              <li>
+                <strong>{name}</strong>
+                <span>{text}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="look-shot">
+          <Screenshot class="look-wide theme-dark-only" name="incident-dark" alt="An open incident's Where to look: what infrared saw, where to look next, and the deploys and provider incident happening at the same time" sizes="(max-width: 1199px) 100vw, 1136px" />
+          <Screenshot class="look-wide theme-light-only" name="incident-light" alt="An open incident's Where to look: what infrared saw, where to look next, and the deploys and provider incident happening at the same time" sizes="(max-width: 1199px) 100vw, 1136px" />
+          <Screenshot class="look-narrow theme-dark-only" name="incident-phone-dark" alt="What was happening at the same time as an open incident: a deploy before it, a rollback after, and a provider incident" sizes="356px" />
+          <Screenshot class="look-narrow theme-light-only" name="incident-phone-light" alt="What was happening at the same time as an open incident: a deploy before it, a rollback after, and a provider incident" sizes="356px" />
+        </div>
+      </div>
+    </section>
+
+    <section class="sec" id="where-it-runs">
+      <div class="wrap">
+        <span class="kicker"><b>07</b>Where it runs</span>
+        <h2>It runs in your Cloudflare account. Nothing runs in ours.</h2>
+        <p class="sub">
+          Setup creates two Workers and their storage in your account. There's no hosted service in between, and no
+          telemetry.
+        </p>
+        <AccountDiagram />
+      </div>
+    </section>
+
+    <section class="sec">
+      <div class="wrap">
+        <div class="how-cta">
+          <div>
+            <h2>See it running.</h2>
+            <p class="sub">The demo is the real dashboard, with an example stack, in your browser.</p>
+          </div>
+          <div class="how-ctas">
+            <a class="button button-primary" href="/demo/">
+              Try the demo
+              <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+            </a>
+            <a class="button button-secondary" href="/docs/install/">Install guide</a>
+          </div>
+        </div>
+        <p class="how-docs">
+          More in the docs:
+          <a class="more" href="/docs/what-runs/">
+            What runs in your account
+            <svg viewBox="0 0 12 12" aria-hidden="true"><path d={ARROW}></path></svg>
+          </a>
+        </p>
+      </div>
+    </section>
+  </div>
+</Site>

@@ -1,0 +1,58 @@
+---
+// A monitored address on the hero map. The one that fails carries its outage card on top, shown on the
+// map's 16-second cycle.
+import PlatformMark from "../../PlatformMark.astro";
+import type { MapEndpointData } from "./data.ts";
+
+interface Props {
+  endpoint: MapEndpointData;
+  style?: string;
+}
+
+const { endpoint, style } = Astro.props;
+---
+
+<div class="ep" style={style}>
+  <div class="hd">
+    <PlatformMark name="globe" />
+    <div>
+      <div class="k">Endpoint</div>
+      <span class="u">{endpoint.host}</span>
+    </div>
+  </div>
+  <div class="mx">
+    <span class="st"><span class="sd"></span>Operational</span>
+    <span><b>{endpoint.latency}</b></span>
+    <span>12 s ago</span>
+  </div>
+  <div class="bars"></div>
+  {
+    endpoint.fails === true && (
+      <div class="fail">
+        <div class="hd">
+          <PlatformMark name="globe" />
+          <div>
+            <div class="k">Endpoint</div>
+            <span class="u">{endpoint.host}</span>
+          </div>
+        </div>
+        <div class="mx">
+          <span class="st">
+            <svg viewBox="0 0 16 16" class="warn-icon">
+              <path d="M8 2 15 14H1Z" />
+              <path d="M8 6.5v3.5M8 12v.01" />
+            </svg>
+            Outage
+          </span>
+          <span>
+            down <b>2 min</b>
+          </span>
+          <span>
+            <b>network error</b>
+          </span>
+        </div>
+        <div class="bars" />
+      </div>
+    )
+  }
+</div>

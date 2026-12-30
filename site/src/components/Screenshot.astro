@@ -1,0 +1,40 @@
+---
+// A screenshot of the app, served as site/scripts/screenshots.ts saved it: one lossless WebP for
+// each width, named `name-width.webp`, with no resizing or re-encoding, which would smooth
+// Chromium's gradient dither into visible steps. Loads lazily, so the other theme's copy is never
+// fetched while it's hidden.
+import type { ImageMetadata } from "astro";
+
+interface Props {
+  /** The screenshot's name and theme, such as "control-dark". */
+  name: string;
+  alt: string;
+  sizes: string;
+  class?: string;
+}
+
+const { name, alt, sizes, class: className } = Astro.props;
+
+const files = import.meta.glob<{ default: ImageMetadata }>("../assets/screens/*.webp", {
+  eager: true,
+});
+const pattern = new RegExp(`/${name}-(\\d+)\\.webp$`);
+const images = Object.entries(files)
+  .filter(([path]) => pattern.test(path))
+  .map(([, module]) => module.default)
+  .sort((a, b) => a.width - b.width);
+const largest = images.at(-1);
+if (largest === undefined) throw new Error(`No screenshot named ${name}: run npm run site:screenshots`);
+---
+
+<img
+  class={className}
+  src={largest.src}
+  srcset={images.map((image) => `${image.src} ${String(image.width)}w`).join(", ")}
+  sizes={sizes}
+  width={largest.width}
+  height={largest.height}
+  alt={alt}
+  loading="lazy"
+  decoding="async"
+/>

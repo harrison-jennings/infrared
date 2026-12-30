@@ -1,0 +1,86 @@
+---
+import PlatformMark from "../PlatformMark.astro";
+import type { LogoKey } from "../../../../src/web/topology/logos.ts";
+// What infrared reads today, and what the platform work in progress adds (Netlify deploys, built-in
+// status for Fly.io, Supabase and Render): each moves out of "soon" as it ships. The rows sit
+// under the cards on what infrared watches, not in the hero, where they read as a list of the map's.
+interface SourceGroup {
+  label: string;
+  now: readonly (readonly [LogoKey, string])[];
+  soon: readonly (readonly [LogoKey, string])[];
+  link?: { label: string; href: string };
+}
+
+const SOURCES: readonly SourceGroup[] = [
+  {
+    label: "Reads from",
+    now: [
+      ["github", "GitHub"],
+      ["actions", "GitHub Actions"],
+      ["workers", "Cloudflare Workers"],
+      ["cloudflare", "Workers Builds"],
+      ["vercel", "Vercel"],
+      ["vscode", "VS Code Marketplace"],
+      ["openVsx", "Open VSX"],
+    ],
+    soon: [["netlify", "Netlify"]],
+  },
+  {
+    label: "Provider status from",
+    now: [
+      ["cloudflare", "Cloudflare"],
+      ["github", "GitHub"],
+      ["vercel", "Vercel"],
+      ["netlify", "Netlify"],
+      ["resend", "Resend"],
+      ["googleCloud", "Google Cloud"],
+    ],
+    link: { label: "Any Statuspage", href: "/docs/guides/topology/#provider-status" },
+    soon: [
+      ["fly", "Fly.io"],
+      ["supabase", "Supabase"],
+      ["render", "Render"],
+    ],
+  },
+];
+
+
+const ARROW = "M2 6h7.5M6.5 3 9.5 6l-3 3";
+---
+
+<div class="src-panel" role="group" aria-label="What infrared reads">
+  {
+    SOURCES.map((group) => (
+      <div class="src-row">
+        <h3 class="src-label">{group.label}</h3>
+        <ul class="src-grid">
+          {group.now.map(([mark, name]) => (
+            <li class="src">
+              <PlatformMark name={mark} />
+              {name}
+            </li>
+          ))}
+          {group.link && (
+            <li class="src src-link">
+              <a href={group.link.href}>
+                {group.link.label}
+                <svg viewBox="0 0 12 12" aria-hidden="true">
+                  <path d={ARROW} />
+                </svg>
+              </a>
+            </li>
+          )}
+        </ul>
+        <ul class="src-grid src-soon-row">
+          <li class="soon-label">Coming soon</li>
+          {group.soon.map(([mark, name]) => (
+            <li class="src src-soon">
+              <PlatformMark name={mark} />
+              {name}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))
+  }
+</div>

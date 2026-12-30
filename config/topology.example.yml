@@ -1,0 +1,204 @@
+# yaml-language-server: $schema=./topology.schema.json
+#
+# A neutral example topology: one website deployed by Workers Builds, one API that proxies to a
+# backend service, deployed by GitHub Actions, and one service on GitLab and Fly.io that reports its
+# own runs. See docs/guides/topology.md for the full format.
+
+version: 1
+
+# Optional: the IANA time zone for times in alert and notice emails, with UTC beside each one. UTC
+# when left out.
+# alertEmail:
+#   timeZone: Australia/Sydney
+
+# Optional: a public status page. Only monitors with a public block appear on it, under their public
+# name; the monitored URL is never shown. Leave statusPage out for no public page.
+statusPage:
+  title: example.com
+  link: https://www.example.com/
+  timeZone: Australia/Sydney
+  profiles:
+    - { platform: github, url: https://github.com/example-org }
+
+# Optional: Cloudflare and Vercel data centres to show in runtime nodes' details, by code, and other
+# status pages that publish an Atlassian Statuspage feed, by address. Nodes can depend on their
+# components.
+providers:
+  cloudflare:
+    locations: [SYD, MEL]
+  fly:
+    name: Fly.io
+    statuspage: https://status.flyio.net
+
+# Optional: the Cloudflare account's workers.dev subdomain, so a pull request's preview can be linked
+# when its repository doesn't record the address.
+cloudflare:
+  workersDev: example
+
+# Optional: "minimal" keeps no commit messages or error lines from GitHub. The default is "full".
+privacy: full
+
+# Optional: things outside infrared that send it signed reports of their runs and versions, for
+# what no connector reads. Each one's key is the Worker secret REPORT_KEY_<ID> (here
+# REPORT_KEY_GITLAB_CI). See docs/guides/reporting.md.
+reporters:
+  - id: gitlab-ci
+    label: GitLab CI
+
+projects:
+  - id: example-site
+    label: Example site
+    repository: example-org/example-site
+    nodes:
+      - id: example-site-repo
+        kind: repository
+        label: example-site
+        # Optional: read CI, pull requests and previews through infrared's GitHub App.
+        source: { connector: github }
+      - id: example-site-build
+        kind: delivery
+        label: Workers Builds
+        pipeline: workers-builds
+        # Builds of this Worker, from the check runs Workers Builds posts to GitHub.
+        source: { connector: github, worker: example-site }
+      - id: example-site-worker
+        kind: runtime
+        label: example-site
+        platform: cloudflare-workers
+      - id: example-site-endpoint
+        kind: endpoint
+        label: www.example.com
+        monitor: example-site-home
+    edges:
+      - { from: example-site-repo, to: example-site-build, relationship: deploys-through }
+      - { from: example-site-build, to: example-site-worker, relationship: deploys }
+      - { from: example-site-worker, to: example-site-endpoint, relationship: serves }
+
+  - id: example-api
+    label: Example API
+    repository: example-org/example-api
+    nodes:
+      - id: example-api-repo
+        kind: repository
+        label: example-api
+        source: { connector: github }
+      - id: example-api-deploy
+        kind: delivery
+        label: GitHub Actions
+        pipeline: github-actions
+        # Runs of this workflow file, with their steps.
+        source: { connector: github, workflow: deploy.yml }
+      - id: example-api-worker
+        kind: runtime
+        label: example-api
+        platform: cloudflare-workers
+      - id: example-api-backend
+        kind: runtime
+        label: Backend on Cloud Run
+        platform: google-cloud-run
+        # Optional: replaces the platform's default provider components. Here, only Cloud Run
+        # incidents in Sydney, or global ones, apply.
+        providers:
+          - provider: google-cloud
+            components: [Cloud Run]
+            regions: [australia-southeast1]
+      - id: example-api-endpoint
+        kind: endpoint
+        label: api.example.com
+        monitor: example-api-health
+    edges:
+      - { from: example-api-repo, to: example-api-deploy, relationship: deploys-through }
+      - { from: example-api-deploy, to: example-api-worker, relationship: deploys }
+      - { from: example-api-worker, to: example-api-backend, relationship: proxies-to }
+      - { from: example-api-worker, to: example-api-endpoint, relationship: serves }
+
+  # A stack no connector reads: GitLab CI deploys to Fly.io, and reports each run and version.
+  - id: stock-api
+    label: Stock API
+    repository: example-org/stock-api
+    nodes:
+      - id: stock-api-repo
+        kind: repository
+        label: stock-api
+        # Hosted on GitLab rather than GitHub; its CI runs are reported.
+        tool: { name: GitLab, mark: gitlab }
+        source: { connector: report, reporter: gitlab-ci }
+      - id: stock-api-deploy
+        kind: delivery
+        label: Deploy
+        pipeline: other
+        tool: { name: GitLab CI, mark: gitlab }
+        source: { connector: report, reporter: gitlab-ci }
+      - id: stock-api-runtime
+        kind: runtime
+        label: stock-api
+        platform: other
+        tool: { name: Fly.io, mark: fly }
+        source: { connector: report, reporter: gitlab-ci }
+    edges:
+      - { from: stock-api-repo, to: stock-api-deploy, relationship: deploys-through }
+      - { from: stock-api-deploy, to: stock-api-runtime, relationship: deploys }
+
+monitors:
+  # Leave `assertion` out to check status only: any 2xx response, without reading the body.
+  #
+  # A structural HTML check: any 2xx response whose first 32 KiB contain a canonical link pointing
+  # at the home page. Use `endsWith` instead of `equals`, or omit `attribute` to compare the
+  # element's text (for example, `selector: title`).
+  - id: example-site-home
+    label: Example site
+    project: example-site
+    url: https://www.example.com/
+    # On the status page as "Website", linking to the home page.
+    public: { name: Website, link: https://www.example.com/ }
+    assertion:
+      type: html
+      selector: 'link[rel="canonical"]'
+      attribute: href
+      equals: https://www.example.com/
+      maxBytes: 32768
+
+  # An exact health check with every optional setting shown at its default value.
+  - id: example-api-health
+    label: Example API health
+    project: example-api
+    url: https://api.example.com/healthz
+    enabled: true
+    method: GET
+    intervalSeconds: 60
+    timeoutMs: 10000
+    assertion:
+      type: exact
+      value: ok
+      expectedStatus: 200
+      maxBytes: 64
+    incidentPolicy:
+      failuresToOpen: 2
+      successesToRecover: 2
+
+# Work infrared expects to hear from through a reporter, judged from its first report on.
+heartbeats:
+  # A nightly stock import on Fly.io: due at 02:30 Melbourne time, with half an hour to finish.
+  - id: stock-import
+    label: Stock import
+    project: stock-api
+    on: stock-api-runtime
+    reporter: gitlab-ci
+    cron: "30 2 * * *"
+    timezone: Australia/Melbourne
+    grace: 30m
+  # A cache warm-up that runs again six hours after its last pass.
+  - id: cache-warm
+    label: Cache warm-up
+    project: stock-api
+    on: stock-api-runtime
+    reporter: gitlab-ci
+    every: 6h
+
+# Domains whose name servers, DNSSEC and registration infrared reads. Their hosts are the enabled
+# monitors' hosts on them, here www.example.com and api.example.com.
+domains:
+  - name: example.com
+  # A registry that publishes no expiry date, such as .au: declare when it renews.
+  - name: example.com.au
+    renews: 2028-11-05

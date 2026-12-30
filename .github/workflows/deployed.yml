@@ -1,0 +1,228 @@
+name: Deployed version
+
+# Records each Cloudflare Workers Builds deployment as a GitHub deployment, so Preview and Production
+# deployments appear on the repository's home page and on pull requests. It never deploys anything.
+#
+# When Cloudflare finishes building a Worker it posts a check on the commit ("Workers Builds:
+# infrared-dev", "Workers Builds: infrared-dev-status" or "Workers Builds: infrared-site"), and GitHub
+# runs this workflow for it (check_run). Each Worker has environments of its own, since GitHub shows
+# only the newest deployment in each:
+# - another branch: a Preview deployment ("Preview" for infrared, "Status page preview" for the
+#   status page, "Website preview" for the website), linked to the branch's Preview URL for that
+#   Worker;
+# - main: a Production deployment ("Production", "Status page" or "Website"), linked to its address.
+#   infrared's and the website's are smoke-tested.
+# Each deployment succeeds or fails with Cloudflare's build.
+#
+# Every app's finished check starts this workflow (check_run cannot be filtered by name), so runs for
+# other checks, such as CI's "checks", skip their jobs. Each job also requires the check to be
+# Cloudflare's: a check's name is only a name, and a fork's pull request can add a CI job called
+# "Workers Builds: infrared-dev" from a branch it calls main. check_run runs this file as it is on
+# main, so changes here take effect once merged.
+run-name: "${{ github.event.check_run.name }}: ${{ github.event.check_run.check_suite.head_branch }}"
+
+on:
+  check_run:
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  preview:
+    name: Record the Preview deployment
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages'
+      && (github.event.check_run.name == 'Workers Builds: infrared-dev'
+      || github.event.check_run.name == 'Workers Builds: infrared-dev-status'
+      || github.event.check_run.name == 'Workers Builds: infrared-site')
+      && github.event.check_run.check_suite.head_branch != 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: preview-${{ github.event.check_run.name }}-${{ github.event.check_run.check_suite.head_branch }}
+      cancel-in-progress: true
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          # Passed as data, never interpolated into the script: branch names can contain anything.
+          BRANCH: ${{ github.event.check_run.check_suite.head_branch }}
+          SHA: ${{ github.event.check_run.head_sha }}
+          CONCLUSION: ${{ github.event.check_run.conclusion }}
+          CHECK: ${{ github.event.check_run.name }}
+        run: |
+          case "$CHECK" in
+            "Workers Builds: infrared-dev") worker=infrared-dev environment=Preview ;;
+            "Workers Builds: infrared-dev-status") worker=infrared-dev-status environment="Status page preview" ;;
+            *) worker=infrared-site environment="Website preview" ;;
+          esac
+          url=$(bash scripts/deployments/preview-url.sh "$BRANCH" "$worker")
+          id=$(bash scripts/deployments/record-deployment.sh start "$environment" "$BRANCH" "$SHA")
+          [ -n "$id" ] || exit 0
+          if [ "$CONCLUSION" = success ]; then
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url"
+          else
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url"
+            echo "::error::Cloudflare's Preview build of $worker did not succeed: $CONCLUSION"
+            exit 1
+          fi
+
+  production:
+    name: Record and smoke-test the Production deployment
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages'
+      && github.event.check_run.name == 'Workers Builds: infrared-dev'
+      && github.event.check_run.check_suite.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: production
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.check_run.head_sha }}
+          CONCLUSION: ${{ github.event.check_run.conclusion }}
+          # Cloudflare's check summary, which names the deployed version. Passed as data.
+          SUMMARY: ${{ github.event.check_run.output.summary }}
+          # A dedicated Access service token, used only to smoke-test production through the Access
+          # application for infrared's Previews. The smoke test skips while these are unset.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.INFRARED_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.INFRARED_ACCESS_CLIENT_SECRET }}
+        run: |
+          url=https://dev-ops.harrisonjennings.au
+          id=$(bash scripts/deployments/record-deployment.sh start Production main "$SHA")
+          [ -n "$id" ] || exit 0
+          if [ "$CONCLUSION" != success ]; then
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url/"
+            echo "::error::Cloudflare's production build or deploy did not succeed: $CONCLUSION"
+            exit 1
+          fi
+          read -r version_url version < <(bash scripts/deployments/version-url.sh "$SUMMARY") || true
+          if [ -z "${version:-}" ]; then
+            echo "::warning::Smoke test skipped: Cloudflare's check didn't name the deployed version."
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url/"
+            exit 0
+          fi
+          if bash scripts/deployments/smoke-test.sh "$version_url" "$version"; then
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url/"
+          else
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url/"
+            exit 1
+          fi
+
+  status-production:
+    name: Record the status page's Production deployment
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages'
+      && github.event.check_run.name == 'Workers Builds: infrared-dev-status'
+      && github.event.check_run.check_suite.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: status-production
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.check_run.head_sha }}
+          CONCLUSION: ${{ github.event.check_run.conclusion }}
+        run: |
+          url=https://dev-status.harrisonjennings.au/
+          id=$(bash scripts/deployments/record-deployment.sh start "Status page" main "$SHA")
+          [ -n "$id" ] || exit 0
+          if [ "$CONCLUSION" = success ]; then
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url"
+          else
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url"
+            echo "::error::Cloudflare's production build or deploy of the status page did not succeed: $CONCLUSION"
+            exit 1
+          fi
+
+  site-production:
+    name: Record and smoke-test the website's Production deployment
+    if: >-
+      github.event.check_run.app.slug == 'cloudflare-workers-and-pages'
+      && github.event.check_run.name == 'Workers Builds: infrared-site'
+      && github.event.check_run.check_suite.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      deployments: write
+    concurrency:
+      group: site-production
+      cancel-in-progress: false
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Record the deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          SHA: ${{ github.event.check_run.head_sha }}
+          CONCLUSION: ${{ github.event.check_run.conclusion }}
+          # Cloudflare's check summary, which names the deployed version. Passed as data.
+          SUMMARY: ${{ github.event.check_run.output.summary }}
+          # The same service token as infrared's smoke test, allowed by the website's Previews'
+          # Access application too.
+          CF_ACCESS_CLIENT_ID: ${{ secrets.INFRARED_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.INFRARED_ACCESS_CLIENT_SECRET }}
+        run: |
+          url=https://infrared.harrisonjennings.au/
+          id=$(bash scripts/deployments/record-deployment.sh start Website main "$SHA")
+          [ -n "$id" ] || exit 0
+          if [ "$CONCLUSION" != success ]; then
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url"
+            echo "::error::Cloudflare's production build or deploy of the website did not succeed: $CONCLUSION"
+            exit 1
+          fi
+          read -r version_url version < <(bash scripts/deployments/version-url.sh "$SUMMARY" infrared-site) || true
+          if [ -z "${version:-}" ]; then
+            echo "::warning::Smoke test skipped: Cloudflare's check didn't name the deployed version."
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url"
+            exit 0
+          fi
+          if bash scripts/deployments/site-smoke-test.sh "$version_url"; then
+            bash scripts/deployments/record-deployment.sh finish "$id" success "$url"
+          else
+            bash scripts/deployments/record-deployment.sh finish "$id" failure "$url"
+            exit 1
+          fi

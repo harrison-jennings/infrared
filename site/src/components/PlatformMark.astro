@@ -1,0 +1,54 @@
+---
+// A platform's mark on a tinted tile, as the dashboard draws it (../../src/web/topology/logos.ts),
+// plus a few plain icons for things that aren't platforms. Decorative: the text beside it names it.
+import { LOGOS, type Logo, type LogoKey } from "../../../src/web/topology/logos.ts";
+
+type Icon = "globe" | "person" | "people" | "pulse";
+
+interface Props {
+  name: LogoKey | Icon;
+  /** sm: inside a chip; md: on a node (the default); lg: a heading's mark. */
+  size?: "sm" | "md" | "lg";
+}
+const { name, size = "md" } = Astro.props;
+
+const GLOBE =
+  "M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm6.9 6h-2.95a15.7 15.7 0 0 0-1.38-3.56A8.03 8.03 0 0 1 18.9 8ZM12 4.04c.83 1.2 1.48 2.53 1.91 3.96h-3.82c.43-1.43 1.08-2.76 1.91-3.96ZM4.26 14a8.2 8.2 0 0 1 0-4h3.38a16.5 16.5 0 0 0 0 4H4.26Zm.84 2h2.95c.32 1.25.78 2.45 1.38 3.56A7.99 7.99 0 0 1 5.1 16Zm2.95-8H5.1a7.99 7.99 0 0 1 4.33-3.56A15.7 15.7 0 0 0 8.05 8ZM12 19.96A14.1 14.1 0 0 1 10.09 16h3.82A14.1 14.1 0 0 1 12 19.96ZM14.34 14H9.66a14.7 14.7 0 0 1 0-4h4.68a14.7 14.7 0 0 1 0 4Zm.25 5.56c.6-1.11 1.06-2.31 1.38-3.56h2.95a8.03 8.03 0 0 1-4.33 3.56ZM16.36 14a16.5 16.5 0 0 0 0-4h3.38a8.2 8.2 0 0 1 0 4h-3.38Z";
+
+const logo: Logo | null = name in LOGOS ? LOGOS[name as LogoKey] : null;
+const style = logo
+  ? logo.neutral === true
+    ? `--brand:${logo.color};--brand-tile:var(--logo-neutral-tile);--brand-ring:var(--logo-neutral-ring)`
+    : `--brand:${logo.color}`
+  : "--brand:var(--ir-muted)";
+---
+
+<span class:list={["pm", `pm-${size}`]} style={style} aria-hidden="true">
+  {
+    logo ? (
+      <svg viewBox={logo.viewBox ?? "0 0 24 24"}>
+        {logo.parts ? logo.parts.map((part) => <path d={part.d} fill={part.fill} />) : <path d={logo.path} />}
+      </svg>
+    ) : name === "globe" ? (
+      <svg viewBox="0 0 24 24">
+        <path d={GLOBE} />
+      </svg>
+    ) : name === "person" ? (
+      <svg viewBox="0 0 16 16" class="pm-line">
+        <circle cx="8" cy="5.5" r="2.6" />
+        <path d="M3 14c.6-2.8 2.6-4.2 5-4.2s4.4 1.4 5 4.2" />
+      </svg>
+    ) : name === "people" ? (
+      <svg viewBox="0 0 16 16" class="pm-line">
+        <circle cx="6" cy="6" r="2.2" />
+        <path d="M1.8 13.5c.5-2.3 2.1-3.5 4.2-3.5s3.7 1.2 4.2 3.5" />
+        <circle cx="11.2" cy="5.2" r="1.8" />
+        <path d="M11.5 9.3c1.6.2 2.6 1.3 3 3.2" />
+      </svg>
+    ) : (
+      <svg viewBox="0 0 16 16" class="pm-line">
+        <path d="M1.5 8h3l1.6-4 3.4 8 1.6-4h3.4" />
+      </svg>
+    )
+  }
+</span>
