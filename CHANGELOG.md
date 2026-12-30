@@ -7,28 +7,24 @@ applies any new migrations.
 
 ## Unreleased
 
-The first release: `getinfrared`, with the `infrared` command, and `create-infrared`.
+## 0.1.0
 
-Alert and notice emails give times in the topology's `alertEmail.timeZone`, with UTC beside them,
-and in UTC when it's left out.
+The first release: `getinfrared`, with the Workers, the web app, the D1 migrations and the
+`infrared` command, and `create-infrared`, which starts a new install with `npm create infrared`.
 
-In a public repository, a pull request from a fork can no longer pass for the default branch: its
-runs and branch are named after the fork (`someone:main`) and are only ever that pull request's CI.
-Vercel's statuses and previews count only when Vercel's App posted them. Webhook bodies are capped
-as they're read, and a GitHub delivery whose handling failed can be redelivered.
+- **A live map of each project,** from commit and CI to deploy, runtime and live address, with each
+  address checked every minute and what providers' status pages report beside each node.
+- **Incidents:** two failures in a row open one, with an alert email when it opens and when it
+  recovers, what infrared saw, where to look, and the deploys, commits and provider incidents on
+  that endpoint's path.
+- **Connectors:** a GitHub App, a Cloudflare token, the VS Code Marketplace and Open VSX, and
+  signed reports for anything else.
+- **Heartbeats** for scheduled jobs, **domain and certificate** checks, a **public status page**
+  with incident updates and planned maintenance, and **uptime** over 30 and 90 days with exports.
+- **It watches itself:** an outside heartbeat service hears from every cycle, and a failure drill
+  rehearses the whole path.
 
-The dashboard and the status page send HSTS. The status page shows "Status isn't available yet",
-not an error, for a snapshot it can't render, and emails and the status page give UTC for a time
-zone the Workers runtime doesn't know.
+### Upgrading
 
-`getinfrared` depends on exactly the Wrangler version it was released with, not a range, so an
-install deploys with the Wrangler that release was checked with.
-
-The System page's Cycles today no longer counts one more cycle than were due, and the status
-page's maintenance card no longer has a gap above its title. Its This deployment card keeps all
-five facts on one row. Its Consoles link to the install's own Worker and Workflows, by the
-Worker's name rather than always `infrared`, and its GitHub link is labelled as infrared's releases
-and issues.
-
-`infrared doctor` reports a status page as behind Access only when it redirects to a
-`cloudflareaccess.com` host, not to any address that mentions one.
+Nothing to do: this is the first release.
+[The install guide](https://infrared.harrisonjennings.au/docs/install/) starts a new install.
