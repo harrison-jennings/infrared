@@ -13,6 +13,12 @@ updates:
       # moves there.
       - dependency-name: "@cloudflare/vite-plugin"
         update-types: ["version-update:semver-major"]
+      # Version 6 ships only .woff2, which satori can't read, and the social cards and README banner
+      # draw from the .woff files. Remove this once they read another format.
+      - dependency-name: "@fontsource/geist"
+        update-types: ["version-update:semver-major"]
+      - dependency-name: "@fontsource/geist-mono"
+        update-types: ["version-update:semver-major"]
     groups:
       minor-and-patch:
         update-types: [minor, patch]
