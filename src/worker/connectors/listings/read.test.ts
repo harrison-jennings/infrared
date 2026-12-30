@@ -2,7 +2,7 @@ import { env } from "cloudflare:workers";
 import { beforeEach, describe, expect, it } from "vitest";
 import type { CompiledTopology } from "../../../shared/topology";
 import { readListings as readStored } from "../../db/listings";
-import { readListings } from "./read";
+import { LISTING_MAX_BYTES, readListings } from "./read";
 import { readListingsState } from "./state";
 
 const db = env.DB;
@@ -92,6 +92,56 @@ function fake(openVsxVersion: string, openVsxStatus = 200) {
   return { calls, fetcher };
 }
 
+const npmTopology: Pick<CompiledTopology, "projects"> = {
+  projects: [
+    {
+      id: "notes",
+      label: "Notes",
+      repository: "acme/notes",
+      icon: null,
+      nodes: [
+        {
+          id: "notes-cli",
+          kind: "listing",
+          label: "@acme/notes-cli",
+          marketplace: "npm",
+          package: "@acme/notes-cli",
+        },
+        {
+          id: "notes-gone",
+          kind: "listing",
+          label: "notes-gone",
+          marketplace: "npm",
+          package: "notes-gone",
+        },
+      ],
+      edges: [],
+    },
+  ],
+};
+
+/** The registry: @acme/notes-cli's document, `large` past the size cap; notes-gone, missing. */
+function fakeNpm(large = false) {
+  const calls: string[] = [];
+  const fetcher = (input: URL, init: RequestInit) => {
+    calls.push(`${init.method ?? "GET"} ${input.toString()}`);
+    if (input.pathname === "/-/package/@acme%2fnotes-cli/dist-tags") {
+      return Promise.resolve(Response.json({ latest: "1.2.0" }));
+    }
+    if (input.pathname === "/@acme%2fnotes-cli") {
+      const document = {
+        "dist-tags": { latest: "1.2.0" },
+        versions: { "1.1.9": {}, "1.2.0": {} },
+        time: { "1.1.9": "2026-11-10T09:00:00Z", "1.2.0": "2026-11-20T09:00:00Z" },
+        ...(large ? { readme: "x".repeat(LISTING_MAX_BYTES) } : {}),
+      };
+      return Promise.resolve(Response.json(document));
+    }
+    return Promise.resolve(Response.json({ error: "Not found" }, { status: 404 }));
+  };
+  return { calls, fetcher };
+}
+
 beforeEach(async () => {
   await db.batch([
     db.prepare("DELETE FROM listings"),
@@ -145,6 +195,39 @@ describe("readListings", () => {
     expect(state?.listings).toContainEqual({
       node: "notes-openvsx",
       problem: "Read failed · HTTP 503",
+    });
+  });
+
+  it("reads an npm package from the registry, encoding its scope", async () => {
+    const { calls, fetcher } = fakeNpm();
+    expect(await readListings(db, fetcher, npmTopology, NOW)).toEqual({ listings: 2, read: 1 });
+    expect(calls).toEqual([
+      "GET https://registry.npmjs.org/@acme%2fnotes-cli",
+      "GET https://registry.npmjs.org/notes-gone",
+    ]);
+    expect((await readStored(db, ["notes-cli"])).get("notes-cli")).toMatchObject({
+      version: "1.2.0",
+      publishedAt: "2026-11-20T09:00:00.000Z",
+      versions: ["1.2.0", "1.1.9"],
+      url: "https://www.npmjs.com/package/@acme/notes-cli",
+    });
+    expect((await readListingsState(db))?.listings).toContainEqual({
+      node: "notes-gone",
+      problem: "Not found on the marketplace",
+    });
+  });
+
+  it("reads an npm package's dist-tags when its document is past the size cap", async () => {
+    const { calls, fetcher } = fakeNpm(true);
+    await readListings(db, fetcher, npmTopology, NOW);
+    expect(calls.slice(0, 2)).toEqual([
+      "GET https://registry.npmjs.org/@acme%2fnotes-cli",
+      "GET https://registry.npmjs.org/-/package/@acme%2fnotes-cli/dist-tags",
+    ]);
+    expect((await readStored(db, ["notes-cli"])).get("notes-cli")).toMatchObject({
+      version: "1.2.0",
+      publishedAt: null,
+      versions: ["1.2.0"],
     });
   });
 });

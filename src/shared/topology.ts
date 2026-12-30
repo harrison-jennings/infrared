@@ -8,7 +8,16 @@ import type { ProviderInfo, ProviderMapping } from "./providers.ts";
 export type NodeKind = "repository" | "delivery" | "runtime" | "endpoint" | "listing";
 export type Relationship =
   "deploys-through" | "deploys" | "serves" | "proxies-to" | "publishes" | "writes-to";
-export type Marketplace = "vscode-marketplace" | "open-vsx";
+export type Marketplace = "vscode-marketplace" | "open-vsx" | "npm";
+/** The marketplaces that list VS Code extensions, by publisher and name. */
+export type ExtensionMarketplace = Exclude<Marketplace, "npm">;
+
+/** What the map and messages call each marketplace. */
+export const MARKETPLACE_NAMES: Record<Marketplace, string> = {
+  "vscode-marketplace": "VS Code Marketplace",
+  "open-vsx": "Open VSX",
+  npm: "npm",
+};
 /** `other` is any pipeline infrared has no name for, named by the node's `tool`. */
 export type DeliveryPipeline =
   "workers-builds" | "github-actions" | "dataform" | "vercel" | "netlify" | "other";
@@ -185,11 +194,27 @@ export interface EndpointNode extends NodeBase {
  * read from the marketplace's public API, with no credentials, and compared with the project's
  * GitHub release. Like an endpoint, it never carries a provider chip.
  */
-export interface ListingNode extends NodeBase {
+export type ListingNode = ExtensionListingNode | PackageListingNode;
+
+/** A VS Code extension on the VS Code Marketplace or Open VSX. */
+export interface ExtensionListingNode extends NodeBase {
   kind: "listing";
-  marketplace: Marketplace;
+  marketplace: ExtensionMarketplace;
   /** The extension's identifier on the marketplace, publisher (or namespace) and name: "acme.notes". */
   extension: string;
+}
+
+/** A package on the npm registry. */
+export interface PackageListingNode extends NodeBase {
+  kind: "listing";
+  marketplace: "npm";
+  /** The package's name on npm, with its scope if it has one: "acme-cli" or "@acme/cli". */
+  package: string;
+}
+
+/** What a listing is called on its marketplace: the extension's identifier or the package's name. */
+export function listedName(node: ListingNode): string {
+  return node.marketplace === "npm" ? node.package : node.extension;
 }
 
 export type TopologyNode = RepositoryNode | DeliveryNode | RuntimeNode | EndpointNode | ListingNode;

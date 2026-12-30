@@ -1,5 +1,5 @@
 import type { ListingRecord } from "../../../shared/records";
-import type { Marketplace } from "../../../shared/topology";
+import type { ExtensionListingNode, PackageListingNode } from "../../../shared/topology";
 
 /*
  * Maps the marketplaces' public API responses to listing records. Only the live version, when it
@@ -9,12 +9,10 @@ import type { Marketplace } from "../../../shared/topology";
 /** Versions kept per listing. */
 export const LISTED_VERSIONS = 20;
 
-export interface ListingTarget {
-  node: string;
-  marketplace: Marketplace;
-  /** publisher.name, as the topology writes it. */
-  extension: string;
-}
+/** A listing node to read: an extension by publisher.name, or an npm package by its name. */
+export type ListingTarget =
+  | ({ node: string } & Pick<ExtensionListingNode, "marketplace" | "extension">)
+  | ({ node: string } & Pick<PackageListingNode, "marketplace" | "package">);
 
 function object(value: unknown): Record<string, unknown> | null {
   return typeof value === "object" && value !== null && !Array.isArray(value)
@@ -39,6 +37,8 @@ const VERSION = /^\d+(\.\d+){0,3}([-+][0-9A-Za-z.-]{1,32})?$/;
 
 /** The listing's public page. */
 export function listingUrl(target: ListingTarget): string {
+  // The topology's pattern keeps a package name to characters a URL takes as they are.
+  if (target.marketplace === "npm") return `https://www.npmjs.com/package/${target.package}`;
   const [publisher = "", name = ""] = target.extension.split(".");
   return target.marketplace === "open-vsx"
     ? `https://open-vsx.org/extension/${encodeURIComponent(publisher)}/${encodeURIComponent(name)}`
@@ -90,6 +90,52 @@ export function mapOpenVsx(body: unknown, target: ListingTarget): ListingRecord 
     version: version !== null && VERSION.test(version) ? version : null,
     publishedAt: time(extension.timestamp),
     versions: versions.slice(0, LISTED_VERSIONS),
+    url: listingUrl(target),
+  };
+}
+
+/** A pre-release version, such as 1.2.0-rc.1, which a listing's versions leave out. */
+function preRelease(version: string): boolean {
+  return /^[^+]*-/.test(version);
+}
+
+/**
+ * An npm registry document: the version its `latest` dist-tag names, when that was published, and
+ * its newest versions by publish time, pre-releases left out.
+ */
+export function mapNpm(body: unknown, target: ListingTarget): ListingRecord | null {
+  const document = object(body);
+  if (document === null) return null;
+  const latest = text(object(document["dist-tags"])?.latest);
+  const times = object(document.time) ?? {};
+  const versions = Object.keys(object(document.versions) ?? {})
+    .filter((version) => VERSION.test(version) && !preRelease(version))
+    .map((version) => ({ version, at: time(times[version]) }))
+    .sort((a, b) => (b.at ?? "").localeCompare(a.at ?? ""));
+  const version = latest !== null && VERSION.test(latest) ? latest : null;
+  return {
+    node: target.node,
+    version,
+    publishedAt: version === null ? null : time(times[version]),
+    versions: versions.slice(0, LISTED_VERSIONS).map((entry) => entry.version),
+    url: listingUrl(target),
+  };
+}
+
+/**
+ * An npm package's dist-tags, read when its registry document is too large to fetch: only the
+ * version `latest` names, without when it was published or the versions before it.
+ */
+export function mapNpmTags(body: unknown, target: ListingTarget): ListingRecord | null {
+  const tags = object(body);
+  if (tags === null) return null;
+  const latest = text(tags.latest);
+  const version = latest !== null && VERSION.test(latest) ? latest : null;
+  return {
+    node: target.node,
+    version,
+    publishedAt: null,
+    versions: version === null ? [] : [version],
     url: listingUrl(target),
   };
 }

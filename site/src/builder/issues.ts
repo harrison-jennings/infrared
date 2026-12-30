@@ -179,6 +179,12 @@ function fromSchema(parsed: Parsed, data: JsonObject, error: ErrorObject): Issue
           : `${ruleFor(schemaPath([...at, String(params.tag)])).label} is needed.`;
       path = [...at, String(params.tag)];
       break;
+    case "false schema": {
+      // A field another choice uses, such as an extension ID on an npm listing.
+      const name = at[at.length - 1];
+      message = `“${String(name)}” isn't a field here.`;
+      break;
+    }
     case "oneOf":
     case "if":
     case "anyOf":

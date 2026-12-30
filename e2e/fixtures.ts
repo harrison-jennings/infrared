@@ -1476,7 +1476,7 @@ function system(scenario: Scenario, drill: DrillView): SystemResponse {
       },
       {
         ...CONNECTORS.listings,
-        hosts: ["marketplace.visualstudio.com", "open-vsx.org"],
+        hosts: ["marketplace.visualstudio.com", "open-vsx.org", "registry.npmjs.org"],
         status: null,
         cloudflare: null,
         listings: {

@@ -94,9 +94,9 @@ export const DOCS: Readonly<Record<string, DocsPage>> = {
     label: "Certificates",
   },
   "connectors/listings.md": {
-    searchTitle: "Listings connector: VS Code Marketplace and Open VSX | infrared",
+    searchTitle: "Listings connector: VS Code Marketplace, Open VSX and npm | infrared",
     description:
-      "How infrared reads an extension's live version on the VS Code Marketplace and Open VSX, and compares it with GitHub releases.",
+      "How infrared reads a listing's live version on the VS Code Marketplace, Open VSX and npm, and compares it with GitHub releases.",
     label: "Listings",
   },
   "using/dashboard.md": {

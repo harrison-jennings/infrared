@@ -1,5 +1,6 @@
 import type { TopologyNodeView, TopologyProjectView } from "../../shared/api";
 import type { ProviderId } from "../../shared/providers";
+import { listedName, MARKETPLACE_NAMES } from "../../shared/topology";
 
 /** The states the ecosystem can be filtered by: an endpoint's runtime state, simplified. */
 export type StatusFilter = "any" | "outage" | "suspect" | "operational" | "maintenance" | "unknown";
@@ -71,7 +72,7 @@ function nodeText(node: TopologyNodeView): string {
           : node.kind === "repository"
             ? "GitHub"
             : node.kind === "listing"
-              ? `${node.marketplace === "open-vsx" ? "Open VSX" : "VS Code Marketplace"} ${node.extension}`
+              ? `${MARKETPLACE_NAMES[node.marketplace]} ${listedName(node)}`
               : "";
   const reported = infra?.reportedBy == null ? "" : " reported";
   return `${node.label} ${node.kind} ${platform ?? ""}${reported}`.toLowerCase();

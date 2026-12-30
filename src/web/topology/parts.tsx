@@ -2,6 +2,7 @@ import { Fragment, type PointerEvent, useState } from "react";
 import type { RecentCheck } from "../../shared/api";
 import {
   type DeliveryPipeline,
+  MARKETPLACE_NAMES,
   PIPELINE_NAMES,
   PLATFORM_NAMES,
   type RuntimePlatform,
@@ -11,7 +12,7 @@ import { StateIcon } from "../components/StateIcon";
 import { Tooltip, type TooltipAnchor } from "../components/Tooltip";
 import { REASON_LABELS } from "../format";
 import { type DeliveryWords, spaced } from "./delivery-words";
-import { brandStyle, type Logo, LOGOS, type LogoKey } from "./logos";
+import { brandStyle, type Logo, LOGOS, type LogoKey, MARKETPLACE_LOGOS } from "./logos";
 import { publicPath } from "../public-path";
 
 /*
@@ -68,7 +69,7 @@ export function logoFor(node: TopologyNode): LogoKey {
     return PIPELINE_LOGOS[node.pipeline];
   }
   if (node.kind === "runtime") return PLATFORM_LOGOS[node.platform];
-  if (node.kind === "listing") return node.marketplace === "open-vsx" ? "openVsx" : "vscode";
+  if (node.kind === "listing") return MARKETPLACE_LOGOS[node.marketplace];
   return "cloudflare";
 }
 
@@ -85,8 +86,7 @@ export function platformOf(node: TopologyNode): string {
             : PLATFORM_NAMES[node.platform];
     return node.reportedBy === null ? name : `${name} · reported`;
   }
-  if (node.kind === "listing")
-    return node.marketplace === "open-vsx" ? "Open VSX" : "VS Code Marketplace";
+  if (node.kind === "listing") return MARKETPLACE_NAMES[node.marketplace];
   return "Endpoint";
 }
 

@@ -64,7 +64,7 @@ be unique. Node IDs are unique across the whole topology, not only within a proj
 | `delivery`   | `id`, `label`, `pipeline` (`workers-builds`, `github-actions`, `dataform`, `vercel`, `netlify`, `other`), optional `source`, `schedules` and `tool` | A build and deployment path |
 | `runtime`    | `id`, `label`, `platform` (`cloudflare-workers`, `google-cloud-run`, `bigquery`, `vercel`, `netlify`, `other`), optional `source` and `tool`        | Where code runs             |
 | `endpoint`   | `id`, `label`, optional `monitor`                                                                                                                   | A public URL                |
-| `listing`    | `id`, `label`, `marketplace` (`vscode-marketplace`, `open-vsx`), `extension`                                                                        | A published package         |
+| `listing`    | `id`, `label`, `marketplace` (`vscode-marketplace`, `open-vsx`, `npm`), `extension` or `package`                                                    | A published package         |
 
 An endpoint's `monitor` names the monitor whose runtime state the endpoint displays.
 
@@ -80,7 +80,8 @@ specific thing rather than repeat the product:
   triggers don't, so name them for what they deploy, such as `Deploy main`.
 - **Runtime:** the Worker's or service's name.
 - **Endpoint:** the hostname.
-- **Listing:** the extension as its marketplace shows it, such as `acme.notes` or `acme/notes`.
+- **Listing:** the extension or package as its marketplace shows it, such as `acme.notes`,
+  `acme/notes` or `@acme/cli`.
 
 #### Pipelines and platforms infrared has no name for
 
@@ -113,11 +114,12 @@ infrared reads (see [Provider status](#provider-status)). GitHub can't read a re
 tool, so the compiler refuses a GitHub source there: [report it](#reporters) instead. Commit links
 go to GitHub only while the project's repository is on GitHub.
 
-A listing's `extension` is its identifier on the marketplace, publisher (or namespace) and name:
-`acme.notes`. The listings connector reads its live version from the marketplace's public API,
-with no credentials, and compares it with the project's newest GitHub release. Each extension is
-listed once per marketplace, and every listing needs a delivery that `publishes` it. Like an
-endpoint, a listing never carries a provider chip.
+A listing on the VS Code Marketplace or Open VSX names its `extension`: publisher (or namespace)
+and name, as in `acme.notes`. A listing on `npm` names its `package`, with its scope if it has one,
+as in `@acme/cli`. The listings connector reads its live version from the marketplace's public API,
+with no credentials, and compares it with the project's newest GitHub release. Each extension or
+package is listed once per marketplace, and every listing needs a delivery that `publishes` it.
+Like an endpoint, a listing never carries a provider chip.
 
 ```yaml
 - id: notes-release
@@ -130,6 +132,11 @@ endpoint, a listing never carries a provider chip.
   label: acme.notes
   marketplace: vscode-marketplace
   extension: acme.notes
+- id: notes-cli
+  kind: listing
+  label: "@acme/notes-cli"
+  marketplace: npm
+  package: "@acme/notes-cli"
 ```
 
 The status comes from checks, connectors and reports, never from the YAML. A node that nothing reads

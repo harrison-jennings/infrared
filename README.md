@@ -32,8 +32,8 @@ what that plan includes.
 Each project's repository, pipeline, runtime and endpoints, with what their providers' status pages
 report beside each node, and its latest change traced from commit to deploy. Read-only connectors
 fill it in: a GitHub App for CI, deploys, pull requests and previews; a Cloudflare token for Worker
-deployments, bindings and cron triggers; and the VS Code Marketplace and Open VSX for extension
-listings. Anything else can send signed reports.
+deployments, bindings and cron triggers; and the VS Code Marketplace, Open VSX and npm for
+published versions. Anything else can send signed reports.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/images/control-project-dark-1440.webp">

@@ -9,7 +9,7 @@ import { durationText } from "../incidents/format";
 import { heartbeatReason } from "../incidents/heartbeat-incident";
 import { STATUS_WORDS } from "../incidents/updates";
 import { shortSha, shortVersion, stageList, STAGE_WORDS } from "../topology/delivery-words";
-import { brandStyle, LOGOS } from "../topology/logos";
+import { brandStyle, LOGOS, MARKETPLACE_LOGOS } from "../topology/logos";
 import { changeLink, heartbeatLink } from "../topology/node-link";
 import { LogoSvg } from "../topology/parts";
 import { IMPACT_WORDS, providerLogo } from "../topology/provider-words";
@@ -326,7 +326,7 @@ function EntryRow({ entry, project, now }: { entry: HistoryEntry; project: strin
             release.listings.length === 0 ? null : (
               <ul className="hrow-listings">
                 {release.listings.map((listing) => {
-                  const logo = listing.marketplace === "open-vsx" ? LOGOS.openVsx : LOGOS.vscode;
+                  const logo = LOGOS[MARKETPLACE_LOGOS[listing.marketplace]];
                   return (
                     <li key={listing.node}>
                       <span className="hrow-logo" style={brandStyle(logo)}>
