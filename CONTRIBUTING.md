@@ -328,20 +328,21 @@ says what the draft sets up in place of live state; the dashboard doesn't provid
 `npm run package:pack` (after `npm run build`) writes both packages as files,
 `dist/getinfrared-<version>.tgz` and `dist/create-infrared-<version>.tgz`, which an install can use
 in place of the published packages, to try a change before it's released. To start a new install
-from them, with `<repo>` the absolute path to this repository:
+from them, with `<repo>` the absolute path to this repository and `<version>` the version in its
+`package.json`:
 
 ```sh
-npx --package <repo>/dist/create-infrared-0.0.0.tgz create-infrared my-infrared
+npx --package <repo>/dist/create-infrared-<version>.tgz create-infrared my-infrared
 cd my-infrared
-npm install <repo>/dist/getinfrared-0.0.0.tgz
+npm install <repo>/dist/getinfrared-<version>.tgz
 ```
 
 Workers Builds can't reach a file on your machine, so before pushing the install to GitHub, keep
 the package in its repository and install it from there:
 
 ```sh
-mkdir vendor && cp <repo>/dist/getinfrared-0.0.0.tgz vendor/
-npm install ./vendor/getinfrared-0.0.0.tgz
+mkdir vendor && cp <repo>/dist/getinfrared-<version>.tgz vendor/
+npm install ./vendor/getinfrared-<version>.tgz
 ```
 
 The rest of [the install guide](docs/install.md) is the same. To try a newer build in an existing
