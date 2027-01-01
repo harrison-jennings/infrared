@@ -7,6 +7,8 @@ applies any new migrations.
 
 ## Unreleased
 
+## 0.3.0
+
 - **npm's status is built in,** with its logo. A node that depends on npm, such as a delivery that
   publishes packages, names it with components such as `Package publishing`; its status is read
   only then.
