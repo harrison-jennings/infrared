@@ -193,6 +193,12 @@ describe("wireMode", () => {
     };
     expect(wireMode(runtime, true)).toBe("dim");
     expect(wireMode(runtime, false)).toBe("ok");
+
+    // Read by a connector, it's observed, until the connector stops reading.
+    const version = { line: "version", sha: "f4f1b72", version: null, at: null } as const;
+    expect(wireMode({ ...runtime, delivery: version }, true)).toBe("ok");
+    const stale = { line: "stale", connector: "cloudflare", since: null } as const;
+    expect(wireMode({ ...runtime, delivery: stale }, true)).toBe("dim");
   });
 });
 
@@ -306,14 +312,20 @@ describe("the builder's lines", () => {
 
   it("flow into an endpoint or listing the draft sets up, and are dotted otherwise", () => {
     const lines = draft({ site: "ready", paused: "shown", ext: "ready", bare: "todo" });
-    expect(draftMode(lines, node("site", "endpoint"))).toBe("ok");
-    expect(draftMode(lines, node("paused", "endpoint"))).toBe("dim");
-    expect(draftMode(lines, node("ext", "listing"))).toBe("ok");
-    expect(draftMode(lines, node("bare", "listing"))).toBe("dim");
+    expect(draftMode(lines, node("site", "endpoint"), true)).toBe("ok");
+    expect(draftMode(lines, node("paused", "endpoint"), true)).toBe("dim");
+    expect(draftMode(lines, node("ext", "listing"), true)).toBe("ok");
+    expect(draftMode(lines, node("bare", "listing"), true)).toBe("dim");
+  });
+
+  it("flow into the last node on a path when the draft sets up its reading", () => {
+    const lines = draft({ worker: "ready", tables: "shown" });
+    expect(draftMode(lines, node("worker", "runtime"), true)).toBe("ok");
+    expect(draftMode(lines, node("tables", "runtime"), true)).toBe("dim");
   });
 
   it("leave every other line, and the dashboard's, to what infrared has read", () => {
-    expect(draftMode(draft({ worker: "ready" }), node("worker", "runtime"))).toBeNull();
-    expect(draftMode(null, node("site", "endpoint"))).toBeNull();
+    expect(draftMode(draft({ worker: "shown" }), node("worker", "runtime"), false)).toBeNull();
+    expect(draftMode(null, node("site", "endpoint"), true)).toBeNull();
   });
 });

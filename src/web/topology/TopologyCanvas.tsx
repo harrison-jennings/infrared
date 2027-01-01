@@ -151,6 +151,7 @@ export default function TopologyCanvas({
         const source = placed.get(edge.from);
         const box = placed.get(edge.to);
         if (target === undefined || source === undefined) continue;
+        const terminal = box?.terminal ?? true;
         const text = labels.get(`${edge.from}->${edge.to}`);
         flowEdges.push({
           id: `${edge.from}->${edge.to}`,
@@ -161,8 +162,8 @@ export default function TopologyCanvas({
           selectable: false,
           data: {
             mode:
-              draftMode(editor, target) ??
-              wireMode(target, box?.terminal ?? true, byId.get(edge.from)),
+              draftMode(editor, target, terminal) ??
+              wireMode(target, terminal, byId.get(edge.from)),
             column: source.column,
             animate: !reducedMotion,
             dim: dimmed.has(edge.from) || dimmed.has(edge.to),

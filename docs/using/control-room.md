@@ -85,7 +85,18 @@ deployed, where it runs, and the addresses and listings people reach.
 - **Listing:** a marketplace listing, and whether it carries the latest release.
 
 A small chip on a node shows its platform's status whenever it isn't Operational, with a hollow dot
-when the provider's status page can't be read. A dashed node or line is one nothing reads.
+when the provider's status page can't be read.
+
+A dashed node is the last on its path, and nothing reads it. The line into it is dotted, or grey on
+phones. So is the line into:
+
+- an endpoint that isn't checked, or hasn't been checked yet;
+- a listing with no version found;
+- a listing, or the last node on a path, that its connector has stopped reading;
+- a runtime whose latest deploy failed, since nothing new reached it.
+
+Other lines are solid unless they lead into a problem. On phones, they're also grey where nothing from
+there on is read.
 
 ## Panels
 

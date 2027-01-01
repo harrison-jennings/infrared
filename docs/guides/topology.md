@@ -140,7 +140,7 @@ Like an endpoint, a listing never carries a provider chip.
 ```
 
 The status comes from checks, connectors and reports, never from the YAML. A node that nothing reads
-shows "Not integrated", or "Not monitored" when it's the last node on its path.
+shows "Not integrated", or "Not monitored" when it's the last node on its path and isn't a delivery.
 
 ### Sources
 

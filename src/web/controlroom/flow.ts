@@ -97,26 +97,22 @@ export function flowChains(project: Pick<TopologyProjectView, "nodes" | "edges">
 }
 
 /**
- * The look of the line into a chain's first item. Lines carry light towards a monitored endpoint;
- * the line straight into one shows its state; lines leading only to things infrared doesn't
- * observe stay quiet.
+ * The look of the line into a chain's first item. Lines carry light towards anything infrared
+ * observes: a monitored endpoint, a listing, or a node a connector or report reads. The line
+ * straight into a chain's only item takes that item's own mode, as on the canvas; lines leading
+ * only to things infrared doesn't observe stay quiet.
  */
 export function chainMode(chain: FlowChain): WireMode {
-  // A line into a delivery that's deploying runs.
-  if (isDeploying(chain.rows[0])) return "run";
-  // A line into a delivery whose deploy failed breaks, as on the canvas.
-  if (deployFailed(chain.rows[0])) return "fail";
-  // A chain ending in a listing ends in something observed, as an endpoint is: the line into the
-  // listing takes its own mode, as on the canvas, and the lines before it carry light.
-  const last = chain.rows.at(-1);
-  if (chain.end.kind === "none" && last?.kind === "listing") {
-    const into = wireMode(last, true);
-    if (chain.rows.length === 1) return into;
-    return into === "dim" ? "dim" : "ok";
-  }
+  const [first] = chain.rows;
   const end = endMode(chain.end);
-  if (chain.rows.length === 0) return end;
-  return end === "dim" ? "dim" : "ok";
+  if (first === undefined) return end;
+  // A line into a delivery that's deploying runs.
+  if (isDeploying(first)) return "run";
+  // A line into a delivery whose deploy failed breaks, as on the canvas.
+  if (deployFailed(first)) return "fail";
+  if (chain.rows.length === 1 && chain.end.kind === "none") return wireMode(first, true);
+  const observed = end !== "dim" || chain.rows.some((node) => wireMode(node, true) !== "dim");
+  return observed ? "ok" : "dim";
 }
 
 export function endMode(end: FlowEnd): WireMode {

@@ -170,6 +170,47 @@ describe("line modes", () => {
   });
 });
 
+describe("a path ending in a node a connector reads", () => {
+  const build: TopologyNodeView = {
+    ...infra("build", "delivery"),
+    delivery: { line: "deploy", state: "passed", sha: "f4f1b72", at: null },
+  };
+  const worker: TopologyNodeView = {
+    ...infra("worker", "runtime"),
+    delivery: { line: "version", sha: "f4f1b72", version: null, at: null },
+  };
+  const path = (...nodes: TopologyNodeView[]) => {
+    const [chain] = flowChains({
+      nodes: [infra("repo", "repository"), ...nodes],
+      edges: nodes.map((node, index) =>
+        edge(nodes[index - 1]?.id ?? "repo", node.id, index === 0 ? "deploys-through" : "deploys"),
+      ),
+    });
+    if (chain === undefined) throw new Error("expected a chain");
+    return chain;
+  };
+
+  it("carries light all the way into a runtime that's read", () => {
+    const chain = path(build, worker);
+    expect([0, 1].map((index) => rowMode(chain, index))).toEqual(["ok", "ok"]);
+    // The canvas draws the same lines.
+    expect(wireMode(build, false)).toBe("ok");
+    expect(wireMode(worker, true, build)).toBe("ok");
+  });
+
+  it("carries light as far as the last node that's read, and no further", () => {
+    const unread = path(build, infra("tables", "runtime"));
+    expect([0, 1].map((index) => rowMode(unread, index))).toEqual(["ok", "dim"]);
+    const unmonitored = path(build, worker, endpoint("site", null));
+    expect([0, 1, 2].map((index) => rowMode(unmonitored, index))).toEqual(["ok", "ok", "dim"]);
+  });
+
+  it("stays quiet where nothing on the path is read", () => {
+    const chain = path(infra("dataform", "delivery"), infra("tables", "runtime"));
+    expect([0, 1].map((index) => rowMode(chain, index))).toEqual(["dim", "dim"]);
+  });
+});
+
 describe("listings", () => {
   function listing(id: string, state: "matches" | "behind"): TopologyNodeView {
     return {

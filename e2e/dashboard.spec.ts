@@ -360,6 +360,22 @@ async function withListings(page: Page, { npm = false } = {}): Promise<void> {
   await page.route("**/api/nodes/inkwell-openvsx", (route) => route.fulfill({ json: detail }));
 }
 
+/** The website's path ending at its Worker, which a connector reads, with no endpoint after it. */
+async function withoutEndpoint(page: Page): Promise<void> {
+  const body = structuredClone(FIXTURE.topology);
+  const website = body.projects[0];
+  if (website === undefined) throw new Error("expected the website project");
+  website.nodes = website.nodes.filter((node) => node.id !== "website-endpoint");
+  website.edges = website.edges.filter((edge) => edge.to !== "website-endpoint");
+  for (const node of website.nodes) {
+    if (node.delivery?.line === "deploy") node.delivery.state = "passed";
+  }
+  body.projects = [website];
+  await page.route("**/api/topology", (route) =>
+    route.fulfill({ json: { ...body, monitoring: { fresh: true, lastCheckedAt: null } } }),
+  );
+}
+
 /** The fixture topology with the Ledger analytics project: GitHub into Dataform, writing to BigQuery. */
 async function withDataform(page: Page): Promise<void> {
   const body = structuredClone(FIXTURE.topology);
@@ -1852,6 +1868,21 @@ test.describe("ecosystem map", () => {
     await expect(map.locator('.wire[data-mode="fail"] .wire-break')).toHaveCount(2);
     // Nothing new reached the runtime past the failed deploy, so that line is quiet too.
     await expect(map.locator('.wire[data-mode="ok"]')).toHaveCount(1);
+  });
+
+  test("draws solid lines into a Worker that's read, with no endpoint after it", async ({
+    page,
+  }) => {
+    await mockApi(page);
+    await withoutEndpoint(page);
+    await page.goto("/");
+    const map = page.getByRole("group", { name: "Map", exact: true });
+    await expect(map.locator('.wire[data-mode="ok"]')).toHaveCount(2);
+    await expect(map.locator(".wire")).toHaveCount(2);
+
+    await page.setViewportSize({ width: 390, height: 900 });
+    await expect(page.locator('.vf-seg[data-mode="ok"]')).toHaveCount(2);
+    await expect(page.locator(".vf-seg")).toHaveCount(2);
   });
 
   test("opens an endpoint's monitor from the keyboard", async ({ page }) => {
