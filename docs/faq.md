@@ -66,7 +66,8 @@ limits are in [limits](reference/limits.md).
 ## How do I update it?
 
 Raise the `getinfrared` version in `package.json` and merge. Dependabot offers each release as a pull
-request, and the System page says when there's a newer one. See [updating](guides/updating.md).
+request, up to about 10 days after it's published, and the System page says when there's a newer
+one. See [updating](guides/updating.md#when-a-release-is-offered).
 
 ## What's the licence?
 
