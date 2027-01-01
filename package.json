@@ -103,6 +103,7 @@
     },
     "@astrojs/astro2tsx": {
       "@emnapi/runtime": "2.0.0-beta.3"
-    }
+    },
+    "ws": "8.23.4"
   }
 }
