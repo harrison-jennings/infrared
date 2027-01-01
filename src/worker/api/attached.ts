@@ -67,15 +67,21 @@ export function runtimeAttachments(
   return [...bindings, ...crons];
 }
 
-/** A workflow's runs' starts, for judging whether it's been missed. */
-export function runStarts(runs: readonly RunRecord[]): string[] {
-  return runs.flatMap((run) => (run.startedAt === null ? [] : [run.startedAt]));
+/**
+ * When a workflow's schedule started its runs, for judging how often it runs and whether it's been
+ * missed. A run by hand isn't its schedule, so it never hides a miss.
+ */
+export function scheduleStarts(runs: readonly RunRecord[]): string[] {
+  return runs.flatMap((run) =>
+    run.startedAt === null || run.byHand === true ? [] : [run.startedAt],
+  );
 }
 
 /**
- * A repository's scheduled workflows, each with its newest run (its runs come newest first), and
- * when it was due if it's been missed. A miss is judged only from fresh records (`fresh`), since
- * a connector that hasn't read can't tell a missed run from one it hasn't seen.
+ * A repository's scheduled workflows, each with its latest result (its runs come newest first, a
+ * newer run by hand included), and when it was due if it's been missed. A miss is judged only
+ * from fresh records (`fresh`), since a connector that hasn't read can't tell a missed run from
+ * one it hasn't seen.
  */
 export function repositoryAttachments(
   node: string,
@@ -95,7 +101,7 @@ export function repositoryAttachments(
         state: run.state,
         at: run.state === "running" || run.state === "queued" ? run.startedAt : run.endedAt,
         url: run.url,
-        missedDue: fresh ? missedDue(runStarts(runs), now) : null,
+        missedDue: fresh ? missedDue(scheduleStarts(runs), now) : null,
         providerStatus: componentStatus("github", "Actions", data),
       },
     ];
@@ -103,7 +109,7 @@ export function repositoryAttachments(
 }
 
 /**
- * A missed scheduled workflow, or else one whose newest run failed, beside the project's
+ * A missed scheduled workflow, or else one whose latest result failed, beside the project's
  * unchanged state. Built only from fresh records.
  */
 export function scheduledItems(
@@ -114,7 +120,7 @@ export function scheduledItems(
   return [...workflows].flatMap(([name, runs]): ProjectItemView[] => {
     const run = runs[0];
     if (run === undefined) return [];
-    const due = missedDue(runStarts(runs), now);
+    const due = missedDue(scheduleStarts(runs), now);
     if (due !== null) return [{ kind: "scheduled-missed", node, label: name, due }];
     return run.state === "failed"
       ? [{ kind: "scheduled-failed", node, label: name, at: run.endedAt }]

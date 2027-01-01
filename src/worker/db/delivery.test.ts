@@ -10,6 +10,8 @@ import {
   pullRequestCi,
   readRun,
   readRunsForSha,
+  readScheduledNames,
+  readScheduledRuns,
   upsertPreview,
   upsertPullRequest,
   upsertRun,
@@ -159,6 +161,65 @@ describe("upsertRun", () => {
     expect((await readRunsForSha(db, "b".repeat(40))).map((record) => record.id)).toEqual([
       "actions:9:1",
     ]);
+  });
+});
+
+describe("scheduled runs", () => {
+  const scheduled = (index: number, overrides: Partial<RunRecord> = {}) =>
+    run({
+      id: `actions:${String(100 + index)}:1`,
+      node: "site-repo",
+      kind: "scheduled",
+      name: "Audit",
+      state: "passed",
+      sha: null,
+      startedAt: new Date(Date.parse(NOW) - (index + 1) * 7 * 86_400_000).toISOString(),
+      endedAt: null,
+      ...overrides,
+    });
+
+  it("reads runs by hand apart: the newest that passed or failed, never crowding out the schedule", async () => {
+    for (let index = 0; index < 10; index++) {
+      const record = scheduled(index, index === 0 ? { state: "failed" } : {});
+      await write(record, record.startedAt ?? NOW);
+    }
+    const byHand = (id: string, state: RunRecord["state"], hoursAgo: number) =>
+      run({
+        ...scheduled(0),
+        id,
+        state,
+        byHand: true,
+        startedAt: new Date(Date.parse(NOW) - hoursAgo * 3_600_000).toISOString(),
+      });
+    // A cancelled one is newer, and another one is older than the passing one.
+    for (const record of [
+      byHand("actions:1:1", "cancelled", 1),
+      byHand("actions:2:1", "passed", 2),
+      byHand("actions:3:1", "failed", 3),
+    ]) {
+      await write(record, record.startedAt ?? NOW);
+    }
+    const runs = (await readScheduledRuns(db, ["site-repo"], 9)).get("site-repo")?.get("Audit");
+    expect(runs?.map((each) => each.id)).toEqual([
+      "actions:2:1",
+      ...Array.from({ length: 9 }, (_, index) => `actions:${String(100 + index)}:1`),
+    ]);
+    expect(runs?.[0]?.byHand).toBe(true);
+    expect(runs?.[1]).not.toHaveProperty("byHand");
+  });
+
+  it("names only the workflows a schedule started", async () => {
+    await write(scheduled(0), NOW);
+    await write(scheduled(1, { id: "actions:9:1", name: "Manual only", byHand: true }), NOW);
+    expect(await readScheduledNames(db, "site-repo")).toEqual(new Set(["Audit"]));
+    expect(await readScheduledNames(db, "other-repo")).toEqual(new Set());
+  });
+
+  it("relabels a run once it's known to be by hand", async () => {
+    const dispatched = scheduled(0, { kind: "ci", sha: "a".repeat(40) });
+    await write(dispatched, NOW);
+    await write({ ...dispatched, kind: "scheduled", byHand: true }, NOW);
+    expect(await read(dispatched.id)).toMatchObject({ kind: "scheduled", byHand: true });
   });
 });
 

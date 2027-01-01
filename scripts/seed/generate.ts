@@ -1018,8 +1018,9 @@ function deliveryRecords(topology: CompiledTopology, latestRun: number): string[
     errors?: string[];
     url?: string | null;
     version?: string | null;
+    byHand?: boolean;
   }) =>
-    `INSERT INTO runs (connector, id, node, kind, name, number, state, branch, sha, started_at, ended_at, steps, failed_step, errors, url, version, source_updated_at, updated_at) VALUES (${[
+    `INSERT INTO runs (connector, id, node, kind, name, number, state, branch, sha, started_at, ended_at, steps, failed_step, errors, url, version, by_hand, source_updated_at, updated_at) VALUES (${[
       sql("github"),
       sql(options.id),
       sql(options.node),
@@ -1036,6 +1037,7 @@ function deliveryRecords(topology: CompiledTopology, latestRun: number): string[
       sql(JSON.stringify(options.errors ?? [])),
       options.url == null ? "NULL" : sql(options.url),
       options.version == null ? "NULL" : sql(options.version),
+      options.byHand === true ? "1" : "0",
       sql(iso(options.endedAgo ?? options.startedAgo)),
       sql(iso(options.endedAgo ?? options.startedAgo)),
     ].join(", ")})`;
@@ -1125,11 +1127,19 @@ function deliveryRecords(topology: CompiledTopology, latestRun: number): string[
     }
 
     // Scheduled workflows with their history: a daily one running on time on the first project,
-    // and on the second a weekly one whose run is well overdue, so it reads as missed.
-    const scheduled = (name: string, state: string, ago: number) => {
-      runNumber += 1;
+    // and on the second a weekly one whose run is well overdue, so it reads as missed. Runs by hand
+    // follow: on the first, a weekly one fixed and run by hand after its schedule failed; on the
+    // second, one run by hand that leaves the overdue workflow missed.
+    const scheduled = (
+      name: string,
+      state: string,
+      ago: number,
+      byHand: { attempt?: number; runNumber?: number } | null = null,
+    ) => {
+      if (byHand?.runNumber === undefined) runNumber += 1;
+      const number = byHand?.runNumber ?? runNumber;
       return run({
-        id: `actions:${String(runNumber)}:1`,
+        id: `actions:${String(number)}:${String(byHand?.attempt ?? 1)}`,
         node: repo.id,
         kind: "scheduled",
         name,
@@ -1138,8 +1148,9 @@ function deliveryRecords(topology: CompiledTopology, latestRun: number): string[
         branch: "main",
         startedAgo: ago,
         endedAgo: ago - 2,
-        number: runNumber,
-        url: actionsUrl(runNumber),
+        number,
+        url: actionsUrl(number),
+        byHand: byHand !== null,
       });
     };
     const DAY_MINUTES = 24 * 60;
@@ -1147,11 +1158,25 @@ function deliveryRecords(topology: CompiledTopology, latestRun: number): string[
       for (let day = 7; day >= 0; day -= 1) {
         statements.push(scheduled("Nightly audit", "passed", 6 * 60 + day * DAY_MINUTES));
       }
+      for (let week = 4; week >= 1; week -= 1) {
+        statements.push(scheduled("Dependency audit", "passed", (5 + 7 * week) * DAY_MINUTES));
+      }
+      statements.push(scheduled("Dependency audit", "failed", 5 * DAY_MINUTES));
+      // Re-run on the same commit, then run by hand before and after the fix.
+      statements.push(
+        scheduled("Dependency audit", "failed", 4 * DAY_MINUTES, {
+          attempt: 2,
+          runNumber,
+        }),
+        scheduled("Dependency audit", "failed", 3 * DAY_MINUTES, {}),
+        scheduled("Dependency audit", "passed", DAY_MINUTES, {}),
+      );
     }
     if (index === 1) {
       for (let week = 5; week >= 0; week -= 1) {
         statements.push(scheduled("Weekly link check", "passed", (13 + 7 * week) * DAY_MINUTES));
       }
+      statements.push(scheduled("Weekly link check", "passed", 2 * DAY_MINUTES, {}));
     }
 
     for (const delivery of deliveries) {

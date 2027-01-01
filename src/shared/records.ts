@@ -58,6 +58,11 @@ export interface RunRecord {
   url: string | null;
   /** A version it produced, such as a Workers version ID. */
   version: string | null;
+  /**
+   * A scheduled workflow's run that someone started rather than its schedule: run by hand on the
+   * default branch, or a re-run. It counts as the workflow's latest result, never as its schedule.
+   */
+  byHand?: true;
 }
 
 /** What a runtime is serving, and where it came from. */

@@ -34,12 +34,13 @@ function run(options: {
   end: number | null;
   version?: string;
   name?: string;
+  byHand?: boolean;
 }) {
   return db
     .prepare(
       `INSERT INTO runs (connector, id, node, kind, name, state, branch, sha, started_at, ended_at,
-         version, source_updated_at, updated_at)
-       VALUES ('github', ?, ?, ?, ?, ?, 'main', ?, ?, ?, ?, ?, ?)`,
+         version, by_hand, source_updated_at, updated_at)
+       VALUES ('github', ?, ?, ?, ?, ?, 'main', ?, ?, ?, ?, ?, ?, ?)`,
     )
     .bind(
       options.id,
@@ -51,6 +52,7 @@ function run(options: {
       at(options.start),
       options.end === null ? null : at(options.end),
       options.version ?? null,
+      options.byHand === true ? 1 : 0,
       at(options.start),
       at(options.start),
     );
@@ -170,6 +172,17 @@ beforeEach(async () => {
       end: 3 * DAY - 2,
       name: "Audit",
     }),
+    run({
+      id: "audit-by-hand",
+      node: "inkwell-repo",
+      kind: "scheduled",
+      state: "failed",
+      sha: SHA("c0"),
+      start: 2 * DAY,
+      end: 2 * DAY - 2,
+      name: "Audit",
+      byHand: true,
+    }),
     db
       .prepare(
         `INSERT INTO releases (repository, tag, name, published_at, url, first_seen_at)
@@ -224,7 +237,11 @@ describe("projectHistory", () => {
       expect.objectContaining({ node: "inkwell-vscode", listed: true, at: at(50) }),
       expect.objectContaining({ node: "inkwell-openvsx", listed: false, at: null }),
     ]);
-    expect(view.scheduled.map((entry) => entry.run.name)).toEqual(["Audit"]);
+    // A failed run by hand is listed too, newest first.
+    expect(view.scheduled.map((entry) => [entry.run.id, entry.run.byHand ?? false])).toEqual([
+      ["audit-by-hand", true],
+      ["audit", false],
+    ]);
 
     expect(view.figures.deploys).toEqual({ total: 4, failed: 1, outside: 1 });
     expect(view.figures.incidents).toEqual({ count: 1, longestMinutes: 38, downMinutes: 38 });

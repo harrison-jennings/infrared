@@ -1347,11 +1347,12 @@ export interface RepositoryDetailView {
   scheduled: ScheduledWorkflowView[];
 }
 
-/** A scheduled workflow in its repository's panel: its newest run and how often it runs. */
+/** A scheduled workflow in its repository's panel: its latest result and how often it runs. */
 export interface ScheduledWorkflowView {
   name: string;
+  /** Its newest run, or a newer run by hand that passed or failed. */
   latest: RunView;
-  /** Its recent runs, oldest first, at most eight. */
+  /** The recent runs its schedule started, oldest first, at most eight. */
   recent: { state: RunState; startedAt: string }[];
   /** How often it runs, from its recent runs; null with fewer than three. */
   everyMs: number | null;
@@ -1524,7 +1525,7 @@ export interface HistoryReleaseView {
   }[];
 }
 
-/** A scheduled workflow run that failed. */
+/** A scheduled workflow's run that failed, by its schedule or by hand. */
 export interface HistoryScheduledView {
   node: string;
   run: RunView;

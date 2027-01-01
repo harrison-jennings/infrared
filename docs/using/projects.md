@@ -67,7 +67,7 @@ Everything that happened to the project, newest first, grouped by day, each at t
 - **Heartbeats** that missed or failed.
 - **Releases**, and when each listing picked them up.
 - **Providers:** incidents the platforms on the project's path reported.
-- **Scheduled:** scheduled workflow runs and maintenance windows.
+- **Scheduled:** failed scheduled workflow runs, including runs by hand, and maintenance windows.
 
 The filters at the top show only those kinds; choose more than one to combine them, or
 **Everything** to show all. **Show earlier days** goes further back, up to the range. infrared

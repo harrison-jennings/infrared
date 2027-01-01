@@ -227,13 +227,19 @@ nothing more than `source: { connector: github }`:
 | Kind              | Which workflows                                                                          | On the map                                                                       |
 | ----------------- | ---------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
 | Deploy            | The `workflow` a GitHub Actions delivery names                                           | That delivery's line: its newest deploy                                          |
-| CI                | Started by a push, a pull request, a merge queue or by hand                              | The repository's line: CI on the default branch's newest commit                  |
+| CI                | Started by a push, a pull request, a merge queue, or by hand when it has no schedule     | The repository's line: CI on the default branch's newest commit                  |
 | Post-deploy check | Started by another run, a check or a deployment (`workflow_run`, `deployment_status`, …) | Shows the repository as failing when its latest run on the default branch failed |
-| Scheduled         | Started on a schedule                                                                    | Not on the line                                                                  |
+| Scheduled         | Started on a schedule, and its runs by hand on the default branch                        | Beneath the repository: its latest result, or missed. Not on the line            |
 
 A post-deploy check runs on the default branch's newest commit whatever it checked, so it counts
 only once it's linked to the commit and branch of the GitHub Deployment it records; checks run for
 previews never affect the repository's line. Passing and running checks leave the line to CI.
+
+A scheduled workflow run by hand on the default branch, or a scheduled run re-run, is its latest
+result once it passes or fails, so a fixed failure clears when it's run again. It never counts as
+CI, and never towards how often the schedule runs: a schedule that stops is still missed. Runs by
+hand on other branches stay CI, and fork runs never count. Runs are matched by workflow name, and a
+workflow counts as scheduled once its schedule has run, so a run by hand before then is CI.
 
 When the automatic sorting doesn't fit a repository, its node can name workflow files:
 

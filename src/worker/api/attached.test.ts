@@ -147,6 +147,43 @@ describe("scheduledItems", () => {
     ]);
   });
 
+  it("takes a newer run by hand as the latest result", () => {
+    const runs = weekly("Audit", 8, 3);
+    runs[0] = { ...(runs[0] ?? run({})), state: "failed" };
+    const byHand = run({
+      id: "by-hand",
+      name: "Audit",
+      byHand: true,
+      startedAt: new Date(NOW - 86_400_000).toISOString(),
+      endedAt: new Date(NOW - 86_400_000 + 120_000).toISOString(),
+    });
+    expect(scheduledItems("repo", workflows(runs), NOW)).toMatchObject([
+      { kind: "scheduled-failed", label: "Audit" },
+    ]);
+    expect(scheduledItems("repo", workflows([byHand, ...runs]), NOW)).toEqual([]);
+    expect(
+      repositoryAttachments("repo", workflows([byHand, ...runs]), data([]), NOW, true),
+    ).toMatchObject([{ name: "Audit", state: "passed", missedDue: null }]);
+  });
+
+  it("never lets a run by hand hide a missed schedule", () => {
+    const runs = weekly("Spec check", 8, 13);
+    const byHand = run({
+      id: "by-hand",
+      name: "Spec check",
+      byHand: true,
+      startedAt: new Date(NOW - 3_600_000).toISOString(),
+      endedAt: new Date(NOW - 3_480_000).toISOString(),
+    });
+    const due = new Date(NOW - 6 * 86_400_000).toISOString();
+    expect(scheduledItems("repo", workflows([byHand, ...runs]), NOW)).toEqual([
+      { kind: "scheduled-missed", node: "repo", label: "Spec check", due },
+    ]);
+    expect(
+      repositoryAttachments("repo", workflows([byHand, ...runs]), data([]), NOW, true),
+    ).toMatchObject([{ name: "Spec check", missedDue: due }]);
+  });
+
   it("says a workflow was missed in place of its last run failing", () => {
     const runs = weekly("Spec check", 8, 13);
     runs[0] = { ...(runs[0] ?? run({})), state: "failed" };

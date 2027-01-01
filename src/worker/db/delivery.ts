@@ -36,11 +36,12 @@ export function upsertRun(db: D1Database, write: RunWrite, now: string): D1Prepa
   return db
     .prepare(
       `INSERT INTO runs (connector, id, node, kind, name, number, state, branch, sha, started_at,
-         ended_at, steps, failed_step, errors, url, version, source_updated_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+         ended_at, steps, failed_step, errors, url, version, by_hand, source_updated_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT (connector, id) DO UPDATE SET
          node = CASE WHEN ${NEWER} THEN excluded.node ELSE runs.node END,
          kind = CASE WHEN ${NEWER} THEN excluded.kind ELSE runs.kind END,
+         by_hand = CASE WHEN ${NEWER} THEN excluded.by_hand ELSE runs.by_hand END,
          name = CASE WHEN ${NEWER} THEN excluded.name ELSE runs.name END,
          state = CASE WHEN ${NEWER} THEN excluded.state ELSE runs.state END,
          ended_at = CASE WHEN ${NEWER} THEN excluded.ended_at ELSE runs.ended_at END,
@@ -70,6 +71,7 @@ export function upsertRun(db: D1Database, write: RunWrite, now: string): D1Prepa
          updated_at = excluded.updated_at
        WHERE (${NEWER} AND (
            runs.node IS NOT excluded.node OR runs.kind IS NOT excluded.kind
+           OR runs.by_hand IS NOT excluded.by_hand
            OR runs.name IS NOT excluded.name OR runs.state IS NOT excluded.state
            OR runs.ended_at IS NOT excluded.ended_at
            OR (excluded.steps != '[]' AND runs.steps IS NOT excluded.steps)
@@ -104,6 +106,7 @@ export function upsertRun(db: D1Database, write: RunWrite, now: string): D1Prepa
       JSON.stringify(run.errors),
       run.url,
       run.version,
+      run.byHand === true ? 1 : 0,
       write.sourceUpdatedAt,
       now,
     );
@@ -294,6 +297,7 @@ interface RunRow {
   errors: string;
   url: string | null;
   version: string | null;
+  by_hand: number;
 }
 
 function parseList<T>(json: string): T[] {
@@ -322,6 +326,7 @@ function runFromRow(row: RunRow): RunRecord {
     errors: parseList<string>(row.errors),
     url: row.url,
     version: row.version,
+    ...(row.by_hand === 1 ? { byHand: true as const } : {}),
   };
 }
 
@@ -947,8 +952,10 @@ export async function readServingRuns(
 }
 
 /**
- * Each scheduled workflow's recent runs on these nodes, newest first, at most `perWorkflow` each:
- * by node, then by workflow name in name order.
+ * Each scheduled workflow's recent runs on these nodes, newest first: up to `perWorkflow` its
+ * schedule started, and the newest run by hand that passed or failed. By node, then by workflow
+ * name in name order. Runs by hand are ranked apart, so they never crowd out the runs a missed
+ * schedule is judged from.
  */
 export async function readScheduledRuns(
   db: D1Database,
@@ -961,10 +968,12 @@ export async function readScheduledRuns(
     .prepare(
       `SELECT * FROM (
          SELECT *, ROW_NUMBER() OVER (
-           PARTITION BY node, name ORDER BY COALESCE(started_at, updated_at) DESC) AS rank
-         FROM runs WHERE kind = 'scheduled' AND state != 'skipped'
+           PARTITION BY node, name, by_hand ORDER BY COALESCE(started_at, updated_at) DESC) AS rank
+         FROM runs WHERE kind = 'scheduled'
+           AND CASE by_hand WHEN 1 THEN state IN ('passed', 'failed') ELSE state != 'skipped' END
            AND node IN (SELECT value FROM json_each(?)))
-       WHERE rank <= ? ORDER BY node, name, rank`,
+       WHERE rank <= CASE by_hand WHEN 1 THEN 1 ELSE ? END
+       ORDER BY node, name, COALESCE(started_at, updated_at) DESC, by_hand`,
     )
     .bind(JSON.stringify(nodes), perWorkflow)
     .all<RunRow>();
@@ -975,6 +984,15 @@ export async function readScheduledRuns(
     found.set(run.node, workflows);
   }
   return found;
+}
+
+/** The workflows, by name, whose schedule has started runs on a node. */
+export async function readScheduledNames(db: D1Database, node: string): Promise<Set<string>> {
+  const { results } = await db
+    .prepare(`SELECT DISTINCT name FROM runs WHERE node = ? AND kind = 'scheduled' AND by_hand = 0`)
+    .bind(node)
+    .all<{ name: string }>();
+  return new Set(results.map((row) => row.name));
 }
 
 /** These nodes' runs of a kind since a time, by when they ended (or began), oldest first. */

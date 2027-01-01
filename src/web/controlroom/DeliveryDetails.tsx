@@ -353,8 +353,9 @@ function RepositoryCard({
 const DAY = new Intl.DateTimeFormat(undefined, { day: "numeric", month: "short" });
 
 /**
- * A repository's scheduled workflows: each one's newest run, or "Missed" once its next run is
- * well overdue, how often it runs, and a strip of its recent runs with the one that's due.
+ * A repository's scheduled workflows: each one's latest result, a newer run by hand included, or
+ * "Missed" once its next run is well overdue, how often it runs, and a strip of its schedule's
+ * recent runs with the one that's due.
  */
 function Scheduled({ workflows, now }: { workflows: ScheduledWorkflowView[]; now: number }) {
   if (workflows.length === 0) return null;
@@ -369,7 +370,11 @@ function Scheduled({ workflows, now }: { workflows: ScheduledWorkflowView[]; now
           const when = run.endedAt ?? run.startedAt;
           const missed = workflow.missedDue;
           const tone = missed === null ? runTone(run.state) : "attention";
-          const cadence = cadenceWords(workflow, run.startedAt, now);
+          const cadence = cadenceWords(
+            workflow,
+            workflow.recent.at(-1)?.startedAt ?? run.startedAt,
+            now,
+          );
           return (
             <li key={workflow.name} className="nd-li nd-sched" data-tone={tone}>
               <span className="nd-run" data-tone={tone}>
@@ -386,7 +391,7 @@ function Scheduled({ workflows, now }: { workflows: ScheduledWorkflowView[]; now
                 </span>
                 <span className="nd-run-meta">
                   {missed === null
-                    ? `${runStage(run, now)}${when === null ? "" : ` · ${ageText(when, now)} ago`}`
+                    ? `${runStage(run, now)}${run.byHand === true ? " · by hand" : ""}${when === null ? "" : ` · ${ageText(when, now)} ago`}`
                     : `Missed · due ${ageText(missed, now)} ago`}
                 </span>
               </span>

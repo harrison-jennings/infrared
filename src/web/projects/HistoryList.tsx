@@ -412,7 +412,9 @@ function EntryRow({ entry, project, now }: { entry: HistoryEntry; project: strin
           title={`${run.name} failed`}
           meta={
             <>
-              <span>Scheduled workflow</span>
+              <span>
+                {run.byHand === true ? "Scheduled workflow, by hand" : "Scheduled workflow"}
+              </span>
               {run.reference === null ? null : <span>Run {run.reference.id}</span>}
               {run.failedStep === null ? null : <span>Failed at {run.failedStep}</span>}
             </>

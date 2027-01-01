@@ -184,7 +184,7 @@ async function handleDelivery(
       break;
     }
     case "workflow_run": {
-      const ingested = ingestWorkflowRun(context, payload.workflow_run);
+      const ingested = await ingestWorkflowRun(context, payload.workflow_run);
       statements = ingested.statements;
       const workflowRead = ingested.read;
       deployedRun = workflowRead?.write?.run ?? null;

@@ -73,6 +73,7 @@ async function withAttachments(page: Page): Promise<void> {
         name: string,
         state: "passed" | "failed",
         start: string,
+        byHand = false,
       ) => ({
         id: `actions:${String(id)}:1`,
         node: "website-repo",
@@ -92,6 +93,7 @@ async function withAttachments(page: Page): Promise<void> {
         reference: { kind: "run" as const, id: `#${String(id)}` },
         message: null,
         commitUrl: null,
+        ...(byHand ? { byHand: true as const } : {}),
       });
       const weeks = [41.5, 34.5, 27.5, 20.5, 13.5].map((days) => FIXTURE.before(days * 86_400_000));
       detail.repository.scheduled = [
@@ -109,10 +111,30 @@ async function withAttachments(page: Page): Promise<void> {
         },
         {
           name: "Weekly spec check",
-          latest: scheduledRun(70, "Weekly spec check", "passed", weeks.at(-1) ?? ""),
+          // Run by hand since its schedule stopped, which never hides the miss.
+          latest: scheduledRun(
+            75,
+            "Weekly spec check",
+            "passed",
+            FIXTURE.before(86_400_000 + 120_000),
+            true,
+          ),
           recent: weeks.map((startedAt) => ({ state: "passed" as const, startedAt })),
           everyMs: 7 * 86_400_000,
           missedDue: FIXTURE.before(6.5 * 86_400_000),
+        },
+        {
+          name: "Dependency audit",
+          latest: scheduledRun(
+            92,
+            "Dependency audit",
+            "passed",
+            FIXTURE.before(2 * 86_400_000 + 120_000),
+            true,
+          ),
+          recent: [],
+          everyMs: null,
+          missedDue: null,
         },
       ];
     }
@@ -1158,6 +1180,12 @@ test.describe("provider status", () => {
     const scheduled = page.getByRole("dialog").getByRole("region", { name: "Scheduled workflows" });
     await expect(scheduled.locator(".nd-run-meta").first()).toHaveText("Failed · 2 min · 3 h ago");
     await expect(
+      scheduled
+        .locator(".nd-sched")
+        .filter({ hasText: "Dependency audit" })
+        .locator(".nd-run-meta"),
+    ).toHaveText("Passed · 2 min · by hand · 2 d ago");
+    await expect(
       scheduled.getByRole("link", { name: "Weekly link check (opens in a new tab)" }),
     ).toHaveAttribute("href", "https://github.com/example-org/website/actions/runs/88");
   });
@@ -1181,6 +1209,7 @@ test.describe("provider status", () => {
     const row = scheduled.locator(".nd-sched").filter({ hasText: "Weekly spec check" });
     await expect(row).toHaveAttribute("data-tone", "attention");
     await expect(row.locator(".nd-run-meta")).toHaveText("Missed · due 6 d ago");
+    // It last ran on its schedule 13 days ago, whatever was run by hand since.
     await expect(row).toContainText("Every 7 d, from its last 5 runs · last ran 13 d ago");
     // Its recent runs, then the one that's due and hasn't come.
     const strip = row.getByRole("list", { name: "Weekly spec check: recent runs" });
