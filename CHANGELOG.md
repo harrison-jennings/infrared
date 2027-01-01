@@ -7,6 +7,8 @@ applies any new migrations.
 
 ## Unreleased
 
+## 0.2.1
+
 - **A scheduled workflow run by hand** on the default branch, or a scheduled run re-run, now counts
   as the workflow's latest result, so a fixed failure clears when it's run again rather than at
   the next scheduled run. It no longer counts as CI on its commit, and never towards how often the
