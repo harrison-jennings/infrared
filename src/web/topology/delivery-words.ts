@@ -779,13 +779,30 @@ export function attachedWords(item: AttachedItemView, now: number): AttachedWord
               "·",
               item.state === "running" ? ageText(item.at, now) : `${ageText(item.at, now)} ago`,
             ];
+      const byHand = item.byHand === true ? ["·", "by hand"] : [];
       return {
         name: item.name,
         detail: "Scheduled · GitHub Actions",
-        status: words(tone, [RUN_WORDS[item.state], ...age]),
+        status: words(tone, [RUN_WORDS[item.state], ...byHand, ...age]),
       };
     }
   }
+}
+
+/**
+ * A missed scheduled workflow's line in its panel, "Missed · due 6 d ago", with a run by hand
+ * since, "· passed by hand 2 d ago", so the miss never hides that it was run.
+ */
+export function missedWords(
+  due: string,
+  latest: Pick<RunView, "state" | "startedAt" | "endedAt" | "byHand">,
+  now: number,
+): string {
+  const missed = `Missed · due ${ageText(due, now)} ago`;
+  const at = latest.endedAt ?? latest.startedAt;
+  if (latest.byHand !== true || at === null) return missed;
+  const result = latest.state === "failed" ? "failed" : "passed";
+  return `${missed} · ${result} by hand ${ageText(at, now)} ago`;
 }
 
 /**

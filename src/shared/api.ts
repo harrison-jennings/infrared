@@ -1123,6 +1123,8 @@ export type AttachedItemView =
       url: string | null;
       /** When its next run was due, set only once it's late enough to count as missed. */
       missedDue: string | null;
+      /** Its latest result is a run by hand. */
+      byHand?: true;
       providerStatus: NodeProviderView[];
     };
 

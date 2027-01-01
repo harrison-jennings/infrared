@@ -237,9 +237,10 @@ previews never affect the repository's line. Passing and running checks leave th
 
 A scheduled workflow run by hand on the default branch, or a scheduled run re-run, is its latest
 result once it passes or fails, so a fixed failure clears when it's run again. It never counts as
-CI, and never towards how often the schedule runs: a schedule that stops is still missed. Runs by
-hand on other branches stay CI, and fork runs never count. Runs are matched by workflow name, and a
-workflow counts as scheduled once its schedule has run, so a run by hand before then is CI.
+CI, and never towards how often the schedule runs: a schedule that stops is still missed, and its
+panel shows the run by hand beside the miss. Runs by hand on other branches stay CI, and fork runs
+never count. Runs are matched by workflow name, and a workflow counts as scheduled once its schedule
+has run, so a run by hand before then is CI.
 
 When the automatic sorting doesn't fit a repository, its node can name workflow files:
 

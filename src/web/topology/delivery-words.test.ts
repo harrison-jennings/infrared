@@ -5,6 +5,7 @@ import {
   ageText,
   attachedWords,
   cadenceWords,
+  missedWords,
   certificateExpiryText,
   certificateSawFact,
   certificateWarningText,
@@ -325,6 +326,37 @@ describe("change wording", () => {
     expect(workflow("failed", ago(12 * 60_000)).text).toBe("Failed · 12 min ago");
     expect(workflow("running", ago(41_000)).text).toBe("Running · 41 s");
     expect(workflow("queued", ago(5_000)).text).toBe("Waiting");
+    const byHand = attachedWords(
+      {
+        kind: "workflow",
+        id: "w",
+        name: "Weekly check",
+        state: "passed",
+        at: ago(3 * 3_600_000),
+        url: null,
+        missedDue: null,
+        byHand: true,
+        providerStatus: [],
+      },
+      NOW,
+    ).status;
+    expect(byHand.text).toBe("Passed · by hand · 3 h ago");
+  });
+
+  it("words a missed workflow's panel line with a run by hand since, never in place of the miss", () => {
+    const due = ago(6 * 86_400_000);
+    const run = {
+      state: "passed" as const,
+      startedAt: ago(2 * 86_400_000 + 120_000),
+      endedAt: ago(2 * 86_400_000),
+    };
+    expect(missedWords(due, run, NOW)).toBe("Missed · due 6 d ago");
+    expect(missedWords(due, { ...run, byHand: true }, NOW)).toBe(
+      "Missed · due 6 d ago · passed by hand 2 d ago",
+    );
+    expect(missedWords(due, { ...run, state: "failed", byHand: true }, NOW)).toBe(
+      "Missed · due 6 d ago · failed by hand 2 d ago",
+    );
   });
 
   it("words a declared schedule as a daily time where it is one, else its cron", () => {

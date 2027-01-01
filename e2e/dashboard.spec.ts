@@ -1208,7 +1208,9 @@ test.describe("provider status", () => {
     const scheduled = page.getByRole("dialog").getByRole("region", { name: "Scheduled workflows" });
     const row = scheduled.locator(".nd-sched").filter({ hasText: "Weekly spec check" });
     await expect(row).toHaveAttribute("data-tone", "attention");
-    await expect(row.locator(".nd-run-meta")).toHaveText("Missed · due 6 d ago");
+    await expect(row.locator(".nd-run-meta")).toHaveText(
+      "Missed · due 6 d ago · passed by hand 24 h ago",
+    );
     // It last ran on its schedule 13 days ago, whatever was run by hand since.
     await expect(row).toContainText("Every 7 d, from its last 5 runs · last ran 13 d ago");
     // Its recent runs, then the one that's due and hasn't come.

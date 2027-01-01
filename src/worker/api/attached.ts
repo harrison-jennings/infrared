@@ -102,6 +102,7 @@ export function repositoryAttachments(
         at: run.state === "running" || run.state === "queued" ? run.startedAt : run.endedAt,
         url: run.url,
         missedDue: fresh ? missedDue(scheduleStarts(runs), now) : null,
+        ...(run.byHand === true ? { byHand: true as const } : {}),
         providerStatus: componentStatus("github", "Actions", data),
       },
     ];

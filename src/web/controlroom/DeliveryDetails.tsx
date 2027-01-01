@@ -18,6 +18,7 @@ import { eventSpan, eventWhere } from "../incidents/provider-overlap";
 import {
   ageText,
   cadenceWords,
+  missedWords,
   deliveryWords,
   type DeliveryWords,
   deploymentWords,
@@ -392,7 +393,7 @@ function Scheduled({ workflows, now }: { workflows: ScheduledWorkflowView[]; now
                 <span className="nd-run-meta">
                   {missed === null
                     ? `${runStage(run, now)}${run.byHand === true ? " · by hand" : ""}${when === null ? "" : ` · ${ageText(when, now)} ago`}`
-                    : `Missed · due ${ageText(missed, now)} ago`}
+                    : missedWords(missed, run, now)}
                 </span>
               </span>
               {cadence === null ? null : <span className="nd-sched-cadence">{cadence}</span>}
