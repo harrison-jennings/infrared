@@ -134,7 +134,8 @@ export function deployFailed(node: TopologyNodeView | undefined): boolean {
 /**
  * A line's mode. Into a delivery that's deploying, and from it into the runtime it deploys, the
  * line runs: a change is on its way along it. Into a delivery whose deploy failed the line breaks,
- * and out of it into the runtime it goes quiet, since nothing new reached it.
+ * and out of it into the runtime it goes quiet, since nothing new reached it. Into the last node on
+ * a path, it's quiet unless a connector or report currently reads that node.
  */
 export function wireMode(
   target: TopologyNodeView,
@@ -160,19 +161,23 @@ export function wireMode(
     // Checks still run in maintenance, so light still flows.
     return "ok";
   }
-  return targetIsTerminal ? "dim" : "ok";
+  const read = target.delivery !== null && target.delivery.line !== "stale";
+  return targetIsTerminal && !read ? "dim" : "ok";
 }
 
 /**
- * In the topology builder, a line into an endpoint or a listing, which wireMode draws from what
- * infrared has read: flowing when the draft sets up its checks or its version, dotted when it
- * doesn't. Null on the dashboard, which has no draft, and for every other line.
+ * In the topology builder, a line into an endpoint, a listing or the last node on a path, which
+ * wireMode draws from what infrared has read: flowing when the draft sets up its checks or its
+ * reading, dotted when it doesn't. Null on the dashboard, which has no draft, and for every other
+ * line.
  */
 export function draftMode(
   draft: { line: (id: string) => { state: string } | null } | null,
   target: TopologyNodeView,
+  targetIsTerminal: boolean,
 ): WireMode | null {
-  if (draft === null || (target.kind !== "endpoint" && target.kind !== "listing")) return null;
+  if (draft === null) return null;
+  if (target.kind !== "endpoint" && target.kind !== "listing" && !targetIsTerminal) return null;
   return draft.line(target.id)?.state === "ready" ? "ok" : "dim";
 }
 

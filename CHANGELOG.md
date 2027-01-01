@@ -7,6 +7,10 @@ applies any new migrations.
 
 ## Unreleased
 
+- **The map's line into the last node on a path** is now solid when a connector or report reads that
+  node, such as a Worker with no endpoint after it. It was dotted, or grey on phones, as if nothing
+  read it. The topology builder draws it the same way.
+
 ## 0.3.0
 
 - **npm's status is built in,** with its logo. A node that depends on npm, such as a delivery that
