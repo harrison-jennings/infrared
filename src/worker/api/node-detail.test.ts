@@ -31,12 +31,13 @@ function run(
     failedStep?: string;
     errors?: string;
     url?: string;
+    byHand?: boolean;
   } = {},
 ) {
   return env.DB.prepare(
     `INSERT INTO runs (connector, id, node, kind, name, number, state, branch, sha, started_at,
-       ended_at, steps, failed_step, errors, url, source_updated_at, updated_at)
-     VALUES ('github', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       ended_at, steps, failed_step, errors, url, by_hand, source_updated_at, updated_at)
+     VALUES ('github', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
   ).bind(
     id,
     node,
@@ -52,6 +53,7 @@ function run(
     extra.failedStep ?? null,
     extra.errors ?? "[]",
     extra.url ?? null,
+    extra.byHand === true ? 1 : 0,
     at(endedAgo ?? startedAgo),
     at(endedAgo ?? startedAgo),
   );
@@ -166,6 +168,11 @@ beforeAll(async () => {
       198,
       { number: 7, url: `https://github.com/${REPOSITORY}/actions/runs/7` },
     ),
+    // Run by hand since: its latest result, but not its schedule.
+    run("actions:8:1", "atlas-repo", "scheduled", "Refresh graph", "failed", null, "main", 50, 49, {
+      number: 8,
+      byHand: true,
+    }),
     // A pull request, its CI and its preview.
     run("actions:6:1", "atlas-repo", "ci", "CI", "passed", BRANCH_SHA, "feat/reading", 119, 115, {
       number: 41,
@@ -254,11 +261,11 @@ describe("GET /api/nodes/:id", () => {
         ],
       },
     ]);
-    // One run says nothing yet about how often it runs, so it can't be missed.
+    // One scheduled run says nothing yet about how often it runs, so it can't be missed.
     expect(repository?.scheduled).toMatchObject([
       {
         name: "Refresh graph",
-        latest: { state: "passed", endedAt: at(198) },
+        latest: { state: "failed", endedAt: at(49), byHand: true },
         recent: [{ state: "passed", startedAt: at(200) }],
         everyMs: null,
         missedDue: null,
@@ -343,8 +350,10 @@ describe("GET /api/changes/:project/:sha", () => {
         release: null,
       },
     });
+    // The scheduled workflow's run by hand failed after its scheduled run passed.
     expect(project?.items).toEqual([
       { kind: "deploy-failed", node: "atlas-site-build", label: "Deploy main", at: at(8) },
+      { kind: "scheduled-failed", node: "atlas-repo", label: "Refresh graph", at: at(49) },
     ]);
     // A failed deploy never changes the project's own state.
     expect(project?.runtimeState).not.toBe("outage");

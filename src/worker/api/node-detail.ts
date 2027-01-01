@@ -40,7 +40,7 @@ import { environmentOf } from "../environment";
 import { connectorFreshness } from "./delivery-status";
 import { affectedOnPath, PROVIDER_LOOKBACK_MS } from "./incident-providers";
 import { eventView } from "./provider-status";
-import { runStarts } from "./attached";
+import { scheduleStarts } from "./attached";
 import { cadenceOf, missedDue, SCHEDULE_HISTORY } from "./scheduled";
 import { listingLines, marketplaceName, plainVersion, publishersOf } from "./listings";
 import { readListings, readReleases, RELEASES_KEPT } from "../db/listings";
@@ -244,7 +244,10 @@ async function repositoryDetail(
   };
 }
 
-/** Each scheduled workflow's newest run, its recent runs and how often it runs. */
+/**
+ * Each scheduled workflow's latest result, a newer run by hand included, and its schedule's recent
+ * runs and how often it runs.
+ */
 function scheduledViews(
   workflows: ReadonlyMap<string, RunRecord[]> | undefined,
   view: (run: RunRecord) => RunView,
@@ -254,12 +257,13 @@ function scheduledViews(
     ([name, runs]): ScheduledWorkflowView[] => {
       const latest = runs[0];
       if (latest === undefined) return [];
-      const starts = runStarts(runs);
+      const starts = scheduleStarts(runs);
       return [
         {
           name,
           latest: view(latest),
           recent: runs
+            .filter((run) => run.byHand !== true)
             .slice(0, 8)
             .flatMap((run) =>
               run.startedAt === null ? [] : [{ state: run.state, startedAt: run.startedAt }],

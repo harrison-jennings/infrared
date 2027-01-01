@@ -267,6 +267,20 @@ export interface WorkflowRead {
   ignored?: boolean;
 }
 
+/** What telling a run by hand apart needs: the default branch and the scheduled workflows. */
+export interface Schedules {
+  defaultBranch: string | null;
+  /** The workflows, by name, whose schedule has started runs on the repository node. */
+  names: ReadonlySet<string>;
+}
+
+const NO_SCHEDULES: Schedules = { defaultBranch: null, names: new Set() };
+
+/** Whether someone started a run from GitHub, so whether it needs the scheduled workflows. */
+export function dispatched(raw: unknown): boolean {
+  return object(raw)?.event === "workflow_dispatch";
+}
+
 /** The workflow file a run's path names, or null for GitHub's own (`dynamic/…`) runs. */
 export function workflowFile(path: unknown): string | null {
   return WORKFLOW_PATH.exec(text(path) ?? "")?.[1] ?? null;
@@ -281,6 +295,9 @@ export function workflowFile(path: unknown): string | null {
  * commit; one it names in `ignore` is never a run. A skipped check is dropped. GitHub's own runs
  * (Dependabot, code scanning) are never runs here, but their head commit still is a change.
  *
+ * A scheduled workflow run by hand on the default branch, or a scheduled run re-run, is scheduled
+ * work by hand: it's the workflow's latest result, not CI on its commit, and not its schedule.
+ *
  * A fork's run, from its pull request, is only ever CI on the fork's branch, and its commit isn't
  * one of the repository's changes: a fork can rename its branch or edit a workflow, so it mustn't
  * be read as the default branch's CI, a deploy or a check.
@@ -289,6 +306,7 @@ export function mapWorkflowRun(
   raw: unknown,
   target: RepositoryTarget,
   privacy: Privacy,
+  schedules: Schedules = NO_SCHEDULES,
 ): WorkflowRead | null {
   const run = object(raw);
   if (run === null) return null;
@@ -310,14 +328,27 @@ export function mapWorkflowRun(
   const event = text(run.event) ?? "";
   // A workflow the topology names as a check is one whatever starts it, and keeps its own commit.
   const named = fork === null && target.checks.has(file);
+  const name = capped(text(run.name) ?? file, MAX_NAME);
+  const attempt = integer(run.run_attempt) ?? 1;
+  const byHand =
+    fork === null &&
+    deliveryNode === undefined &&
+    !named &&
+    ((event === "schedule" && attempt > 1) ||
+      (event === "workflow_dispatch" &&
+        branch !== null &&
+        branch === schedules.defaultBranch &&
+        schedules.names.has(name)));
   const kind: RunKind | undefined =
     deliveryNode !== undefined
       ? "deploy"
       : named
         ? "check"
-        : fork === null
-          ? EVENT_KINDS[event]
-          : "ci";
+        : byHand
+          ? "scheduled"
+          : fork === null
+            ? EVENT_KINDS[event]
+            : "ci";
   const node = deliveryNode ?? target.node;
   if (kind === undefined || node === null) return none;
   const state = runState(run.status, run.conclusion);
@@ -325,12 +356,11 @@ export function mapWorkflowRun(
   const ownCommit = kind !== "check" || named;
 
   const updatedAt = time(run.updated_at);
-  const attempt = integer(run.run_attempt) ?? 1;
   const record: RunRecord = {
     id: `actions:${String(runId)}:${String(attempt)}`,
     node,
     kind,
-    name: capped(text(run.name) ?? file, MAX_NAME),
+    name,
     number: integer(run.run_number),
     state,
     branch: ownCommit ? branch : null,
@@ -342,6 +372,7 @@ export function mapWorkflowRun(
     errors: [],
     url: text(run.html_url),
     version: null,
+    ...(byHand ? { byHand: true as const } : {}),
   };
   return {
     write: { connector: CONNECTOR, run: record, sourceUpdatedAt: updatedAt ?? "" },

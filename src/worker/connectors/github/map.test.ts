@@ -259,9 +259,88 @@ describe("mapWorkflowRun", () => {
   });
 
   it("reads scheduled runs as scheduled work", () => {
-    expect(mapWorkflowRun(workflowRun({ event: "schedule" }), site, "full")?.write?.run.kind).toBe(
-      "scheduled",
-    );
+    const run = mapWorkflowRun(workflowRun({ event: "schedule" }), site, "full")?.write?.run;
+    expect(run?.kind).toBe("scheduled");
+    expect(run?.byHand).toBeUndefined();
+  });
+
+  describe("a scheduled workflow run by hand", () => {
+    const audit = { name: "Audit", path: ".github/workflows/audit.yml" };
+    const schedules = { defaultBranch: "main", names: new Set(["Audit"]) };
+
+    it("is scheduled work by hand on the default branch, not CI", () => {
+      const run = mapWorkflowRun(
+        workflowRun({ ...audit, event: "workflow_dispatch" }),
+        site,
+        "full",
+        schedules,
+      )?.write?.run;
+      expect(run).toMatchObject({ kind: "scheduled", byHand: true, branch: "main" });
+    });
+
+    it("stays CI on another branch, or for a workflow with no schedule", () => {
+      const elsewhere = mapWorkflowRun(
+        workflowRun({ ...audit, event: "workflow_dispatch", headBranch: "fix/audit" }),
+        site,
+        "full",
+        schedules,
+      )?.write?.run;
+      expect(elsewhere?.kind).toBe("ci");
+      expect(elsewhere?.byHand).toBeUndefined();
+      const unscheduled = mapWorkflowRun(
+        workflowRun({ event: "workflow_dispatch" }),
+        site,
+        "full",
+        schedules,
+      )?.write?.run;
+      expect(unscheduled?.kind).toBe("ci");
+    });
+
+    it("counts a re-run of a scheduled run as by hand", () => {
+      const run = mapWorkflowRun(
+        workflowRun({ ...audit, event: "schedule", attempt: 2 }),
+        site,
+        "full",
+      )?.write?.run;
+      expect(run).toMatchObject({ kind: "scheduled", byHand: true, id: "actions:43842923081:2" });
+    });
+
+    it("never counts a fork's run, whatever it names its branch", () => {
+      const run = mapWorkflowRun(
+        workflowRun({ ...audit, event: "workflow_dispatch", headRepository: "someone/site" }),
+        site,
+        "full",
+        schedules,
+      )?.write?.run;
+      expect(run?.kind).toBe("ci");
+      expect(run?.byHand).toBeUndefined();
+    });
+
+    it("leaves a delivery's deploy and a named check as they are", () => {
+      const deploy = mapWorkflowRun(
+        workflowRun({
+          path: ".github/workflows/deploy.yml",
+          name: "Deploy",
+          event: "schedule",
+          attempt: 2,
+        }),
+        api,
+        "full",
+      )?.write?.run;
+      expect(deploy?.kind).toBe("deploy");
+      expect(deploy?.byHand).toBeUndefined();
+      const check = mapWorkflowRun(
+        workflowRun({
+          path: ".github/workflows/smoke.yml",
+          name: "Smoke test",
+          event: "workflow_dispatch",
+        }),
+        { ...site, checks: new Set(["smoke.yml"]) },
+        "full",
+        { defaultBranch: "main", names: new Set(["Smoke test"]) },
+      )?.write?.run;
+      expect(check?.kind).toBe("check");
+    });
   });
 
   it("never makes a run of GitHub's own, but keeps its commit", () => {

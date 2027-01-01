@@ -5,6 +5,7 @@ import {
   insertChange,
   linkRuns,
   readRun,
+  readScheduledNames,
   upsertPreview,
   upsertPullRequest,
   upsertRun,
@@ -13,6 +14,7 @@ import type { GitHubClient } from "./app";
 import {
   type BuildRead,
   CONNECTOR,
+  dispatched,
   mapAnnotations,
   mapCheckRun,
   mapDeploymentStatus,
@@ -69,11 +71,29 @@ export function ingestCheckRun(
   return { statements, build };
 }
 
-export function ingestWorkflowRun(
+/** Each context's scheduled workflows, read once and only for a run someone started. */
+const scheduledNames = new WeakMap<IngestContext, Promise<ReadonlySet<string>>>();
+
+function namesFor(context: IngestContext): Promise<ReadonlySet<string>> {
+  const node = context.target.node;
+  if (node === null) return Promise.resolve(new Set());
+  let names = scheduledNames.get(context);
+  if (names === undefined) {
+    names = readScheduledNames(context.db, node);
+    scheduledNames.set(context, names);
+  }
+  return names;
+}
+
+export async function ingestWorkflowRun(
   context: IngestContext,
   raw: unknown,
-): { statements: D1PreparedStatement[]; read: WorkflowRead | null } {
-  const read = mapWorkflowRun(raw, context.target, context.privacy);
+): Promise<{ statements: D1PreparedStatement[]; read: WorkflowRead | null }> {
+  const names = dispatched(raw) ? await namesFor(context) : new Set<string>();
+  const read = mapWorkflowRun(raw, context.target, context.privacy, {
+    defaultBranch: context.defaultBranch,
+    names,
+  });
   if (read === null) return { statements: [], read: null };
   const statements: D1PreparedStatement[] = [];
   if (read.change !== null) statements.push(insertChange(context.db, read.change, context.now));

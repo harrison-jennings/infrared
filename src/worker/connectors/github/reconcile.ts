@@ -246,7 +246,7 @@ async function readRepository(
   const statements: D1PreparedStatement[] = [];
   let stepReads = 0;
   for (const raw of runs) {
-    const { statements: written, read } = ingestWorkflowRun(context, raw);
+    const { statements: written, read } = await ingestWorkflowRun(context, raw);
     statements.push(...written);
     if (read !== null && wantsSteps(context, read) && stepReads < MAX_STEP_READS) {
       stepReads++;
@@ -316,7 +316,7 @@ async function readRepository(
       object(await client.get(`/repos/${repository}/actions/runs?head_sha=${headSha}&per_page=20`))
         ?.workflow_runs,
     )) {
-      statements.push(...ingestWorkflowRun(context, run).statements);
+      statements.push(...(await ingestWorkflowRun(context, run)).statements);
     }
     if (target.workers.size > 0) {
       for (const check of list(

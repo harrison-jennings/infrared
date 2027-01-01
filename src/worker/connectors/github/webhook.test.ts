@@ -328,6 +328,39 @@ describe("handleGitHubWebhook's events", () => {
     });
   });
 
+  it("writes a scheduled workflow run by hand as scheduled work by hand, not CI", async () => {
+    const audit = { name: "Audit", path: ".github/workflows/audit.yml" };
+    const { deps: handler } = deps();
+    // Run by hand before any schedule is known, it's CI.
+    await handleGitHubWebhook(
+      await request("workflow_run", {
+        workflow_run: workflowRun({ ...audit, id: 1, event: "workflow_dispatch" }),
+        repository,
+      }),
+      handler,
+    );
+    expect(await readRun(db, "github", "actions:1:1")).toMatchObject({ kind: "ci" });
+    await handleGitHubWebhook(
+      await request("workflow_run", {
+        workflow_run: workflowRun({ ...audit, id: 2, event: "schedule", conclusion: "failure" }),
+        repository,
+      }),
+      handler,
+    );
+    await handleGitHubWebhook(
+      await request("workflow_run", {
+        workflow_run: workflowRun({ ...audit, id: 3, event: "workflow_dispatch" }),
+        repository,
+      }),
+      handler,
+    );
+    expect(await readRun(db, "github", "actions:3:1")).toMatchObject({
+      kind: "scheduled",
+      byHand: true,
+      state: "passed",
+    });
+  });
+
   it("writes a fork's run from a branch it calls main as the fork's CI, with no commit", async () => {
     await handleGitHubWebhook(
       await request("workflow_run", {

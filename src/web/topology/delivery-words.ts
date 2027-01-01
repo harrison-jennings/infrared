@@ -789,6 +789,22 @@ export function attachedWords(item: AttachedItemView, now: number): AttachedWord
 }
 
 /**
+ * A missed scheduled workflow's line in its panel, "Missed · due 6 d ago", with a run by hand
+ * since, "· passed by hand 2 d ago", so the miss never hides that it was run.
+ */
+export function missedWords(
+  due: string,
+  latest: Pick<RunView, "state" | "startedAt" | "endedAt" | "byHand">,
+  now: number,
+): string {
+  const missed = `Missed · due ${ageText(due, now)} ago`;
+  const at = latest.endedAt ?? latest.startedAt;
+  if (latest.byHand !== true || at === null) return missed;
+  const result = latest.state === "failed" ? "failed" : "passed";
+  return `${missed} · ${result} by hand ${ageText(at, now)} ago`;
+}
+
+/**
  * "Every 7 d, from its last 8 runs · last ran 13 d ago", for a scheduled workflow's panel; null
  * until it has run often enough to say how often.
  */
