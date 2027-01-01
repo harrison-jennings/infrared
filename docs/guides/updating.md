@@ -11,3 +11,33 @@ migrations first. Without Workers Builds, run `npx infrared deploy`, which appli
 Worker changes.
 
 To go back to an earlier release, see [rollback](running.md#rollback).
+
+## When a release is offered
+
+Dependabot waits 3 days after a version is published before offering it, and the configuration
+from `npm create infrared` checks weekly, so a release arrives as a pull request up to about 10
+days after it's published. The wait is Dependabot's default cooldown: it gives a bad release time
+to be found and withdrawn before it reaches installs. Security updates aren't delayed.
+
+To take a release sooner, raise it yourself on a branch and open a pull request:
+
+```sh
+git switch -c update-infrared
+npm install getinfrared@<version>
+git commit -am "Update getinfrared to <version>"
+git push -u origin update-infrared
+```
+
+Once a release is 3 days old, **Check for updates** on the npm entry in the repository's
+**Insights**, **Dependency graph**, **Dependabot** offers it too.
+
+To have each release offered at the next weekly check instead, exclude `getinfrared` from the
+cooldown in `.github/dependabot.yml`, under the npm entry:
+
+```yaml
+cooldown:
+  exclude:
+    - getinfrared
+```
+
+That gives up the wait's protection, so it suits an install that follows releases closely.
