@@ -326,21 +326,6 @@ describe("change wording", () => {
     expect(workflow("failed", ago(12 * 60_000)).text).toBe("Failed · 12 min ago");
     expect(workflow("running", ago(41_000)).text).toBe("Running · 41 s");
     expect(workflow("queued", ago(5_000)).text).toBe("Waiting");
-    const byHand = attachedWords(
-      {
-        kind: "workflow",
-        id: "w",
-        name: "Weekly check",
-        state: "passed",
-        at: ago(3 * 3_600_000),
-        url: null,
-        missedDue: null,
-        byHand: true,
-        providerStatus: [],
-      },
-      NOW,
-    ).status;
-    expect(byHand.text).toBe("Passed · by hand · 3 h ago");
   });
 
   it("words a missed workflow's panel line with a run by hand since, never in place of the miss", () => {

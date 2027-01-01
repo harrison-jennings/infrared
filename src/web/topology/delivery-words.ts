@@ -779,11 +779,10 @@ export function attachedWords(item: AttachedItemView, now: number): AttachedWord
               "·",
               item.state === "running" ? ageText(item.at, now) : `${ageText(item.at, now)} ago`,
             ];
-      const byHand = item.byHand === true ? ["·", "by hand"] : [];
       return {
         name: item.name,
         detail: "Scheduled · GitHub Actions",
-        status: words(tone, [RUN_WORDS[item.state], ...byHand, ...age]),
+        status: words(tone, [RUN_WORDS[item.state], ...age]),
       };
     }
   }

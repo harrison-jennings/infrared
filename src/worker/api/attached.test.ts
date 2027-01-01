@@ -163,10 +163,7 @@ describe("scheduledItems", () => {
     expect(scheduledItems("repo", workflows([byHand, ...runs]), NOW)).toEqual([]);
     expect(
       repositoryAttachments("repo", workflows([byHand, ...runs]), data([]), NOW, true),
-    ).toMatchObject([{ name: "Audit", state: "passed", missedDue: null, byHand: true }]);
-    expect(
-      repositoryAttachments("repo", workflows(runs), data([]), NOW, true)[0],
-    ).not.toHaveProperty("byHand");
+    ).toMatchObject([{ name: "Audit", state: "passed", missedDue: null }]);
   });
 
   it("never lets a run by hand hide a missed schedule", () => {
