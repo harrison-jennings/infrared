@@ -65,6 +65,19 @@ describe("buildInstall", () => {
     expect(result.lines[0]).toMatch(/^Built infrared from infrared\.jsonc and topology\.yml/);
   });
 
+  it("warns about a provider declared with its built-in status page", () => {
+    const path = join(root, "topology.yml");
+    const topology = readFileSync(path, "utf8").replace(
+      "  fly:\n",
+      "  npm:\n    name: npm\n    statuspage: https://status.npmjs.org\n  fly:\n",
+    );
+    writeFileSync(path, topology);
+    const result = buildInstall(root, join(root, "node_modules/getinfrared"));
+    expect(result.warnings).toContain(
+      '  Warning: Provider "npm" is built in, so its entry under providers is ignored and can be removed.',
+    );
+  });
+
   it("replaces assets left by an earlier build", () => {
     mkdirSync(join(root, ".infrared/web"), { recursive: true });
     writeFileSync(join(root, ".infrared/web/stale.js"), "");

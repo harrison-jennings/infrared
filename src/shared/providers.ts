@@ -20,6 +20,7 @@ export const BUILT_IN_PROVIDER_IDS = [
   "vercel",
   "netlify",
   "google-cloud",
+  "npm",
 ] as const;
 
 export type BuiltInProviderId = (typeof BUILT_IN_PROVIDER_IDS)[number];
@@ -36,7 +37,7 @@ export type StatusFormat = "statuspage" | "google-cloud";
 
 /** The company marks infrared draws for built-in providers. */
 export type ProviderMark =
-  "cloudflare" | "github" | "resend" | "vercel" | "netlify" | "googleCloud";
+  "cloudflare" | "github" | "resend" | "vercel" | "netlify" | "googleCloud" | "npm";
 
 export interface ProviderInfo {
   id: ProviderId;
@@ -135,6 +136,17 @@ export const BUILT_IN_PROVIDERS: Record<
     serviceGroups: null,
     ignoredGroups: [],
     mark: "googleCloud",
+  },
+  npm: {
+    id: "npm",
+    name: "npm",
+    host: "status.npmjs.org",
+    feedUrl: "https://status.npmjs.org/api/v2/summary.json",
+    format: "statuspage",
+    maxBytes: 500_000,
+    serviceGroups: null,
+    ignoredGroups: [],
+    mark: "npm",
   },
 };
 

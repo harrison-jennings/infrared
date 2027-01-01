@@ -12,6 +12,7 @@ import {
   GITHUB_SUMMARY,
   GOOGLE_CLOUD_INCIDENTS,
   NETLIFY_SUMMARY,
+  NPM_SUMMARY,
   RESEND_SUMMARY,
   VERCEL_SUMMARY,
 } from "./fixtures";
@@ -25,6 +26,7 @@ const RECORDED: Record<string, unknown> = {
   "www.vercel-status.com": VERCEL_SUMMARY,
   "www.netlifystatus.com": NETLIFY_SUMMARY,
   "status.cloud.google.com": GOOGLE_CLOUD_INCIDENTS,
+  "status.npmjs.org": NPM_SUMMARY,
 };
 
 /** Answers each feed with its recorded body, or with an override for that host. */
@@ -89,6 +91,7 @@ describe("readProviders", () => {
       vercel: "changed",
       netlify: "changed",
       "google-cloud": "changed",
+      npm: "changed",
     });
     const workers = await env.DB.prepare(
       "SELECT state, changed_at FROM provider_components WHERE provider = 'cloudflare' AND name = 'Workers'",
@@ -142,7 +145,7 @@ describe("readProviders", () => {
     await read(feeds());
     const again = await read(feeds(), NOW + 5 * 60_000);
     expect(again.changes).toBe(0);
-    expect(Object.values(again.feeds)).toEqual(Array(6).fill("unchanged"));
+    expect(Object.values(again.feeds)).toEqual(Array(7).fill("unchanged"));
     expect((await readFeedStatuses(env.DB)).cloudflare?.lastReadAt).toBe(
       "2026-11-28T06:05:00.000Z",
     );

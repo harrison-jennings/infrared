@@ -12,6 +12,7 @@ import { hostsOnDomain, onDomain } from "../../src/shared/domains.ts";
 import { durationMinutes, HEARTBEAT_LIMITS } from "../../src/shared/heartbeats.ts";
 import {
   BUILT_IN_PROVIDER_IDS,
+  BUILT_IN_PROVIDERS,
   builtInProvider,
   DECLARED_PROVIDER_MAX_BYTES,
   DEFAULT_PROVIDER_MAPPINGS,
@@ -54,6 +55,8 @@ export interface CompileOptions {
    * given, every icon must exist and SVG icons are checked for active content.
    */
   readIcon?: (fileName: string) => Buffer | null;
+  /** Receives each warning: something that builds, but that the topology should change. */
+  warn?: (message: string) => void;
 }
 
 /** Icons are small; anything bigger is probably the wrong file. */
@@ -241,6 +244,11 @@ export function compileTopology(source: string, options: CompileOptions = {}): C
   if (issues.length > 0) {
     throw new TopologyValidationError(issues);
   }
+  for (const id of redundantDeclarations(data.providers)) {
+    options.warn?.(
+      `Provider "${id}" is built in, so its entry under providers is ignored and can be removed`,
+    );
+  }
 
   const projects = data.projects.map(({ icon, nodes, ...project }): Project => ({
     ...project,
@@ -330,17 +338,47 @@ function holdsSettings(id: string): boolean {
   return (PROVIDERS_WITH_LOCATIONS as readonly string[]).includes(id);
 }
 
-/**
- * Declared providers in the order written; `cloudflare` and `vercel` hold the built-in providers'
- * settings.
- */
-function declaredProviders(
+/** Entries under `providers` that declare a status page, in the order written. */
+function statusPageEntries(
   providers: SourceProviders | undefined,
 ): [string, SourceStatusPageProvider][] {
   return Object.entries(providers ?? {}).filter(
     (entry): entry is [string, SourceStatusPageProvider] =>
       !holdsSettings(entry[0]) && entry[1] !== undefined && "statuspage" in entry[1],
   );
+}
+
+/** The status page's host, or null for an address that isn't a URL. */
+function statusPageHost(address: string): string | null {
+  try {
+    return new URL(address).hostname;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * IDs declared with a built-in provider's own status page: a provider declared before infrared
+ * built it in. They still build, as the built-in provider, so upgrading never breaks a topology.
+ */
+function redundantDeclarations(providers: SourceProviders | undefined): string[] {
+  return statusPageEntries(providers)
+    .filter(
+      ([id, provider]) =>
+        isBuiltInProvider(id) &&
+        statusPageHost(provider.statuspage) === BUILT_IN_PROVIDERS[id].host,
+    )
+    .map(([id]) => id);
+}
+
+/**
+ * Declared providers in the order written; `cloudflare` and `vercel` hold the built-in providers'
+ * settings, and a built-in provider's ID is never a declared provider.
+ */
+function declaredProviders(
+  providers: SourceProviders | undefined,
+): [string, SourceStatusPageProvider][] {
+  return statusPageEntries(providers).filter(([id]) => !isBuiltInProvider(id));
 }
 
 /**
@@ -406,10 +444,11 @@ function statusPageHostProblem(address: string): string | null {
 function validateDeclaredProviders(topology: SourceTopology): string[] {
   const issues: string[] = [];
   const declared = declaredProviders(topology.providers);
+  const redundant = new Set(redundantDeclarations(topology.providers));
   for (const [id, value] of Object.entries(topology.providers ?? {})) {
-    if (holdsSettings(id)) continue;
+    if (holdsSettings(id) || redundant.has(id)) continue;
     if (isBuiltInProvider(id)) {
-      issues.push(`Provider "${id}" is built in and can't be declared`);
+      issues.push(`Provider "${id}" is built in and can't be declared with another status page`);
     } else if (value === undefined || !("statuspage" in value)) {
       issues.push(`Provider "${id}" needs a name and a statuspage address`);
     }

@@ -24,6 +24,9 @@ try {
       const path = join("public/icons", fileName);
       return existsSync(path) ? readFileSync(path) : null;
     },
+    warn: (message) => {
+      console.warn(`  Warning: ${message}.`);
+    },
   });
   mkdirSync(dirname(values.output), { recursive: true });
   writeFileSync(values.output, `${JSON.stringify(topology, null, 2)}\n`);

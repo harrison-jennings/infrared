@@ -76,7 +76,7 @@ export const GROUPS: readonly RowGroup[] = [
         key: "providers",
         label: "Provider status",
         infrared:
-          "Cloudflare, GitHub, Vercel, Netlify, Resend, Google Cloud and any Statuspage feed, on the nodes they affect",
+          "Cloudflare, GitHub, Vercel, Netlify, Resend, Google Cloud, npm and any Statuspage feed, on the nodes they affect",
       },
       {
         key: "heartbeats",

@@ -50,11 +50,13 @@ export function buildInstall(root: string, packageDir: string): BuildResult {
   const topologyPath = join(root, INSTALL_FILES.topology);
   if (!existsSync(topologyPath)) throw new InstallError(`${INSTALL_FILES.topology} is missing.`);
   const icons = join(root, INSTALL_FILES.icons);
+  const topologyWarnings: string[] = [];
   const topology = compileTopology(readFileSync(topologyPath, "utf8"), {
     readIcon: (fileName) => {
       const path = join(icons, fileName);
       return existsSync(path) ? readFileSync(path) : null;
     },
+    warn: (message) => topologyWarnings.push(`  Warning: ${message}.`),
   });
 
   const layout = packageLayout(packagePath(root, packageDir));
@@ -93,6 +95,6 @@ export function buildInstall(root: string, packageDir: string): BuildResult {
       `Built ${install.name} from ${INSTALL_FILES.settings} and ${INSTALL_FILES.topology} (${topology.hash.slice(0, 19)})`,
       ...summary.lines,
     ],
-    warnings: summary.warnings,
+    warnings: [...topologyWarnings, ...summary.warnings],
   };
 }

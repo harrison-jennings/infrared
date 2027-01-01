@@ -311,7 +311,8 @@ node's, endpoint's or project's state. Each node depends on these components by 
 A node's `providers` replaces its defaults. Name components exactly as the provider's status page
 spells them; one it doesn't list reads Unknown. For Google Cloud, components are products, and
 `regions` limits incidents to those regions (global incidents always apply). An empty list shows
-no provider status.
+no provider status. No kind of node depends on npm by default: a node that does, such as a delivery
+that publishes packages, names it, with components such as `Package publishing`.
 
 ```yaml
 - id: example-worker
@@ -319,7 +320,7 @@ no provider status.
   label: example-worker
   platform: cloudflare-workers
   providers:
-    - provider: cloudflare # cloudflare, github, resend, vercel, netlify, google-cloud, or one declared below
+    - provider: cloudflare # cloudflare, github, resend, vercel, netlify, google-cloud, npm, or one declared below
       components: [Workers, Queues]
 
 - id: example-cloud-run
@@ -365,11 +366,14 @@ Two limits of a declared feed:
 - A component name the feed repeats in several groups, such as each of Render's regions, reads as
   the last one listed.
 
-The compiler refuses a built-in provider's ID, an address that isn't a public host name over HTTPS
-(no path, port, credentials, IP address or `localhost`), two providers on the same status page, and
-more than 10 declared providers, since each adds a request to every read. Cloudflare, GitHub and
-Resend are always read, because infrared itself depends on them; Vercel, Netlify and Google Cloud
-are read only when a node depends on them, or for Vercel, when the topology names its data centres.
+The compiler refuses a built-in provider's ID with another status page, an address that isn't a
+public host name over HTTPS (no path, port, credentials, IP address or `localhost`), two providers
+on the same status page, and more than 10 declared providers, since each adds a request to every
+read. A provider declared with its built-in status page, such as `npm` declared before infrared
+built it in, is read as the built-in provider, and the build warns that its entry can be removed.
+Cloudflare, GitHub and Resend are always read, because infrared itself depends on them; Vercel,
+Netlify, Google Cloud and npm are read only when a node depends on them, or for Vercel, when the
+topology names its data centres.
 
 ### Project icons
 

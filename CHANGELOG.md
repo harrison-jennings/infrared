@@ -7,6 +7,19 @@ applies any new migrations.
 
 ## Unreleased
 
+- **npm's status is built in,** with its logo. A node that depends on npm, such as a delivery that
+  publishes packages, names it with components such as `Package publishing`; its status is read
+  only then.
+- **A provider declared before infrared built it in** now builds as the built-in provider, with a
+  warning that its entry under `providers` can be removed, instead of failing the build. Declaring
+  a built-in provider's ID with another status page still fails.
+
+### Upgrading
+
+Nothing to do beyond a deploy. If the topology declares npm under `providers` with
+`https://status.npmjs.org`, the build warns that the entry is ignored: remove it, and nodes that
+depend on `npm` keep their status, now with npm's logo.
+
 ## 0.2.1
 
 - **A scheduled workflow run by hand** on the default branch, or a scheduled run re-run, now counts

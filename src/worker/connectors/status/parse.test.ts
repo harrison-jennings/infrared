@@ -10,6 +10,7 @@ import {
   GITHUB_SUMMARY,
   GOOGLE_CLOUD_INCIDENTS,
   NETLIFY_SUMMARY,
+  NPM_SUMMARY,
   RESEND_SUMMARY,
   VERCEL_SUMMARY,
 } from "./fixtures";
@@ -143,6 +144,20 @@ describe("parseStatuspage", () => {
       state: "operational",
     });
     expect(vercel?.components.some((component) => component.name.startsWith("SYD1"))).toBe(false);
+  });
+
+  it("keeps each of npm's services, which are ungrouped", () => {
+    const npm = parseStatuspage(NPM_SUMMARY, feed("npm"), "status.npmjs.org");
+    expect(
+      npm?.components.map((component) => [component.name, component.group, component.state]),
+    ).toEqual([
+      ["www.npmjs.com website", null, "operational"],
+      ["Package installation", null, "operational"],
+      ["Package publishing", null, "operational"],
+      ["Package search", null, "operational"],
+      ["Security Audit", null, "operational"],
+      ["Replication Feed", null, "operational"],
+    ]);
   });
 
   it("keeps the Vercel data centres the topology names", () => {

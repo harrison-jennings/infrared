@@ -374,7 +374,8 @@ function ProvidersGroup() {
   const [adding, setAdding] = useState<{ key: string; provider: string; service: string } | null>(
     null,
   );
-  const providerIds = [...BUILT_IN_PROVIDER_IDS, ...declared.map(([id]) => id)];
+  // A provider declared before infrared built it in appears once.
+  const providerIds = [...new Set([...BUILT_IN_PROVIDER_IDS, ...declared.map(([id]) => id)])];
   return (
     <Group
       id="providers"

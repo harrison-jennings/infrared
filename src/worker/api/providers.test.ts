@@ -117,6 +117,7 @@ describe("connectorViews", () => {
           "resend-status.com",
           "www.vercel-status.com",
           "www.netlifystatus.com",
+          "status.npmjs.org",
           "status.render.com",
         ],
       ],

@@ -146,6 +146,7 @@ export function providerName(id: string): string {
     vercel: "Vercel",
     netlify: "Netlify",
     "google-cloud": "Google Cloud",
+    npm: "npm",
   };
   return names[id] ?? id;
 }

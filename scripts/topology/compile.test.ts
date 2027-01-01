@@ -453,6 +453,48 @@ describe("compileTopology", () => {
       });
     });
 
+    it("reads npm only when a node depends on it, with its mark", () => {
+      const source = baseTopology();
+      expect(ids(source)).not.toContain("npm");
+      Object.assign(nodes(source)[1] ?? {}, {
+        providers: [{ provider: "npm", components: ["Package publishing"] }],
+      });
+      expect(compile(source).providers.find((provider) => provider.id === "npm")).toMatchObject({
+        name: "npm",
+        host: "status.npmjs.org",
+        feedUrl: "https://status.npmjs.org/api/v2/summary.json",
+        format: "statuspage",
+        mark: "npm",
+      });
+    });
+
+    it("builds a provider declared with its built-in status page as the built-in one, and warns", () => {
+      const source = baseTopology();
+      source.providers = {
+        npm: {
+          name: "npm registry",
+          statuspage: "https://status.npmjs.org/",
+          groups: ["Registry"],
+        },
+      };
+      Object.assign(nodes(source)[1] ?? {}, {
+        providers: [{ provider: "npm", components: ["Package publishing"] }],
+      });
+      const warnings: string[] = [];
+      const compiled = compile(source, { warn: (message: string) => warnings.push(message) });
+      expect(warnings).toEqual([
+        'Provider "npm" is built in, so its entry under providers is ignored and can be removed',
+      ]);
+      const npm = compiled.providers.filter((provider) => provider.id === "npm");
+      expect(npm).toEqual([
+        expect.objectContaining({ name: "npm", mark: "npm", serviceGroups: null }),
+      ]);
+      // Without a node depending on it, the entry reads nothing.
+      const unused = baseTopology();
+      unused.providers = source.providers;
+      expect(ids(unused)).not.toContain("npm");
+    });
+
     it("reads Google Cloud only when a node depends on it", () => {
       const source = baseTopology();
       expect(ids(source)).not.toContain("google-cloud");
@@ -520,12 +562,14 @@ describe("compileTopology", () => {
       expect(issuesFor(source).length).toBeGreaterThan(0);
     });
 
-    it("refuses declaring Vercel or Netlify, which are built in", () => {
+    it("refuses declaring Vercel or Netlify with another status page, since they're built in", () => {
       const source = baseTopology();
       source.providers = {
-        netlify: { name: "Netlify", statuspage: "https://www.netlifystatus.com" },
+        netlify: { name: "Netlify", statuspage: "https://status.example.com" },
       };
-      expect(issuesFor(source)).toEqual(['Provider "netlify" is built in and can\'t be declared']);
+      expect(issuesFor(source)).toEqual([
+        'Provider "netlify" is built in and can\'t be declared with another status page',
+      ]);
       // Vercel's entry holds its data centres, so the schema refuses a status page there.
       source.providers = {
         vercel: { name: "Vercel", statuspage: "https://www.vercel-status.com" },
@@ -640,8 +684,8 @@ describe("compileTopology", () => {
         return issuesFor(source);
       };
       expect(
-        declare({ github: { name: "GitHub", statuspage: "https://www.githubstatus.com" } }),
-      ).toEqual(['Provider "github" is built in and can\'t be declared']);
+        declare({ github: { name: "GitHub", statuspage: "https://status.example.com" } }),
+      ).toEqual(['Provider "github" is built in and can\'t be declared with another status page']);
       expect(declare({ local: { name: "Local", statuspage: "https://localhost" } })).toEqual([
         'Provider "local" statuspage must be a public host name',
       ]);

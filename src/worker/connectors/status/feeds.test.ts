@@ -103,6 +103,7 @@ describe("built-in feeds", () => {
       "www.vercel-status.com",
       "www.netlifystatus.com",
       "status.cloud.google.com",
+      "status.npmjs.org",
     ]);
     for (const provider of providers) {
       expect(provider.feedUrl.startsWith("https://")).toBe(true);
