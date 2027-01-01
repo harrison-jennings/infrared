@@ -93,7 +93,7 @@
       }
     },
     "providers": {
-      "description": "Status pages infrared reads. Cloudflare, GitHub, Resend, Vercel, Netlify and Google Cloud are built in and read when nodes depend on them; others that publish an Atlassian Statuspage feed can be added by URL.",
+      "description": "Status pages infrared reads. Cloudflare, GitHub, Resend, Vercel, Netlify, Google Cloud and npm are built in and read when nodes depend on them; others that publish an Atlassian Statuspage feed can be added by URL.",
       "type": "object",
       "propertyNames": {
         "pattern": "^[a-z][a-z0-9-]{1,30}$"
@@ -804,7 +804,7 @@
       "description": "Provider components a node depends on. Replaces the platform's defaults.",
       "properties": {
         "provider": {
-          "description": "A built-in provider (cloudflare, github, resend, vercel, netlify, google-cloud) or one declared under providers.",
+          "description": "A built-in provider (cloudflare, github, resend, vercel, netlify, google-cloud, npm) or one declared under providers.",
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]{1,30}$"
         },

@@ -1649,3 +1649,64 @@ export const NETLIFY_SUMMARY: unknown = {
     description: "All Systems Operational",
   },
 };
+
+/**
+ * npm's feed as recorded on 1 January 2027, every component kept and nothing open.
+ */
+export const NPM_SUMMARY: unknown = {
+  page: {
+    id: "wyvgptkd90hm",
+    name: "npm",
+    url: "https://status.npmjs.org",
+  },
+  components: [
+    {
+      id: "mvm98gtxvb9b",
+      name: "www.npmjs.com website",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+    {
+      id: "k1wj10x6gmph",
+      name: "Package installation",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+    {
+      id: "fvjvqll59f1x",
+      name: "Package publishing",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+    {
+      id: "8mzc4ncc0r6m",
+      name: "Package search",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+    {
+      id: "4nj1xcbwf28g",
+      name: "Security Audit",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+    {
+      id: "c567bg7rqjmc",
+      name: "Replication Feed",
+      status: "operational",
+      group: false,
+      group_id: null,
+    },
+  ],
+  incidents: [],
+  scheduled_maintenances: [],
+  status: {
+    indicator: "none",
+    description: "All Systems Operational",
+  },
+};
