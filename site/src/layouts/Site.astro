@@ -146,11 +146,15 @@ const ARROW = "M2 6h7.5M6.5 3 9.5 6l-3 3";
         }
       </div>
       <div class="wrap footer-base">
-        <span>© 2026 Harrison Jennings</span>
+        <span>© <span data-year>{new Date().getFullYear()}</span> Harrison Jennings</span>
         <a href="https://harrisonjennings.au/">harrisonjennings.au</a>
       </div>
     </footer>
     <script>
+      // The page is static, so the year it was built with goes out of date at New Year.
+      const year = document.querySelector("[data-year]");
+      if (year) year.textContent = String(new Date().getFullYear());
+
       // The phone menu: opens under the header, and closes on Escape or a wider window.
       const toggle = document.querySelector<HTMLButtonElement>(".menu-toggle");
       const menu = document.getElementById("site-menu");
