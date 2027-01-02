@@ -84,6 +84,10 @@ export const RULES: Readonly<Record<string, Rule>> = {
     label: "Package name",
     shape: "Its npm name in lower case, with its scope if it has one, such as @acme/cli.",
   },
+  "projects[].nodes[].step": {
+    label: "Publishing step",
+    shape: "The job's or step's name as the run shows it, up to 200 characters.",
+  },
   "projects[].nodes[].monitor": { label: "Monitor" },
   "projects[].nodes[].tool": { label: "Tool" },
   "projects[].nodes[].tool.name": { label: "Tool name" },

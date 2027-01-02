@@ -161,6 +161,7 @@ function fieldPaths(data: JsonObject, node: JsonObject, base: Path): Path[] {
     "marketplace",
     "extension",
     "package",
+    "step",
     "source",
     "tool",
   ].map((key) => [...base, key]);
@@ -1296,6 +1297,7 @@ function ListingFields({ node, base, set, track }: Part) {
   // An extension listing names its extension; an npm one, its package.
   const key = npm ? "package" : "extension";
   const name = useField(track([...base, key]));
+  const step = useField(track([...base, "step"]));
   return (
     <Fields>
       <Choices
@@ -1345,6 +1347,19 @@ function ListingFields({ node, base, set, track }: Part) {
         track={track}
         placeholder={npm ? "@scope/name" : "publisher.name"}
         help={npm ? "Usually its package name." : "Usually its extension ID."}
+      />
+      <TextField
+        label="Publishing step"
+        yamlKey="step"
+        optional
+        value={text(node.step)}
+        placeholder={npm ? "Publish to npm" : "publish to Open VSX"}
+        maxLength={200}
+        onChange={(value) => {
+          set(["step"], value === "" ? undefined : value);
+        }}
+        help="The job that publishes it, as its run names it, or the step if the run has one job."
+        {...step}
       />
     </Fields>
   );

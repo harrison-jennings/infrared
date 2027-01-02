@@ -142,8 +142,14 @@ async function withAttachments(page: Page): Promise<void> {
   });
 }
 
-/** The fixture topology with Inkwell's Release path: a failed run, one listing matching, one behind. */
-async function withListings(page: Page, { npm = false } = {}): Promise<void> {
+/**
+ * The fixture topology with Inkwell's Release path: a failed run, one listing matching, and one
+ * behind, or with the release not listed there yet.
+ */
+async function withListings(
+  page: Page,
+  { npm = false, openVsx = "behind" }: { npm?: boolean; openVsx?: "behind" | "pending" } = {},
+): Promise<void> {
   const body = structuredClone(FIXTURE.topology);
   const project = body.projects.find((candidate) => candidate.id === "inkwell");
   if (project === undefined) throw new Error("no Inkwell project");
@@ -193,7 +199,7 @@ async function withListings(page: Page, { npm = false } = {}): Promise<void> {
       providerStatus: [],
       delivery: {
         line: "listing",
-        state: "behind",
+        state: openVsx,
         version: "1.1.7",
         release: "v1.1.8",
         at: FIXTURE.before(13 * 86_400_000),
@@ -228,10 +234,20 @@ async function withListings(page: Page, { npm = false } = {}): Promise<void> {
     });
     project.edges.push({ from: "inkwell-release", to: "inkwell-npm", relationship: "publishes" });
   }
-  project.items.push(
-    { kind: "deploy-failed", node: "inkwell-release", label: "Release", at: ended },
-    { kind: "listing-behind", node: "inkwell-openvsx", label: "Open VSX", release: "v1.1.8" },
-  );
+  project.items.push({
+    kind: "deploy-failed",
+    node: "inkwell-release",
+    label: "Release",
+    at: ended,
+  });
+  if (openVsx === "behind") {
+    project.items.push({
+      kind: "listing-behind",
+      node: "inkwell-openvsx",
+      label: "Open VSX",
+      release: "v1.1.8",
+    });
+  }
   const sha = "4d7e2b9".padEnd(40, "0");
   project.latestChange = {
     sha,
@@ -299,7 +315,7 @@ async function withListings(page: Page, { npm = false } = {}): Promise<void> {
     listing: {
       line: {
         line: "listing",
-        state: "behind",
+        state: openVsx,
         version: "1.1.7",
         release: "v1.1.8",
         at: FIXTURE.before(13 * 86_400_000),
@@ -1299,6 +1315,25 @@ test.describe("provider status", () => {
       "VS Code Marketplace1.1.8 live · matches release",
     );
     await expect(panel).toContainText(/From Listings · checked \d+ min ago/);
+  });
+
+  test("says a release isn't listed yet, not publishing, once its run has ended", async ({
+    page,
+  }) => {
+    await mockApi(page);
+    await withListings(page, { openVsx: "pending" });
+    await page.goto("/");
+    const map = page.getByRole("group", { name: "Map", exact: true });
+    const pending = map.getByRole("link", {
+      name: /^Listing atlas\/inkwell, Open VSX, 1\.1\.7 live · v1\.1\.8 not listed yet\./,
+    });
+    await expect(pending).toHaveAttribute("data-run", "none");
+    await expect(map.getByRole("link", { name: "Open VSX behind v1.1.8" })).toHaveCount(0);
+    await pending.click();
+    const panel = page.getByRole("dialog", { name: "atlas/inkwell" });
+    await expect(
+      panel.getByRole("region", { name: "Recent releases" }).getByRole("listitem").first(),
+    ).toContainText("v1.1.8 Not listed here yet");
   });
 
   test("shows an npm package as a listing, with npm's mark", async ({ page }) => {

@@ -98,6 +98,20 @@ phones. So is the line into:
 Other lines are solid unless they lead into a problem. On phones, they're also grey where nothing from
 there on is read.
 
+### Listings
+
+A listing compares its live version with the project's newest GitHub release:
+
+| It shows                           | When                                                                                                                                     |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1.1.8 live · matches release       | The marketplace has the release.                                                                                                         |
+| 1.1.7 live · v1.1.8 publishing     | The run that made the release is still going.                                                                                            |
+| 1.1.7 live · v1.1.8 not listed yet | That run has ended. A marketplace can take a few minutes to show a new version, so this lasts up to 30 minutes.                          |
+| 1.1.7 live · release is v1.1.8     | 30 minutes have passed, or the step that publishes this listing failed. In orange, until the marketplace has the release or a newer one. |
+
+infrared knows which step publishes a listing only when the topology
+[names it](../guides/topology.md#nodes).
+
 ## Panels
 
 Selecting any other node opens its panel over the map.

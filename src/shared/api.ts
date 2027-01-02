@@ -1036,7 +1036,7 @@ export interface NodeProviderView {
  * line. The words are the web's fixed templates; this is only their data. Context only: it never
  * changes a project's state, opens incidents or reaches the public page.
  */
-export type ListingState = "matches" | "behind" | "publishing" | "unknown";
+export type ListingState = "matches" | "behind" | "publishing" | "pending" | "unknown";
 
 export type DeliveryLineView =
   /** CI on the default branch's newest commit: the worst of its workflows' latest runs. */
@@ -1066,9 +1066,10 @@ export type DeliveryLineView =
    */
   | { line: "version"; sha: string | null; version: string | null; at: string | null }
   /**
-   * A listing's live version against its project's newest GitHub release: matching it, behind it,
-   * still publishing (its delivery is running, or the release is under 30 minutes old), or with
-   * no release to compare. `version` is null when the marketplace lists nothing.
+   * A listing's live version against its project's newest GitHub release: matching it; publishing,
+   * while the run that made it is going; pending, for 30 minutes once it's out and that run has
+   * ended; behind it, at once when the listing's own step is known not to have published it; or
+   * with no release to compare. `version` is null when the marketplace lists nothing.
    */
   | {
       line: "listing";
@@ -1656,7 +1657,10 @@ export interface ListingDetailView {
   publishedAt: string | null;
   /** The project's newest GitHub release; null when there's none to compare. */
   release: { tag: string; publishedAt: string; url: string | null } | null;
-  /** Its publishing delivery's newest run, when it failed: where the release stopped. */
+  /**
+   * Where a release stopped short of this listing: the failed run that made the newest release, or
+   * its delivery's newest run, if that failed before making one.
+   */
   stopped: RunView | null;
   /** The project's recent releases, newest first, and whether this listing lists each. */
   releases: { tag: string; publishedAt: string; url: string | null; listed: boolean }[];

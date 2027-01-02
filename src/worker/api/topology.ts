@@ -24,6 +24,7 @@ import {
   lastRunChange,
   readDelivery,
   readFirstChecks,
+  readRecentRuns,
   readScheduledRuns,
   readRunsOn,
 } from "../db/delivery";
@@ -44,11 +45,18 @@ import {
   scheduledItems,
 } from "./attached";
 import { SCHEDULE_HISTORY } from "./scheduled";
-import { listingItems, listingLines, publishersOf, releaseOfRun } from "./listings";
+import {
+  listingItems,
+  listingLines,
+  publishersOf,
+  RELEASE_RUNS_READ,
+  releaseOfRun,
+  unsettledPublishers,
+} from "./listings";
 import { readListings, readReleases, RELEASES_KEPT, type StoredListing } from "../db/listings";
 import { readListingsState } from "../connectors/listings/state";
 import { readResourcesFor } from "../db/runtime";
-import type { ReleaseRecord, ResourceRecord } from "../../shared/records";
+import type { ReleaseRecord, ResourceRecord, RunRecord } from "../../shared/records";
 import { readCloudflareState } from "../connectors/cloudflare/state";
 import { schedulerStatus } from "./scheduler";
 import { heartbeatItems, readHeartbeatLines, withHeartbeats } from "./heartbeats";
@@ -58,11 +66,16 @@ import { certificateHosts } from "../../shared/certificates";
 
 export const topologyApi = new Hono<{ Bindings: Env }>();
 
-/** The listings connector's records, read once: three reads, only when the topology has listings. */
+/**
+ * The listings connector's records, read once: three reads, only when the topology has listings,
+ * and one for each delivery that publishes a listing without the newest release.
+ */
 interface ListingData {
   freshness: { fresh: boolean; readAt: string | null };
   listings: Map<string, StoredListing>;
   releases: Map<string, ReleaseRecord[]>;
+  /** Those deliveries' recent runs, by delivery. */
+  runs: Map<string, RunRecord[]>;
 }
 
 async function readListingData(
@@ -83,10 +96,17 @@ async function readListingData(
     readListings(db, nodes),
     readReleases(db, repositories, RELEASES_KEPT),
   ]);
+  const runs = await Promise.all(
+    unsettledPublishers(projects, listings, releases).map(
+      async (delivery) =>
+        [delivery, await readRecentRuns(db, delivery, ["deploy"], RELEASE_RUNS_READ)] as const,
+    ),
+  );
   return {
     freshness: connectorFreshness("Listings", state?.lastReadAt ?? null, now, preview),
     listings,
     releases,
+    runs: new Map(runs),
   };
 }
 
@@ -101,7 +121,7 @@ function withListings(
   now: number,
 ): Map<string, DeliveryLineView> {
   if (data === null) return lines;
-  const { freshness, listings, releases } = data;
+  const { freshness, listings, releases, runs } = data;
   const result = new Map(lines);
   for (const project of projects) {
     for (const node of project.nodes) {
@@ -113,7 +133,7 @@ function withListings(
       }
     }
   }
-  for (const [node, line] of listingLines(projects, listings, releases, result, freshness, now)) {
+  for (const [node, line] of listingLines(projects, listings, releases, runs, freshness, now)) {
     result.set(node, line);
   }
   return result;

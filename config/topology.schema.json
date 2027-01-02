@@ -556,6 +556,12 @@
               "type": "string",
               "maxLength": 214,
               "pattern": "^(@[a-z0-9~-][a-z0-9._~-]*/)?[a-z0-9~-][a-z0-9._~-]*$"
+            },
+            "step": {
+              "description": "What publishes it in its delivery's run, by name: the job when the run has several, otherwise the step. When it fails, the listing says it's behind straight away.",
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
             }
           },
           "if": {
