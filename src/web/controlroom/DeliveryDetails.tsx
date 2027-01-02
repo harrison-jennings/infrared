@@ -717,14 +717,23 @@ function ListingCard({
   );
 }
 
-/** The project's recent releases, and whether this listing has each. */
+/**
+ * The project's recent releases, and whether this listing has each. The newest isn't called missing
+ * while it may still arrive.
+ */
 function ListingReleases({
   releases,
+  line,
   now,
 }: {
   releases: ListingDetailView["releases"];
+  line: ListingDetailView["line"];
   now: number;
 }) {
+  const arriving =
+    line.line === "listing" && (line.state === "publishing" || line.state === "pending")
+      ? line.release
+      : null;
   if (releases.length === 0) return null;
   return (
     <section aria-labelledby="nd-releases-h">
@@ -733,13 +742,18 @@ function ListingReleases({
       </h3>
       <ul className="nd-list">
         {releases.map((release) => {
-          const tone = release.listed ? "operational" : "attention";
+          const waits = !release.listed && release.tag === arriving;
+          const tone = release.listed ? "operational" : waits ? "none" : "attention";
           return (
             <li key={release.tag} className="nd-li nd-run" data-tone={tone}>
               <StateIcon tone={tone} />
               <span className="nd-run-text">
                 <span className="sha">{release.tag}</span>{" "}
-                {release.listed ? "Published here" : "Not published here"}
+                {release.listed
+                  ? "Published here"
+                  : waits
+                    ? "Not listed here yet"
+                    : "Not published here"}
               </span>
               <span className="nd-run-meta">{ageText(release.publishedAt, now)} ago</span>
             </li>
@@ -832,7 +846,7 @@ export function DeliveryDetails({
     return (
       <>
         <ListingCard detail={listing} line={line} now={now} />
-        <ListingReleases releases={listing.releases} now={now} />
+        <ListingReleases releases={listing.releases} line={listing.line} now={now} />
         <ListingSiblings siblings={listing.siblings} now={now} />
       </>
     );

@@ -192,7 +192,8 @@ export interface EndpointNode extends NodeBase {
 /**
  * A published package on a marketplace, fed by a delivery that `publishes` it: its live version is
  * read from the marketplace's public API, with no credentials, and compared with the project's
- * GitHub release. Like an endpoint, it never carries a provider chip.
+ * GitHub release. Like an endpoint, it never carries a provider chip. `step` names the job or step
+ * of its delivery's run that publishes it, by the provider's own name.
  */
 export type ListingNode = ExtensionListingNode | PackageListingNode;
 
@@ -202,6 +203,7 @@ export interface ExtensionListingNode extends NodeBase {
   marketplace: ExtensionMarketplace;
   /** The extension's identifier on the marketplace, publisher (or namespace) and name: "acme.notes". */
   extension: string;
+  step?: string;
 }
 
 /** A package on the npm registry. */
@@ -210,6 +212,7 @@ export interface PackageListingNode extends NodeBase {
   marketplace: "npm";
   /** The package's name on npm, with its scope if it has one: "acme-cli" or "@acme/cli". */
   package: string;
+  step?: string;
 }
 
 /** What a listing is called on its marketplace: the extension's identifier or the package's name. */

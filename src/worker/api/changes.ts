@@ -7,10 +7,10 @@ import type {
   StageState,
 } from "../../shared/api";
 import type { ReleaseRecord, RunRecord } from "../../shared/records";
-import type { Project, TopologyNode } from "../../shared/topology";
+import type { ListingNode, Project, TopologyNode } from "../../shared/topology";
 import { ciVerdict, type FirstCheckTarget, type HeadRead } from "../db/delivery";
 import { toRunId } from "../monitor/cycle";
-import { PUBLISH_GRACE_MS, plainVersion } from "./listings";
+import { neverPublished, PUBLISH_GRACE_MS, plainVersion } from "./listings";
 
 /*
  * A change is one commit's journey across a project's systems, joined by its commit: the
@@ -157,7 +157,7 @@ function runStage(run: RunRecord): StageState {
  * The deliveries a connector reads or a reporter writes that publish listings, each with the
  * listings it publishes.
  */
-function publishers(project: Project): { delivery: TopologyNode; listings: TopologyNode[] }[] {
+function publishers(project: Project): { delivery: TopologyNode; listings: ListingNode[] }[] {
   return project.nodes.flatMap((node) => {
     if (node.kind !== "delivery" || (node.source === null && node.reportedBy === null)) return [];
     const listings = project.edges
@@ -192,7 +192,7 @@ function releaseOf(run: RunRecord, releases: readonly ReleaseRecord[]): ReleaseR
 function publishStage(
   input: ChangeInput,
   ci: StageState,
-  entry: { delivery: TopologyNode; listings: TopologyNode[] },
+  entry: { delivery: TopologyNode; listings: ListingNode[] },
 ): StageState {
   const run = publishRun(input, entry.delivery.id);
   if (run === undefined) {
@@ -204,13 +204,13 @@ function publishStage(
   const recent = run.endedAt !== null && input.now - Date.parse(run.endedAt) < PUBLISH_GRACE_MS;
   const release = releaseOf(run, input.releases ?? []);
   // No release read yet, or none readable (a private repository): the run's own result.
-  if (release === undefined) return recent ? "running" : "passed";
+  if (release === undefined) return recent ? "waiting" : "passed";
   const version = plainVersion(release.tag);
   const listed = entry.listings.every((listing) =>
     (input.listings?.get(listing.id)?.versions ?? []).includes(version),
   );
   if (listed) return "passed";
-  return recent ? "running" : "failed";
+  return recent ? "waiting" : "failed";
 }
 
 /**
@@ -436,7 +436,7 @@ export function changeNodes(
         version,
         listed,
         live: read?.version ?? null,
-        waiting: !listed && recent,
+        waiting: !listed && recent && (version === null || !neverPublished(run, listing.step)),
       });
     }
   }

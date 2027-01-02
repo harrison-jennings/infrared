@@ -64,7 +64,7 @@ be unique. Node IDs are unique across the whole topology, not only within a proj
 | `delivery`   | `id`, `label`, `pipeline` (`workers-builds`, `github-actions`, `dataform`, `vercel`, `netlify`, `other`), optional `source`, `schedules` and `tool` | A build and deployment path |
 | `runtime`    | `id`, `label`, `platform` (`cloudflare-workers`, `google-cloud-run`, `bigquery`, `vercel`, `netlify`, `other`), optional `source` and `tool`        | Where code runs             |
 | `endpoint`   | `id`, `label`, optional `monitor`                                                                                                                   | A public URL                |
-| `listing`    | `id`, `label`, `marketplace` (`vscode-marketplace`, `open-vsx`, `npm`), `extension` or `package`                                                    | A published package         |
+| `listing`    | `id`, `label`, `marketplace` (`vscode-marketplace`, `open-vsx`, `npm`), `extension` or `package`, optional `step`                                   | A published package         |
 
 An endpoint's `monitor` names the monitor whose runtime state the endpoint displays.
 
@@ -137,7 +137,13 @@ Like an endpoint, a listing never carries a provider chip.
   label: "@acme/notes-cli"
   marketplace: npm
   package: "@acme/notes-cli"
+  step: Publish to npm
 ```
+
+`step` is optional. It names what publishes the listing in its delivery's run: the job when the run
+has several jobs, otherwise the step. Write it exactly as the run shows it. When that step fails,
+the listing says it's behind straight away. Without it, infrared can't tell which listing a failed
+run was publishing, so the listing waits [30 minutes](../using/control-room.md#listings) first.
 
 The status comes from checks, connectors and reports, never from the YAML. A node that nothing reads
 shows "Not integrated", or "Not monitored" when it's the last node on its path and isn't a delivery.

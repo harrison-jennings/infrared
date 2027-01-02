@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import type { DeliveryLineView, HeartbeatLineView, HeartbeatShownState } from "../../shared/api";
+import type {
+  DeliveryLineView,
+  ListingState,
+  HeartbeatLineView,
+  HeartbeatShownState,
+} from "../../shared/api";
 import type { CertificateView, HostDomainView, RunView } from "../../shared/api";
 import {
   ageText,
@@ -99,6 +104,23 @@ describe("deliveryWords", () => {
     expect(text({ line: "stale", connector: "GitHub", since: ago(3_600_000) })).toMatch(
       /^GitHub not read since \S/,
     );
+  });
+
+  it("says what's known of a listing against its release", () => {
+    const listing = (state: ListingState) =>
+      deliveryWords({ line: "listing", state, version: "1.1.7", release: "v1.1.8", at: null }, NOW);
+    expect(listing("publishing")).toMatchObject({
+      tone: "queued",
+      text: "1.1.7 live · v1.1.8 publishing",
+    });
+    expect(listing("pending")).toMatchObject({
+      tone: "none",
+      text: "1.1.7 live · v1.1.8 not listed yet",
+    });
+    expect(listing("behind")).toMatchObject({
+      tone: "attention",
+      text: "1.1.7 live · release is v1.1.8",
+    });
   });
 
   it("sets each commit apart, so it can be shown in the monospaced face", () => {
@@ -423,7 +445,8 @@ describe("change wording", () => {
     expect(publishedWords({ listed: 1, of: 2 })).toBe("On 1 of 2 listings");
     const part = { version: "1.1.8", listed: false, live: "1.1.7", waiting: false };
     expect(listingPartWords(part)).toBe("Not published · still 1.1.7");
-    expect(listingPartWords({ ...part, waiting: true })).toBe("Waiting");
+    expect(listingPartWords({ ...part, waiting: true })).toBe("Not listed yet");
+    expect(listingPartWords({ ...part, version: null, waiting: true })).toBe("Waiting");
     expect(listingPartWords({ ...part, listed: true, live: "1.1.8" })).toBe("Live");
     expect(listingPartWords({ ...part, listed: true, live: "1.1.9" })).toBe("Published");
     expect(liveWords({ serving: 2, of: 2 })).toBe("Live on 2 of 2 runtimes");

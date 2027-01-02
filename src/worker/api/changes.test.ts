@@ -383,7 +383,7 @@ describe("the release stage", () => {
         releases: [{ ...v118, publishedAt: at(11) }],
         listings: listings(["1.1.7"]),
       }),
-    ).toBe("running");
+    ).toBe("waiting");
     // No release readable (a private repository): the run's own result stands.
     expect(stage({ runs: passed, releases: [], listings: listings(["1.1.7"]) })).toBe("passed");
   });
@@ -421,6 +421,41 @@ describe("the release stage", () => {
         live: "1.1.7",
         waiting: false,
       },
+    ]);
+  });
+
+  it("waits for a listing only while its release may still reach it", () => {
+    const failed: RunRecord = {
+      ...releaseRun("failed", 10),
+      steps: [{ name: "publish to Open VSX", state: "failed" }],
+      failedStep: "publish to Open VSX · Publish",
+    };
+    const named: Project = {
+      ...withRelease,
+      nodes: withRelease.nodes.map((node) =>
+        node.id === "openvsx" && node.kind === "listing"
+          ? { ...node, step: "publish to Open VSX" }
+          : node,
+      ),
+    };
+    const waiting = (inProject: Project) =>
+      changeNodes(
+        input({
+          project: inProject,
+          runs: [run({}), failed],
+          releases: [{ ...v118, publishedAt: at(11) }],
+          listings: new Map(),
+        }),
+        () => null,
+        (record) => ({ ...record, reference: null, message: null, commitUrl: null }),
+      ).flatMap((node) => (node.kind === "listing" ? [[node.node, node.waiting]] : []));
+    expect(waiting(named)).toEqual([
+      ["vscode", true],
+      ["openvsx", false],
+    ]);
+    expect(waiting(withRelease)).toEqual([
+      ["vscode", true],
+      ["openvsx", true],
     ]);
   });
 });

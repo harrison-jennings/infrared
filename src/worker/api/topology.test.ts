@@ -582,6 +582,24 @@ describe("listings", () => {
       ],
       siblings: [{ node: "inkwell-vscode", marketplace: "VS Code Marketplace" }],
     });
+    // The other has the release, so the run that failed after publishing it says nothing there.
+    const other = await (
+      await exports.default.fetch(`${origin}/api/nodes/inkwell-vscode`)
+    ).json<{ listing: Record<string, unknown> | null }>();
+    expect(other.listing).toMatchObject({ version: "1.1.8", stopped: null });
+
+    // A later release's run is going: it isn't publishing this one.
+    const later = env.DB.prepare(
+      `INSERT INTO runs (connector, id, node, kind, name, state, branch, sha, started_at, ended_at,
+         source_updated_at, updated_at)
+       VALUES ('github', 'release-2', 'inkwell-release', 'deploy', 'Release', 'running', 'main', NULL,
+         ?, NULL, ?, ?)`,
+    );
+    await later.bind(at(1), at(1), at(1)).run();
+    const during = (await fetchTopology()).projects
+      .find((project) => project.id === "inkwell")
+      ?.nodes.find((candidate) => candidate.id === "inkwell-openvsx");
+    expect(during?.delivery).toMatchObject({ state: "behind", release: "v1.1.8" });
   });
 });
 

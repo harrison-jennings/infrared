@@ -1549,6 +1549,18 @@ describe("listings", () => {
     });
   });
 
+  it("keeps the step that publishes a listing, and refuses an empty one", () => {
+    const named = withListings();
+    const node = named.projects[0]?.nodes.find((candidate) => candidate.id === "site-openvsx");
+    if (node === undefined) throw new Error("expected the listing");
+    node.step = "publish to Open VSX";
+    expect(
+      compile(named).projects[0]?.nodes.find((candidate) => candidate.id === "site-openvsx"),
+    ).toMatchObject({ step: "publish to Open VSX" });
+    node.step = "";
+    expect(issuesFor(named).join("\n")).toMatch(/step/);
+  });
+
   it("refuses a malformed extension, one listed twice, a listing nothing publishes, and publishing to the wrong kind", () => {
     const malformed = withListings();
     const node = malformed.projects[0]?.nodes.find((candidate) => candidate.id === "site-vscode");

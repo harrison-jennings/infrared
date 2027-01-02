@@ -158,7 +158,7 @@ export function deliveryWords(view: DeliveryLineView, now: number): DeliveryWord
 
 /**
  * "1.1.8 live · matches release", "1.1.7 live · release is v1.1.8", "1.1.7 live · v1.1.8
- * publishing", "1.1.8 live", or "Not listed".
+ * publishing", "1.1.7 live · v1.1.8 not listed yet", "1.1.8 live", or "Not listed".
  */
 function listingWords(view: Extract<DeliveryLineView, { line: "listing" }>): DeliveryWords {
   if (view.version === null) return words("none", ["Not listed"]);
@@ -171,6 +171,8 @@ function listingWords(view: Extract<DeliveryLineView, { line: "listing" }>): Del
       return words("attention", [...live, "·", "release is", { sha: view.release }]);
     case "publishing":
       return words("queued", [...live, "·", { sha: view.release }, "publishing"]);
+    case "pending":
+      return words("none", [...live, "·", { sha: view.release }, "not listed yet"]);
   }
 }
 
@@ -601,7 +603,8 @@ export function publishedWords(published: { listed: number; of: number }): strin
 
 /**
  * A listing's part in a change: "Live", "Published" (listed, though a newer version is now live),
- * "Waiting" while its release may still reach it, or "Not published · still 1.1.7".
+ * "Waiting" for its release, "Not listed yet" while the release may still reach it, or "Not
+ * published · still 1.1.7".
  */
 export function listingPartWords(part: {
   version: string | null;
@@ -610,7 +613,7 @@ export function listingPartWords(part: {
   waiting: boolean;
 }): string {
   if (part.listed) return part.live === part.version ? "Live" : "Published";
-  if (part.waiting) return "Waiting";
+  if (part.waiting) return part.version === null ? "Waiting" : "Not listed yet";
   if (part.version === null) return "No release";
   return part.live === null ? "Not published" : `Not published · still ${part.live}`;
 }

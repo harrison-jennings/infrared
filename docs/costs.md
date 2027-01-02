@@ -78,8 +78,9 @@ whatever changed, which is nothing on most reads. Reading Cloudflare's and Googl
 when a node depends on it. Vercel's and Netlify's are small (about 22 KB and 16 KB in December 2026). When the topology has listing nodes, each provider read takes a second
 step for them (288 a day): one request per listing to its marketplace's public API, and two rows
 written (the connector's state and the usage counters), plus a listing's row when what it lists
-changes. The Marketplace's answer lists every version an extension has had, so it's capped at
-2 MB. When the topology lists domains, each provider read takes one more step (288 a day) that
+changes. While a listing hasn't the newest release, loading the map also reads its delivery's recent
+runs, one D1 query for each such delivery. The Marketplace's answer lists every version an extension
+has had, so it's capped at 2 MB. When the topology lists domains, each provider read takes one more step (288 a day) that
 reads the connector's state and, most often, asks nothing. Every 6 hours it asks Cloudflare's
 resolver for each domain's name servers and one or two questions per monitored host (about 15
 requests for one domain with six hosts), and once a day IANA's bootstrap file (about 70 KB) and one

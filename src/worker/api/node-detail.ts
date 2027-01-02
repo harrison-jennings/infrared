@@ -1,7 +1,6 @@
 import { Hono } from "hono";
 import type {
   DeliveryDetailView,
-  DeliveryLineView,
   IncidentProviderEvent,
   NodeDetailResponse,
   PullRequestView,
@@ -42,7 +41,15 @@ import { affectedOnPath, PROVIDER_LOOKBACK_MS } from "./incident-providers";
 import { eventView } from "./provider-status";
 import { scheduleStarts } from "./attached";
 import { cadenceOf, missedDue, SCHEDULE_HISTORY } from "./scheduled";
-import { listingLines, marketplaceName, plainVersion, publishersOf } from "./listings";
+import {
+  listingLines,
+  marketplaceName,
+  plainVersion,
+  publishersOf,
+  publishingStep,
+  RELEASE_RUNS_READ,
+  runOfRelease,
+} from "./listings";
 import { readListings, readReleases, RELEASES_KEPT } from "../db/listings";
 import { readListingsState } from "../connectors/listings/state";
 import { listingUrl } from "../connectors/listings/map";
@@ -367,9 +374,9 @@ async function runtimeDetail(
 const PANEL_RELEASES = 4;
 
 /**
- * A listing's panel: its live version against the newest release, where the release stopped if
- * its delivery failed, the project's recent releases and whether this listing has each, and the
- * other listings the same deliveries publish.
+ * A listing's panel: its live version against the newest release, where a release stopped short of
+ * it, the project's recent releases and whether this listing has each, and the other listings the
+ * same deliveries publish.
  */
 async function listingDetail(
   db: D1Database,
@@ -405,29 +412,41 @@ async function listingDetail(
   const [listings, releases, runs] = await Promise.all([
     readListings(db, [node.id, ...siblings.map((sibling) => sibling.id)]),
     readReleases(db, [project.repository], RELEASES_KEPT),
-    Promise.all(publishers.map((delivery) => readRecentRuns(db, delivery, ["deploy"], 1))),
+    Promise.all(
+      publishers.map((delivery) => readRecentRuns(db, delivery, ["deploy"], RELEASE_RUNS_READ)),
+    ),
   ]);
-  // The publishing deliveries' newest runs, as lines: whether a release is still on its way.
-  const lines = new Map<string, DeliveryLineView>();
-  const newestRuns = runs.flat();
-  for (const run of newestRuns) {
-    lines.set(run.node, {
-      line: "deploy",
-      state: run.state === "skipped" ? "cancelled" : run.state,
-      sha: run.sha,
-      at: run.endedAt ?? run.startedAt,
-    });
-  }
+  const runsByDelivery = new Map(
+    publishers.map((delivery, index) => [delivery, runs[index] ?? []] as const),
+  );
   const listingProject = { ...project, nodes: [node, ...siblings] };
-  const projectLines = listingLines([listingProject], listings, releases, lines, freshness, now);
+  const projectLines = listingLines(
+    [listingProject],
+    listings,
+    releases,
+    runsByDelivery,
+    freshness,
+    now,
+  );
   const listing = listings.get(node.id);
   const newest = releases.get(project.repository) ?? [];
-  const failed = newestRuns.find((run) => run.state === "failed");
+  const line = projectLines.get(node.id);
+  // The run that made the newest release says nothing about a listing that has it, or whose own
+  // step passed. A newer run that failed stopped before making a release.
+  const made = newest[0] === undefined ? undefined : runOfRelease(newest[0], runs.flat());
+  const reached =
+    (line?.line === "listing" && line.state === "matches") ||
+    publishingStep(made, node.step) === "passed";
+  const failed =
+    made?.state === "failed" && !reached
+      ? made
+      : runs
+          .flatMap((recent) => recent.slice(0, 1))
+          .find((run) => run.state === "failed" && run.id !== made?.id);
   const messages =
     failed?.sha == null
       ? new Map<string, string>()
       : await readMessages(db, project.repository, [failed.sha]);
-  const line = projectLines.get(node.id);
   return {
     ...base,
     listing: {
