@@ -7,6 +7,8 @@ applies any new migrations.
 
 ## Unreleased
 
+## 0.4.0
+
 - **A listing says "publishing" only while the run that made the release is going.** It used to say
   so for 30 minutes after any release, even when the run had failed, and again whenever a later
   release ran. Once the run ends it now says "not listed yet" until the marketplace shows the
@@ -14,6 +16,11 @@ applies any new migrations.
 - **A listing can name the `step` that publishes it.** When that step fails, the listing says it's
   behind straight away, and the others the run published aren't affected.
 - **A listing's panel no longer says where a release stopped** when the listing has that release.
+
+### Upgrading
+
+Nothing to do beyond a deploy. To see a failed publish straight away, add `step` to your listings, as
+the topology guide describes. Earlier releases refuse it, so remove it before going back to one.
 
 ## 0.3.1
 
