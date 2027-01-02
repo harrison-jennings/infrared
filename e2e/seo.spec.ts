@@ -6,7 +6,8 @@ import { PRODUCTS } from "../site/src/data/compare.ts";
 
 /*
  * What search engines and link previews read from the site, as Astro's dev server serves it: every
- * page's head and card, the structured data, llms.txt, and the comparison pages' accessibility.
+ * page's head and card, the structured data, llms.txt, and the comparison pages' accessibility. Also
+ * the footer's year.
  */
 
 const SITE = "https://infrared.harrisonjennings.au";
@@ -106,6 +107,12 @@ test("links to llms.txt from the footer", async ({ page }) => {
   await expect(link).toHaveAttribute("href", "/llms.txt");
   const response = await page.request.get("/llms.txt");
   expect(response.headers()["content-type"]).toContain("text/plain");
+});
+
+test("the footer's year is the visitor's, not the build's", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2040-06-15"));
+  await page.goto("/");
+  await expect(page.getByRole("contentinfo")).toContainText("© 2040 Harrison Jennings");
 });
 
 test("compares row by row, with a dash only where a product's pages list nothing", async ({
